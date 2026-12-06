@@ -221,8 +221,13 @@ function loadFromStorage() {
   const id = props.inspection?.inspectionId
   if (!id) return null
   try {
-    const raw = localStorage.getItem(storageKeyForMatrix(id))
-    return raw ? JSON.parse(raw) : null
+    const raw = localStorage.getItem(storageKeyForMatrix(id, props.sampleQuantity))
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    const targetQty = Math.max(1, Number(props.sampleQuantity) || 1)
+    if (data?.sampleQuantity != null && Number(data.sampleQuantity) !== targetQty) return null
+    if (data?.units?.length && data.units.length !== targetQty) return null
+    return data
   } catch {
     return null
   }
@@ -232,33 +237,35 @@ function persistToStorage() {
   const id = props.inspection?.inspectionId
   if (!id) return
   const data = {
+    sampleQuantity: Math.max(1, Number(props.sampleQuantity) || units.value.length || 1),
     units: units.value,
     records: stations.reduce((acc, s) => {
       acc[s.id] = unitRecords[s.id].map((r) => ({ ...r }))
       return acc
     }, {})
   }
-  localStorage.setItem(storageKeyForMatrix(id), JSON.stringify(data))
+  localStorage.setItem(storageKeyForMatrix(id, props.sampleQuantity), JSON.stringify(data))
 }
 
 let initializedKey = ''
 
 function initUnits() {
-  const key = `${props.inspection?.inspectionId || ''}:${props.sampleQuantity}`
-  if (initializedKey === key && units.value.length) return
+  const targetQty = Math.max(1, Number(props.sampleQuantity) || 1)
+  const key = `${props.inspection?.inspectionId || ''}:${targetQty}`
+  if (initializedKey === key && units.value.length === targetQty) return
 
   const fromStorage = loadFromStorage()
   const fromItems = fromStorage ? null : parseMatrixFromItems(
     props.initialItems,
     stations,
     props.inspection?.batchNo,
-    props.sampleQuantity
+    targetQty
   )
   const restored = fromStorage || fromItems
 
-  units.value = restored?.units?.length
+  units.value = restored?.units?.length === targetQty
     ? restored.units
-    : buildUnitList(props.sampleQuantity, props.inspection?.batchNo)
+    : buildUnitList(targetQty, props.inspection?.batchNo)
 
   stations.forEach((s) => {
     unitRecords[s.id] = units.value.map((_, idx) => {

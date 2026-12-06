@@ -820,7 +820,7 @@ public class RoleWorkbenchDashboardServiceImpl implements RoleWorkbenchDashboard
         AttendanceRecord attendance = userId != null ? attendanceRecordMapper.getByUserAndDate(userId, today) : null;
 
         List<Map<String, Object>> metrics = List.of(
-                metricEx("pendingInbound", "待入库", pendingInbound, "单", pendingInbound > 0 ? "warn" : "normal", null, "/warehouse/inbound-hub"),
+                metricEx("pendingInbound", "待入库", pendingInbound, "单", pendingInbound > 0 ? "warn" : "normal", null, "/warehouse/inbound-hub?tab=finished"),
                 metricEx("pendingOutbound", "待出库", pendingOutbound, "单", pendingOutbound > 0 ? "warn" : "normal", "领料+发货", "/warehouse/outbound-hub"),
                 metricEx("stockAlert", "库存预警", stockAlert, "项", stockAlert > 0 ? "danger" : "normal", "低于安全库存", "/warehouse/capacity"),
                 metricEx("invKinds", "库存品种", invKinds, null, "normal", null, "/warehouse/capacity"),
@@ -866,16 +866,19 @@ public class RoleWorkbenchDashboardServiceImpl implements RoleWorkbenchDashboard
                 .toList();
 
         List<Map<String, Object>> todoRows = new ArrayList<>();
+        // 成品待入库优先展示，质检通过后仓储首页「通知与待办」立刻可见
+        inbound.stream()
+                .filter(t -> "待入库".equals(mapStr(t, "status")))
+                .sorted(Comparator.comparing((Map<String, Object> t) -> mapStr(t, "createdAt"), Comparator.reverseOrder()))
+                .limit(6)
+                .forEach(t -> todoRows.add(warehouseTodoRow("入库",
+                        "质检合格待入库 " + mapStr(t, "productModel") + " " + mapStr(t, "quantity") + "台",
+                        mapStr(t, "id"), mapStr(t, "createdAt"))));
         issues.stream()
                 .filter(t -> !"已完成".equals(mapStr(t, "status")))
                 .sorted(Comparator.comparing((Map<String, Object> t) -> mapStr(t, "createdAt"), Comparator.reverseOrder()))
-                .limit(6)
-                .forEach(t -> todoRows.add(warehouseTodoRow("领料", mapStr(t, "materialName"), mapStr(t, "id"), mapStr(t, "createdAt"))));
-        inbound.stream()
-                .filter(t -> "待入库".equals(mapStr(t, "status")))
                 .limit(4)
-                .forEach(t -> todoRows.add(warehouseTodoRow("入库", mapStr(t, "productModel") + " " + mapStr(t, "quantity") + "台",
-                        mapStr(t, "id"), mapStr(t, "createdAt"))));
+                .forEach(t -> todoRows.add(warehouseTodoRow("领料", mapStr(t, "materialName"), mapStr(t, "id"), mapStr(t, "createdAt"))));
         deliveries.stream()
                 .filter(d -> "待出库".equals(mapStr(d, "status")))
                 .limit(4)
@@ -900,7 +903,7 @@ public class RoleWorkbenchDashboardServiceImpl implements RoleWorkbenchDashboard
                         : alertStatus)
         ));
         result.put("tables", List.of(
-                table("warehouseTodos", "仓储待办", "/warehouse/workbench", "仓储管理工作台",
+                table("warehouseTodos", "仓储待办", "/warehouse/inbound-hub?tab=finished", "成品入库",
                         List.of(col("type", "类型", 72), col("title", "待办内容", 180), col("refNo", "单号", 100),
                                 col("createdAt", "时间", 130)),
                         todoRows.stream().limit(12).toList(), 160)

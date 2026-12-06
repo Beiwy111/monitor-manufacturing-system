@@ -77,12 +77,14 @@ export function updateInspectionSampling(data) {
 }
 
 /** YOLO 智能外观检测：上传图片，返回缺陷类型与标注结果 */
-export function detectAppearance(file) {
+export function detectAppearance(file, inspectionId, originalFile) {
   const form = new FormData()
   form.append('file', file)
+  if (inspectionId != null) form.append('inspectionId', String(inspectionId))
+  if (originalFile) form.append('originalFile', originalFile)
   return request.post('/quality/vision/detect', form, {
     headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 120000
+    timeout: 45000
   })
 }
 

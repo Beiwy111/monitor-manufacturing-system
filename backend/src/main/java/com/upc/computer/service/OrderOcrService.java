@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.upc.computer.common.BusinessException;
 import com.upc.computer.config.AiClient;
 import com.upc.computer.config.AiProperties;
+import com.upc.computer.config.VisionImageUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,20 +81,28 @@ public class OrderOcrService {
 
         validateAiConfig();
         try {
-            byte[] bytes = file.getBytes();
+            byte[] bytes = VisionImageUtil.prepare(file.getBytes(), ext);
             String contentType = file.getContentType();
             if (contentType == null || (!contentType.contains("jpeg") && !contentType.contains("png"))) {
                 contentType = "png".equals(ext) ? "image/png" : "image/jpeg";
             }
+            log.info("Order AI OCR start. model={}, size={}KB", aiProperties.getModel(), bytes.length / 1024);
             String aiReply = aiClient.callVision(bytes, contentType, WECHAT_SCREENSHOT_PROMPT);
             ParsedOrderFields parsed = parseAiReply(aiReply);
+            if (parsed.customerName.isBlank() && parsed.productModel.isBlank() && parsed.quantity <= 0) {
+                throw new BusinessException("AI 未从截图中识别到有效订单信息，请上传更清晰的微信对话截图");
+            }
             Map<String, Object> fields = parsed.toMap();
             return wrapResult(originalName, orderId, fields, "ai-wechat-vision", parsed.confidence);
         } catch (BusinessException e) {
             throw e;
         } catch (Exception e) {
             log.error("Order AI OCR failed. orderId={}", orderId, e);
-            throw new BusinessException("AI 识别失败：" + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+            String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            if (message.contains("timed out") || message.contains("timeout")) {
+                throw new BusinessException("AI 识别超时，请压缩截图后重试，或检查 ai.api-key / ai.base-url 是否配置为通义千问视觉接口");
+            }
+            throw new BusinessException("AI 识别失败：" + message);
         }
     }
 

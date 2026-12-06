@@ -1,0 +1,189 @@
+{
+  "checked_at": "2026-11-08T07:54:49.156645+00:00",
+  "model": "intfloat/multilingual-e5-small",
+  "release_id": "e50f2fcba0834b5b86c5970b5befddb3",
+  "point_count": 125,
+  "scope": "Four authored smoke questions; not a held-out benchmark or answer-correctness score.",
+  "checks": {
+    "anonymous_rejected": true,
+    "scope_injection_rejected": true
+  },
+  "results": [
+    {
+      "query": "Mura缺陷为何在低对比度图像中难以检测？",
+      "expected_document": "P02",
+      "hit_at_5": true,
+      "evidence_roundtrip": true,
+      "seconds": 0.112,
+      "hits": [
+        {
+          "document_id": "P02",
+          "page_start": 12,
+          "score": 0.8949723,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:d510a82288d8abe471830afc7def2779",
+          "text": " G3 are 6.53,\n6.22, and 9.11, respectively, with the segmentation points P1 and P2 positioned at 0.39\nand 0.84. These results reveal that the gamma values in the first and second segments are\nsimilar. In contrast, the gamma values in the third segment exhibit a relatively drastic\nchange. This also suggests that the Mura defects in this study’s 400 panel training samples\ntend to be biased toward brighter colors. Consequently, assigning a larger gamma value to\nthe third segment effectively enhances the color contrast."
+        },
+        {
+          "document_id": "P02",
+          "page_start": 16,
+          "score": 0.89122844,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:e8d73f69e971c482f34609d94920427a",
+          "text": " contrast\nand narrow bandwidth.\nFor the classification model, the Taguchi experimental method was employed to\nidentify the best combination of hyperparameters that enhance its classification capability.\nExperimental results show that the three most important factors affecting the CNN are all\nrelated to the kernel size in the maximum pooling layers, with importance decreasing from\nthe first to the third layer. The proposed optimal CNN classification model achieves an\naverage CAR of approximately 95.13%.\nCombining the APSO-optimized PGC for the Mura defect detection model and the\noptimized CNN model for classification effectively enhances the detection and CAR of\npanel defects, with narrow bandwidth and low-contrast characteristics. This study can\nachieve a CAR of about 96.67% within 3 milliseconds.\nIn future research, consideration could be given to incorporating more hyper-parameters\nas experimental conditions to investigate whether a higher CAR can be achieved.\nAuthor Contributions: Conceptualization, H.-Y.L. and Z.-H.L.; Data Curation, Z.-H.L. and Q.-Y.L.;\nFormal analysis, H.-Y.L.; Funding acquisition, None; Investigation, Z.-H.L. and Q.-Y.L.; Methodology,\nH.-Y.L.; Project administration, H.-Y.L. and Z.-H.L.; Resource"
+        },
+        {
+          "document_id": "P02",
+          "page_start": 2,
+          "score": 0.88991326,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:ac7ebd24b8e432e65d35b15753fe4476",
+          "text": " automated Mura defect detection system using a random forest classifier was applied to\nclassify different types of Mura defects, such as white and black background with line and\nregion/shape Mura. The proposed system obtained the best accuracy results of > 99% but\n27 ms. per image [13]. Furthermore, a convolutional neural network (CNN)-based transfer\nlearning method was reported by Imoto et al. with a defect detection accuracy of ~90% on\na semiconductor device observed using SEM [14]. Other neural network (NN) models have\nalso been reported, including back-propagation NN [15] and RetinaNet [16]. However,\nmost of the region-based convolutional neural network (R-CNN) models developed require\nhuman labor to select regions, which is difficult in its nature owing to the low contrast,\ndiversity, and complexity of Mura defects on LCD frames.\nThe spatial enhancement Mura unification (SEMU) specification proposed by the\nInternational Semiconductor Equipment and Materials International (SEMI) in 2002 (SEMI\nMura, SEMI D31-1102) [17] serves as a fundamental tool for assessing the extent of Mura\non flat-panel displays."
+        },
+        {
+          "document_id": "P02",
+          "page_start": 16,
+          "score": 0.88846296,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee",
+          "text": "Sensors 2024, 24, 1484\n16 of 18\nTable 13. CAR of Recommended and Contrast Combinations.\nCombination\nTest 1\nTest 2\nTest 3\nTest 4\nTest 5\nAverage\nRecommended combination\n(A1B1C2D1E1F1)\n96.67%\n94.67%\n93.00%\n96.00%\n95.33%\n95.13%\nContrast combination\n(A2B2C1D2E2F2)\n91.00%\n86.00%\n91.33%\n84.00%\n91.33%\n88.73%\n4. Conclusions\nThis study focuses on detecting and classifying different types of Mura defects in the\nTFT-LCD manufacturing process. In the detection model, the SEMU scoring guideline is\nused to adjust the Mura inspection criteria, with the reference SEMU threshold of 1.7 used\nin this study. Furthermore, this study proposes a PGC segmentation method to enhance\nthe grayscale contrast in the images. The optimal segmentation proportions and associated\ngamma values are obtained through the APSO algorithm. The highest DAR of ~93.75%\nusing a PGC model is achieved, surpassing that of around 82.25% obtained using a CGC\nmodel. The results indicate the advantage of PGC in enhancing images with low contrast\nand narrow bandwidth.\nFor the classification model, the Taguchi experimental method was employed to\nidentify the best combination of hyperparameters that enhance its classification capability.\nExperimental results show that the three most"
+        },
+        {
+          "document_id": "P02",
+          "page_start": 12,
+          "score": 0.8870703,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:f0ab0248b6640c105e665efc0ee2ada5",
+          "text": " images used for testing are categorized in the same manner as\nthose employed in training.\nTable 7. APSO Optimization Model Experimental Results.\nCombination\nGamma Value\nSegmentation\nPoint\nValidation\nRate\nDAR\nG1\nG2\nG3\nP1\nP2\n1\n7.57\n9.5\n9.98\n0.73\n0.87\n96.25%\n92.50%\n2\n6.19\n7.84\n7.99\n0.72\n0.86\n96.25%\n92.25%\n3\n6.83\n6.02\n9.76\n0.01\n0.68\n95.75%\n91.00%\n4\n8.63\n7.97\n9.47\n0.36\n0.68\n95.75%\n91.50%\n5\n6.42\n6\n9.18\n0.29\n0.68\n96.50%\n93.25%\n6\n6.81\n6.6\n9.96\n0.24\n0.66\n95.50%\n91.25%\n7\n6.53\n6.22\n9.11\n0.39\n0.84\n96.75%\n93.75%\n8\n6.84\n6.51\n9.66\n0.26\n0.69\n96.00%\n93.25%\n9\n6.82\n6\n8.69\n0.31\n0.67\n94.50%\n90.75%\n10\n8.63\n7.97\n9.46\n0.37\n0.68\n95.25%\n91.75%\nThe parameters within Group 7 achieve the highest validation rate of 96.75%, as\nindicated in Table 6. In this configuration, the gamma values for G1, G2, and G3 are 6.53,\n6.22, and 9.11, respectively, with the segmentation points P1 and P2 positioned at 0.39\nand 0.84. These results reveal that the gamma values in the first and second"
+        }
+      ]
+    },
+    {
+      "query": "分段伽马校正如何用于Mura缺陷检测？",
+      "expected_document": "P02",
+      "hit_at_5": true,
+      "evidence_roundtrip": true,
+      "seconds": 0.042,
+      "hits": [
+        {
+          "document_id": "P02",
+          "page_start": 12,
+          "score": 0.9046906,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:d510a82288d8abe471830afc7def2779",
+          "text": " G3 are 6.53,\n6.22, and 9.11, respectively, with the segmentation points P1 and P2 positioned at 0.39\nand 0.84. These results reveal that the gamma values in the first and second segments are\nsimilar. In contrast, the gamma values in the third segment exhibit a relatively drastic\nchange. This also suggests that the Mura defects in this study’s 400 panel training samples\ntend to be biased toward brighter colors. Consequently, assigning a larger gamma value to\nthe third segment effectively enhances the color contrast."
+        },
+        {
+          "document_id": "P02",
+          "page_start": 12,
+          "score": 0.90041614,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:f0ab0248b6640c105e665efc0ee2ada5",
+          "text": " images used for testing are categorized in the same manner as\nthose employed in training.\nTable 7. APSO Optimization Model Experimental Results.\nCombination\nGamma Value\nSegmentation\nPoint\nValidation\nRate\nDAR\nG1\nG2\nG3\nP1\nP2\n1\n7.57\n9.5\n9.98\n0.73\n0.87\n96.25%\n92.50%\n2\n6.19\n7.84\n7.99\n0.72\n0.86\n96.25%\n92.25%\n3\n6.83\n6.02\n9.76\n0.01\n0.68\n95.75%\n91.00%\n4\n8.63\n7.97\n9.47\n0.36\n0.68\n95.75%\n91.50%\n5\n6.42\n6\n9.18\n0.29\n0.68\n96.50%\n93.25%\n6\n6.81\n6.6\n9.96\n0.24\n0.66\n95.50%\n91.25%\n7\n6.53\n6.22\n9.11\n0.39\n0.84\n96.75%\n93.75%\n8\n6.84\n6.51\n9.66\n0.26\n0.69\n96.00%\n93.25%\n9\n6.82\n6\n8.69\n0.31\n0.67\n94.50%\n90.75%\n10\n8.63\n7.97\n9.46\n0.37\n0.68\n95.25%\n91.75%\nThe parameters within Group 7 achieve the highest validation rate of 96.75%, as\nindicated in Table 6. In this configuration, the gamma values for G1, G2, and G3 are 6.53,\n6.22, and 9.11, respectively, with the segmentation points P1 and P2 positioned at 0.39\nand 0.84. These results reveal that the gamma values in the first and second"
+        },
+        {
+          "document_id": "P02",
+          "page_start": 16,
+          "score": 0.8954154,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee",
+          "text": "Sensors 2024, 24, 1484\n16 of 18\nTable 13. CAR of Recommended and Contrast Combinations.\nCombination\nTest 1\nTest 2\nTest 3\nTest 4\nTest 5\nAverage\nRecommended combination\n(A1B1C2D1E1F1)\n96.67%\n94.67%\n93.00%\n96.00%\n95.33%\n95.13%\nContrast combination\n(A2B2C1D2E2F2)\n91.00%\n86.00%\n91.33%\n84.00%\n91.33%\n88.73%\n4. Conclusions\nThis study focuses on detecting and classifying different types of Mura defects in the\nTFT-LCD manufacturing process. In the detection model, the SEMU scoring guideline is\nused to adjust the Mura inspection criteria, with the reference SEMU threshold of 1.7 used\nin this study. Furthermore, this study proposes a PGC segmentation method to enhance\nthe grayscale contrast in the images. The optimal segmentation proportions and associated\ngamma values are obtained through the APSO algorithm. The highest DAR of ~93.75%\nusing a PGC model is achieved, surpassing that of around 82.25% obtained using a CGC\nmodel. The results indicate the advantage of PGC in enhancing images with low contrast\nand narrow bandwidth.\nFor the classification model, the Taguchi experimental method was employed to\nidentify the best combination of hyperparameters that enhance its classification capability.\nExperimental results show that the three most"
+        },
+        {
+          "document_id": "P02",
+          "page_start": 1,
+          "score": 0.8951541,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:295fa1369d6f32b9d62639f85134a3ea",
+          "text": "edu.tw (Z.-H.L.); f110147135@nkust.edu.tw (Q.-Y.L.)\n* Correspondence: richardli@nkust.edu.tw; Tel.: +886-7-3814526\nAbstract: A detection and classification machine-learning model to inspect Thin Film Transistor\nLiquid Crystal Display (TFT-LCD) Mura is proposed in this study. To improve the capability of\nthe machine-learning model to inspect panels’ low-contrast grayscale images, piecewise gamma\ncorrection and a Selective Search algorithm are applied to detect and optimize the feature regions\nbased on the Semiconductor Equipment and Materials International Mura (SEMU) specifications.\nIn this process, matching the segment proportions to gamma values of piecewise gamma is a task\nthat involves derivative-free optimization which is trained by adaptive particle swarm optimization.\nThe detection accuracy rate (DAR) is approximately 93.75%. An enhanced convolutional neural\nnetwork model is then applied to classify the Mura type through using the Taguchi experimental\ndesign method that identifies the optimal combination of the convolution kernel and the maximum\npooling kernel sizes. A remarkable defect classification accuracy rate (CAR) of approximately 96.67%\nis ultimately achieved. The entire defect detection and classification process can be completed in\nabout 3 milliseconds.\nKeywords"
+        },
+        {
+          "document_id": "P02",
+          "page_start": 14,
+          "score": 0.8906845,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P02:76c628d09f305247a79515f418ac28bd",
+          "text": "\n3 × 3\n2 × 2\n89.67%\n92.00%\n90.00%\n90.56%\n5\n2 × 2\n3 × 3\n3 × 3\n2 × 2\n3 × 3\n3 × 3\n92.33%\n87.67%\n93.33%\n91.11%\n6\n2 × 2\n3 × 3\n3 × 3\n3 × 3\n2 × 2\n3 × 3\n76.33%\n93.67%\n94.67%\n88.22%\n7\n3 × 3\n2 × 2\n3 × 3\n3 × 3\n2 × 2\n2 × 2\n90.00%\n96.67%\n93.67%\n93.45%\n8\n3 × 3\n2 × 2\n3 × 3\n2 × 2\n3 × 3\n3 × 3\n91.67%\n91.33%\n93.67%\n92.22%\n9\n3 × 3\n2 × 2\n2 × 2\n3 × 3\n3 × 3\n3 × 3\n94.33%\n93.33%\n84.00%\n90.55%\n10\n3 × 3\n3 × 3\n3 × 3\n2 × 2\n2 × 2\n2 × 2\n94.67%\n92.33%\n91.67%\n92.89%\n11\n3 × 3\n3 × 3\n2 × 2\n3 × 3\n2 × 2\n3 × 3\n91.67%\n75.00%\n92.00%\n86.22%\n12\n3 × 3\n3 × 3\n2 × 2\n2 × 2\n3 × 3\n2 × 2\n93.33%\n93.00%\n88.33%\n91.55%\n3.5. Evaluation of the Effect of Main Factors\nThe experimental results from Table 9 were subject to a main factor effect analysis, as\nshown in Figure 12, which illustrates the relationship between each factor level and the\naverage CAR. The steeper the s"
+        }
+      ]
+    },
+    {
+      "query": "YOLO-DEI如何改进液晶显示屏缺陷检测？",
+      "expected_document": "P01",
+      "hit_at_5": true,
+      "evidence_roundtrip": true,
+      "seconds": 0.069,
+      "hits": [
+        {
+          "document_id": "P01",
+          "page_start": 17,
+          "score": 0.91995144,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P01:a44dc3a8301b1d8c694758ec7f863a90",
+          "text": " of defect features. Specifically,\nfor line defects and scratches, the YOLO-DEI model accurately recognizes the entire shape and size of\nthe defect, thereby improving the precision of regression for the target box and enhancing detection\naccuracy."
+        },
+        {
+          "document_id": "P01",
+          "page_start": 19,
+          "score": 0.91942513,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P01:c8e973d117b662d9c388eaa2fefb99a3",
+          "text": "s underscore the model’s high\napplicability in small LCD screen defect detection and suggest its potential for broader generalization\nto other defect domains.\nFigure 16: Visualization of generalization experiment results\n5 Conclusion\nThis paper proposes the YOLO-DEI LCD defect detection algorithm to address issues such\nas missed detection, false detection, and inaccurate localization in small LCD defect detection.\nExtensive comparative and ablation experiments demonstrate the algorithm’s ability to effectively\nsolve problems such as large-scale variations in line defects, inaccurate localization, and missed\ndetection of point defects. The algorithm maintains nearly the same number of parameters and\ncomputational complexity as the original model, thereby improving accuracy without additional\ncomputational costs. We enhance feature extraction by replacing ordinary convolution with DCNv2\ndeformable convolution, enabling more precise extraction of defect locations and adaptation to defect\nshapes. Additionally, we propose the CEG feature extraction module to enhance feature reusability"
+        },
+        {
+          "document_id": "P01",
+          "page_start": 1,
+          "score": 0.9169621,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P01:83b377f7e59efde0eff631012e1a34f7",
+          "text": "age, bright spots, bright\nlines, and light leakage may occur due to equipment malfunctions and human errors. These defects\nsignificantly impact the performance and lifespan of the products. In the early stages of industrial\ndefect detection, manual inspection is typically employed. However, this method is labor-intensive,\ninefficient, and highly subjective [1]. With the advancement of computer vision technology, numerous\nadvanced object detection algorithms have been introduced and applied to defect detection, yielding\nsignificant results [2].\nCurrently, mainstream object detection networks are categorized into one-stage and two-stage\ndetection methods. Two-stage detection networks, such as SPP-Net [3], Fast R-CNN [4], and Cascade"
+        },
+        {
+          "document_id": "P01",
+          "page_start": 15,
+          "score": 0.9153808,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P01:c11569eda2caad5c1faf30c56f605f8b",
+          "text": " length and width, sometimes extending across the entire\nscreen. These variations challenge the models’ ability to accurately map the full extent of the defects.\nMoreover, the benchmark model YOLOv8 occasionally produces overlapping bounding boxes, likely\ndue to substantial background color variations in the display panel, which complicate accurate defect\ndifferentiation. In contrast, the YOLO-DEI model proposed in this study addresses these challenges\neffectively. The incorporation of deformable convolution layers and the IGF module substantially\nenhances the model’s performance, particularly in detecting challenging point and line defects. The\nproposed model demonstrates improved accuracy in managing large-scale variations and mitigating\nissues related to overlapping detections. Overall, the method introduced in this paper exhibits superior\nperformance in LCD defect detection compared to the other models evaluated, highlighting its\npotential for more accurate and reliable defect identification in complex scenarios."
+        },
+        {
+          "document_id": "P01",
+          "page_start": 14,
+          "score": 0.9142909,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P01:cff9d1dbaf27a8f779a264047856c3eb",
+          "text": "G\nFPS\nFaster RCNN-r50\n77.2\n76.1\n62.5\n137.1\n370.2\n22.7\nSSD\n75.3\n75.5\n59.1\n26.3\n62.7\n156\nYOLOv3\n82.3\n76.6\n73.4\n61.9\n156.6\n43\nRetinaNet-r50\n79.7\n81.3\n78.7\n37.9\n170.1\n47.5\nFCOS\n88.3\n79.8\n86.8\n32.2\n161.9\n52.6\nYOLOV3-EfficientNet\n76.6\n74.5\n73.3\n7.2\n9.5\n71\nYOLOv5s\n86.2\n78.9\n84.9\n7.23\n17.16\n74\nYOLOX-s\n85.5\n80.7\n83.9\n8.97\n26.93\n65.5\nYOLOv7\n87.2\n84.1\n85.1\n37.6\n106.5\n58.4\nYOLOv7-tiny\n85.9\n79.4\n82.7\n6.3\n13.9\n108.4\nYOLOv8 (baseline)\n92.7\n82.7\n85.5\n3.0\n8.1\n156\nOurs\n95.4\n93.7\n96.5\n3.7\n9.1\n142.9\nA confusion matrix is a tool used to evaluate the performance of classification models by compar-\ning the predicted results with the actual labels in a matrix format. It provides a clear visualization of\nthe model’s correct classifications and various types of misclassifications. Figs. 12 and 13 present the"
+        }
+      ]
+    },
+    {
+      "query": "串扰缺陷的显著颜色通道频域滤波方法是什么？",
+      "expected_document": "P03",
+      "hit_at_5": true,
+      "evidence_roundtrip": true,
+      "seconds": 0.043,
+      "hits": [
+        {
+          "document_id": "P03",
+          "page_start": 1,
+          "score": 0.9178493,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P03:899b039841d7bf479c08dde42da8ca2b",
+          "text": " Basel,  Switzerland. \nThis article is an open access article \ndistributed under the terms and con‐\nditions of the Creative Commons At‐\ntribution (CC BY) license (https://cre‐\nativecommons.org/licenses/by/4.0/)."
+        },
+        {
+          "document_id": "P03",
+          "page_start": 8,
+          "score": 0.9129625,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P03:5a6112f312d55f3ff33b2cae17c66880",
+          "text": "ces the edge information and drowns the defect information. It can be \nseen that the more effective defect feature descriptions are mainly in the RGBY space and \nthe ab channel of the Lab color channel, as well as the H and S channels of the HSV space."
+        },
+        {
+          "document_id": "P03",
+          "page_start": 3,
+          "score": 0.909015,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P03:61027ba015eb2c5cbd12b57b3ff16ec6",
+          "text": " protrusion and back‐\nground suppression when detecting crosstalk defects. The background information and \ntarget information contained in different channels are varied, so we design a competitive \nmechanism between defective targets and backgrounds for feature extraction, which re‐\ntains as many targets as possible while suppressing the background. \nThe human visual competition color space RGBY proposed by [19] is generally used \nin saliency detection. \nIt is calculated as:"
+        },
+        {
+          "document_id": "P03",
+          "page_start": 9,
+          "score": 0.90577734,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P03:139f177968ab2114f3102d0f5680c78b",
+          "text": "to‐noise ratio of the output feature map in the feature space, \nand the background suppression factor represents the degree of difference between the \ndefect and the background. \nWe use SCRG and BSF in RGB space as benchmarks for comparison. When the above \ntwo parameters are close to the effect of RGB space, this type of feature can’t effectively \nseparate background and defect information. \nAs shown in Table 2, the BSF parameter value of HSV space is the largest, but its \nSCRG parameter is close to the value of RGB space, so it cannot effectively separate defect \ninformation. The Lab color space and the RGBY color feature can deviate effectively from"
+        },
+        {
+          "document_id": "P03",
+          "page_start": 4,
+          "score": 0.9034673,
+          "evidence_ref": "e50f2fcba0834b5b86c5970b5befddb3:P03:4bdc9a55ef8a3912439040ea3c1f6ec0",
+          "text": "ൌ𝐺𝑅, \n(5) \n൜𝐻௞௟ሺ𝐵𝑌, 𝐼ሻ൐𝐻௞௟ሺ𝑌𝐵, 𝐼ሻ, 𝑓ଶൌ𝐵𝑌,\n𝐻௞௟ሺ𝐵𝑌, 𝐼ሻ൑𝐻௞௟ሺ𝑌𝐵, 𝐼ሻ, 𝑓ଶൌ𝑌𝐵, \n(6) \n3.3. Frequency Domain GTB Filtering \n3.3.1. Quaternion Representation and Hypercomplex Fourier Transform \nThe Lab color space conforms to the perceptual properties of the human eye [20], \nwhich preserves sufficient colors within the corresponding color channels. The color chan‐\nnel represented by the ab color channel is relatively consistent with the description of the \nRGBY opposite space, so the ab color channel and the RGBY color feature are used to form \nthe quaternion color feature matrix."
+        }
+      ]
+    }
+  ]
+}

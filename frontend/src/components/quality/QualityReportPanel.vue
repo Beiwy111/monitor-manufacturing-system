@@ -3,7 +3,7 @@
     <div class="qc-report-panel__toolbar">
       <span class="qc-report-panel__title">批次质检报告</span>
       <el-button size="small" type="success" :icon="Download" :disabled="!detail" @click="doExportExcel">
-        导出 Excel
+        {{ trainingPoi ? '导出已保存 Excel' : '导出 Excel' }}
       </el-button>
       <el-button size="small" type="warning" :icon="Download" :loading="pdfLoading" :disabled="!detail" @click="doExportPdf">
         导出 PDF
@@ -106,6 +106,7 @@ import { postRefreshQualityReport } from '@/api/mes'
 import { exportInspectionReportExcel } from '@/utils/qualityExcelExport'
 import { exportInspectionReportPdf } from '@/utils/qualityPdfExport'
 import { useUserStore } from '@/stores/user'
+import { exportSavedInspection } from '@/api/qualityReportExport'
 
 const props = defineProps({
   detail: { type: Object, default: null },
@@ -117,6 +118,7 @@ const props = defineProps({
 })
 
 const userStore = useUserStore()
+const trainingPoi = import.meta.env.VITE_TRAINING_POI === 'true'
 const aiReport = ref(null)
 const aiLoading = ref(false)
 const pdfLoading = ref(false)
@@ -175,10 +177,16 @@ const aiSections = computed(() => {
   return Object.entries(s).map(([key, text]) => ({ key, text }))
 })
 
-function doExportExcel() {
+async function doExportExcel() {
   try {
     if (!props.detail) {
       ElMessage.warning('暂无报告数据可导出')
+      return
+    }
+    if (trainingPoi) {
+      const id = props.detail.inspectionId
+      if (!id) { ElMessage.warning('请先保存质检记录，再导出'); return }
+      await exportSavedInspection(id)
       return
     }
     exportInspectionReportExcel({

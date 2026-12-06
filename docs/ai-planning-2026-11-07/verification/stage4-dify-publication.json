@@ -1,0 +1,24 @@
+{
+  "app_id": "7d20a448-fd0f-46ca-b062-b988fde2bfbc",
+  "sync_status": 200,
+  "publish_status": 200,
+  "published_version": "2026-11-08 08:52:38.585955",
+  "published_nodes": 7,
+  "graph_matches_local": true,
+  "chinese_encoding_verified": true,
+  "run": {
+    "id": "932c7164-ef6d-4d0e-908c-ca2fb572cefc",
+    "status": "succeeded",
+    "outputs": {
+      "answer": "本次使用图谱关系与论文原文。\n\n在本文研究的检测流程中，三者关系可概括为：**Mura缺陷（检测对象）→ 分段伽马校正（PGC）增强低对比度图像 → APSO优化PGC的分段比例与伽马参数**。\n\n- **检测对象→方法**：研究针对TFT-LCD制造中的Mura缺陷，提出PGC分割方法增强图像灰度对比，用于Mura检测[P02，PDF第16页]。\n- **方法→组成技术**：PGC的最优分段比例及对应伽马值由APSO算法求取；APSO的变量包括P1、P2和G1、G2、G3[P02，PDF第16页][P02，PDF第8页]。\n- **效果**：采用PGC模型最高DAR约93.75%，高于CGC约82.25%[P02，PDF第16页]；APSO优化实验中第7组验证率最高96.75%[P02，PDF第12页]。\n\n图谱提供了上述方法关联（检测对象→方法→组成技术），但仅为研究声明，不构成生产因果或工厂放行依据。本次证据不完整，原因是上下文预算截断。\n\n所用论文：A Machine-Learning Strategy to Detect Mura Defects in a Low-Contrast Image by Piecewise Gamma Correction，https://www.mdpi.com/1424-8220/24/5/1484",
+      "evidence": "[{\"document_id\": \"P02\", \"page\": 16, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:e8d73f69e971c482f34609d94920427a\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 12, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:f0ab0248b6640c105e665efc0ee2ada5\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 16, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 8, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:bc0601b0a787e8f2e6a519b3bca4e43c\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 12, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:5d53586a464364cf27735a5f4fbe5933\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}]",
+      "graph": "{\"mode_used\": \"graph_assisted\", \"graph_status\": \"MATCHES\", \"graph_release_id\": \"a7eb1afb84ba485584fd6a6e9d56f004\", \"graph_paths\": [{\"claim_id\": \"CL_MURA_CNN\", \"statement\": \"该Mura研究另用CNN进行缺陷分类；不是工厂批次检测结论。\", \"relation\": \"CLASSIFIES\", \"quote\": \"The proposed optimal CNN classification model achieves an average CAR of approximately 95.13%.\", \"document_id\": \"P02\", \"document_version\": \"1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216\", \"page\": 16, \"subject_id\": \"METHOD_CNN\", \"subject_name\": \"CNN分类\", \"object_id\": \"DEF_MURA\", \"object_name\": \"Mura缺陷\", \"hops\": 1, \"graph_release_id\": \"a7eb1afb84ba485584fd6a6e9d56f004\", \"evidence_refs\": [\"e50f2fcba0834b5b86c5970b5befddb3:P02:e8d73f69e971c482f34609d94920427a\"], \"authority_type\": \"PUBLIC_RESEARCH\", \"scope\": \"RESEARCH_ONLY\", \"review_status\": \"SOURCE_VERIFIED\"}, {\"claim_id\": \"CL_MURA_PGC\", \"statement\": \"Mura研究使用分段伽马校正增强灰度对比，服务于缺陷检测。\", \"relation\": \"DETECTS\", \"quote\": \"this study proposes a PGC segmentation method to enhance the grayscale contrast in the images.\", \"document_id\": \"P02\", \"document_version\": \"1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216\", \"page\": 16, \"subject_id\": \"METHOD_PGC\", \"subject_name\": \"分段伽马校正\", \"object_id\": \"DEF_MURA\", \"object_name\": \"Mura缺陷\", \"hops\": 1, \"graph_release_id\": \"a7eb1afb84ba485584fd6a6e9d56f004\", \"evidence_refs\": [\"e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee\"], \"authority_type\": \"PUBLIC_RESEARCH\", \"scope\": \"RESEARCH_ONLY\", \"review_status\": \"SOURCE_VERIFIED\"}, {\"claim_id\": \"CL_PGC_APSO\", \"statement\": \"研究使用APSO求取分段比例和伽马参数。\", \"relation\": \"USES\", \"quote\": \"The optimal segmentation proportions and associated gamma values are obtained through the APSO algorithm.\", \"document_id\": \"P02\", \"document_version\": \"1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216\", \"page\": 16, \"subject_id\": \"METHOD_PGC\", \"subject_name\": \"分段伽马校正\", \"object_id\": \"METHOD_APSO\", \"object_name\": \"APSO参数优化\", \"hops\": 1, \"graph_release_id\": \"a7eb1afb84ba485584fd6a6e9d56f004\", \"evidence_refs\": [\"e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee\"], \"authority_type\": \"PUBLIC_RESEARCH\", \"scope\": \"RESEARCH_ONLY\", \"review_status\": \"SOURCE_VERIFIED\"}], \"complete\": false, \"missing_information\": [\"CONTEXT_BUDGET_TRUNCATED\"]}"
+    },
+    "elapsed_time": 3.120672798999294,
+    "total_steps": 7
+  },
+  "notes": [
+    "Draft run and published graph verified against local DSL, including Chinese text. This is a 7-node public workflow, not 7 business Agents.",
+    "Earlier shell-decoding corruption was corrected with ASCII-safe JSON transport; the latest published graph matches the local DSL."
+  ]
+}

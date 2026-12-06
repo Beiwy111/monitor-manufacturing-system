@@ -11,14 +11,14 @@
       </div>
       <el-steps :active="phaseIndex" finish-status="success" simple class="planner-workspace__steps">
         <el-step title="排产条件" />
-        <el-step title="Agent 分析" />
+        <el-step title="APS 算法分析" />
         <el-step title="方案选择" />
       </el-steps>
     </header>
 
     <el-steps v-else :active="phaseIndex" finish-status="success" simple class="planner-steps">
       <el-step title="排产条件" />
-      <el-step title="Agent 分析" />
+      <el-step title="APS 算法分析" />
       <el-step title="方案选择" />
     </el-steps>
 
@@ -85,14 +85,14 @@
         </div>
       </div>
 
-      <!-- Agent 分析 -->
+      <!-- APS 算法分析 -->
       <div v-else-if="phase === 'analyzing' || phase === 'review'" class="planner-phase planner-phase--analysis">
         <SchedulingThoughtPanel
           :embedded="!fullscreen"
           :fullscreen="fullscreen"
           right-mode="calc-engine"
           title="智能排产引擎"
-          subtitle="订单 → 库存 → 物料 → 设备 → 人员 → 车间 → 计划"
+          subtitle="订单库 → 库存表 → 物料 BOM → 设备台账 → 人员编制 → 车间产能 → 排产结论"
           :analysis="analysis"
           :thought-stream="thoughtStream"
           :evidence-list="evidenceList"
@@ -183,7 +183,7 @@
       <template v-if="phase === 'setup'">
         <el-button :size="footerBtnSize" @click="handleCancel">取消</el-button>
         <el-button :size="footerBtnSize" type="primary" :disabled="!form.orderIds.length" @click="startAnalysis">
-          开始 Agent 分析
+          开始 APS 算法分析
         </el-button>
       </template>
       <template v-else-if="phase === 'analyzing'">

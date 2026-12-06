@@ -1,0 +1,252 @@
+name: ${TRAINING_PROJECT:-mes-training-20261130}
+x-logging: &bounded-logs
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+x-mes-environment: &mes-environment
+  MYSQL_PRIMARY_URL: "jdbc:mysql://mysql-primary:3306/mes_training?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+  MYSQL_APP_USER: mes_training_app
+  MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD}
+  MYSQL_READ_PASSWORD: ${MYSQL_READ_PASSWORD}
+  MES_JWT_SECRET: ${MES_JWT_SECRET}
+  REDIS_HOST: redis
+  MES_SERVICE_SECRET: ${MES_SERVICE_SECRET}
+  RABBITMQ_USER: ${RABBITMQ_USER}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+  MES_SHARED_IMAGE_DIR: /var/lib/mes/shared
+  MES_LOG_DIR: /var/log/mes
+  TRAINING_ACCEPTANCE_ENABLED: ${TRAINING_ACCEPTANCE_ENABLED:-false}
+  TRAINING_GRAPH_ENABLED: ${TRAINING_GRAPH_ENABLED:-false}
+  TRAINING_GRAPH_EXPORT_KEY: ${TRAINING_GRAPH_EXPORT_KEY:-}
+  TRAINING_GRAPH_ORDER_IDS: ${TRAINING_GRAPH_ORDER_IDS:-}
+  NEO4J_TRAINING_PASSWORD: ${NEO4J_TRAINING_PASSWORD:-}
+
+# All persistent training data belongs to this project; no original volumes.
+services:
+  mysql-primary:
+    logging: *bounded-logs
+    image: mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PRIMARY_ROOT_PASSWORD:?Provide a private training env file}
+    command: ["--server-id=101", "--log-bin=mes-bin", "--binlog-format=ROW", "--gtid-mode=ON", "--enforce-gtid-consistency=ON", "--default-time-zone=+08:00", "--innodb-buffer-pool-size=128M", "--max-connections=90"]
+    ports: ["127.0.0.1:23306:3306"]
+    volumes:
+      - primary-data:/var/lib/mysql
+      - ${TRAINING_DATA_DIR:?Provide a private data directory}/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    mem_limit: 512m
+    restart: unless-stopped
+  mysql-replica:
+    logging: *bounded-logs
+    image: mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_REPLICA_ROOT_PASSWORD:?Provide a private training env file}
+    command: ["--server-id=102", "--relay-log=mes-relay", "--log-bin=replica-bin", "--binlog-format=ROW", "--gtid-mode=ON", "--enforce-gtid-consistency=ON", "--read-only=ON", "--default-time-zone=+08:00", "--innodb-buffer-pool-size=128M", "--max-connections=50"]
+    ports: ["127.0.0.1:23307:3306"]
+    volumes: ["replica-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    mem_limit: 512m
+    restart: unless-stopped
+  rabbitmq:
+    logging: *bounded-logs
+    image: rabbitmq@sha256:a3afd4d8dcae7d2baccc92500da74516057ed3babb7d37cf405715bb7c798660
+    hostname: mes-training-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Provide a private training env file}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Provide a private training env file}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +A 4"
+    ports: ["127.0.0.1:25672:5672", "127.0.0.1:25673:15672"]
+    volumes: ["rabbit-data:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    mem_limit: 512m
+    restart: unless-stopped
+  memcached:
+    logging: *bounded-logs
+    image: memcached@sha256:084fb554292d1447bc2c68b80c2331b98834514f56c866bc21a61be3c2ee376d
+    command: ["memcached", "-m", "48", "-c", "256", "-U", "0", "-I", "2m"]
+    ports: ["127.0.0.1:21211:11211"]
+    mem_limit: 80m
+    restart: unless-stopped
+  redis:
+    logging: *bounded-logs
+    image: redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:26380:6379"]
+    volumes: ["redis-data:/data"]
+    mem_limit: 192m
+    restart: unless-stopped
+  notification-service:
+    logging: *bounded-logs
+    profiles: [apps]
+    image: mes-training-notification:20261130
+    environment:
+      PORT: 8092
+      NOTIFICATION_JDBC_URL: "jdbc:mysql://mysql-primary:3306/mes_notifications?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+      NOTIFICATION_DB_USER: mes_training_notification
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Provide a private training env file}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      MES_SERVICE_SECRET: ${MES_SERVICE_SECRET:?Provide a private training env file}
+      SERVER_TOMCAT_THREADS_MAX: 32
+      MES_LOG_DIR: /var/log/mes
+    ports: ["127.0.0.1:28094:8092"]
+    depends_on:
+      mysql-primary: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    volumes: ["notification-logs:/var/log/mes"]
+    mem_limit: 384m
+    restart: unless-stopped
+  integration-service:
+    profiles: [apps]
+    logging: *bounded-logs
+    image: mes-training-integration:20261130
+    environment:
+      INTEGRATION_JDBC_URL: "jdbc:mysql://mysql-primary:3306/mes_training?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true"
+      INTEGRATION_DB_USER: mes_training_read
+      INTEGRATION_DB_PASSWORD: ${MYSQL_READ_PASSWORD}
+      MES_SERVICE_SECRET: ${MES_SERVICE_SECRET}
+      MES_INTEGRATION_RMI_HOST: integration-service
+    ports: ["127.0.0.1:28095:28095"]
+    depends_on:
+      mysql-primary: {condition: service_healthy}
+    mem_limit: 384m
+    restart: unless-stopped
+  mes-a:
+    profiles: [apps]
+    logging: *bounded-logs
+    image: mes-training-core:20261130
+    environment:
+      <<: *mes-environment
+      MES_INSTANCE_ID: mes-a
+    ports: ["127.0.0.1:28088:8088"]
+    volumes: ["shared-images:/var/lib/mes/shared", "uploads:/var/lib/mes/uploads", "mes-a-logs:/var/log/mes"]
+    depends_on:
+      mysql-primary: {condition: service_healthy}
+      integration-service: {condition: service_started}
+      notification-service: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8088/training/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 20
+      start_period: 30s
+    mem_limit: 768m
+    restart: unless-stopped
+  mes-b:
+    profiles: [apps]
+    logging: *bounded-logs
+    image: mes-training-core:20261130
+    environment:
+      <<: *mes-environment
+      MES_INSTANCE_ID: mes-b
+    ports: ["127.0.0.1:28089:8088"]
+    volumes: ["shared-images:/var/lib/mes/shared", "uploads:/var/lib/mes/uploads", "mes-b-logs:/var/log/mes"]
+    depends_on:
+      mysql-primary: {condition: service_healthy}
+      integration-service: {condition: service_started}
+      notification-service: {condition: service_started}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8088/training/health"]
+      interval: 10s
+      timeout: 4s
+      retries: 20
+      start_period: 30s
+    mem_limit: 768m
+    restart: unless-stopped
+  assistant-runtime:
+    profiles: [assistant]
+    logging: *bounded-logs
+    image: mes-training-core:20261130
+    entrypoint: ["java", "-Dloader.main=com.upc.computer.assistant.v2.runtime.TrainingAssistantMain", "-cp", "/app/app.jar", "org.springframework.boot.loader.launch.PropertiesLauncher"]
+    env_file:
+      - {path: "${TRAINING_CONFIG_DIR}/assistant-runtime.env", required: false}
+    environment: {MES_TRAINING_ASSISTANT_ROLE: runtime}
+    ports: ["127.0.0.1:28082:28082"]
+    volumes: ["assistant-runtime-data:/var/lib/mes/assistant"]
+    mem_limit: 512m
+    restart: unless-stopped
+  assistant-gateway:
+    profiles: [assistant]
+    logging: *bounded-logs
+    image: mes-training-core:20261130
+    entrypoint: ["java", "-Dloader.main=com.upc.computer.assistant.v2.runtime.TrainingAssistantMain", "-cp", "/app/app.jar", "org.springframework.boot.loader.launch.PropertiesLauncher"]
+    env_file:
+      - {path: "${TRAINING_CONFIG_DIR}/assistant-gateway.env", required: false}
+    environment: {MES_TRAINING_ASSISTANT_ROLE: gateway}
+    ports: ["127.0.0.1:28083:28083"]
+    volumes: ["assistant-gateway-data:/var/lib/mes/assistant"]
+    mem_limit: 512m
+    restart: unless-stopped
+  nginx:
+    profiles: [apps]
+    logging: *bounded-logs
+    image: nginx@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+    ports: ["127.0.0.1:28090:80"]
+    networks: [default, lb-clients-a, lb-clients-b]
+    volumes:
+      - ${TRAINING_CONFIG_DIR}/nginx-active.conf:/etc/nginx/nginx.conf:ro
+      - ${TRAINING_CONFIG_DIR}/frontend:/usr/share/nginx/html:ro
+    depends_on:
+      mes-a: {condition: service_healthy}
+      mes-b: {condition: service_healthy}
+      assistant-gateway: {condition: service_started, required: false}
+    mem_limit: 128m
+    restart: unless-stopped
+  neo4j:
+    profiles: [graph]
+    logging: *bounded-logs
+    image: neo4j@sha256:42ef3ebfd671ebd01fdebb6dcbe80cf7b45eef2aa3d346ef4132f7ef31e67d2f
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_TRAINING_PASSWORD:-}"
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 128m
+      NEO4J_server_bolt_advertised__address: localhost:27687
+      NEO4J_server_http_advertised__address: localhost:27474
+      NEO4J_server_databases_default__to__read__only: "true"
+      NEO4J_db_transaction_timeout: 10s
+      NEO4J_dbms_usage__report_enabled: "false"
+    ports: ["127.0.0.1:27474:7474", "127.0.0.1:27687:7687"]
+    volumes: ["training-graph-data:/data", "training-graph-logs:/logs"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:7474"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    mem_limit: 1024m
+    cpus: 2
+    restart: unless-stopped
+networks:
+  lb-clients-a:
+    ipam:
+      config: [{subnet: 172.30.10.0/24}]
+  lb-clients-b:
+    ipam:
+      config: [{subnet: 172.30.21.0/24}]
+volumes:
+  primary-data:
+  replica-data:
+  rabbit-data:
+  redis-data:
+  notification-logs:
+  shared-images:
+  uploads:
+  mes-a-logs:
+  mes-b-logs:
+  assistant-runtime-data:
+  assistant-gateway-data:
+  training-graph-data:
+  training-graph-logs:

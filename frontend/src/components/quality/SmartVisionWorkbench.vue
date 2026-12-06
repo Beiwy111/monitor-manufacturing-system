@@ -139,6 +139,7 @@
                   >{{ it.result.defect ? `缺陷 ${it.result.count}` : '正常' }}</el-tag>
                   <el-tag v-else-if="it.status === 'error'" type="info" size="small">失败</el-tag>
                 </div>
+                <p v-if="it.originalImageNotice" class="sv-original-notice">{{ it.originalImageNotice }}</p>
               </button>
             </div>
           </div>
@@ -199,6 +200,7 @@
               </div>
             </div>
           </div>
+          <p v-if="activeItem?.originalImageNotice" class="sv-original-notice">{{ activeItem.originalImageNotice }}</p>
         </template>
       </main>
 
@@ -347,6 +349,8 @@ import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { detectAppearance, generateVisionReport } from '@/api/quality'
 import { exportVisionReportPdf } from '@/utils/visionReportPdfExport'
+import { compressImageForYolo, mapWithConcurrency } from '@/utils/visionImage'
+import { originalImageNotice } from '@/api/visionEvidence'
 
 const MAX_FILES = 10
 
@@ -596,6 +600,7 @@ function buildBatchSummary(passed) {
 
 async function detect() {
   if (!items.value.length) return
+  const boundInspectionId = props.inspection?.inspectionId
   detecting.value = true
   aiReport.value = null
   detectCursor.value = 0
@@ -609,14 +614,15 @@ async function detect() {
   let ok = 0
   let fail = 0
   let defectTotal = 0
+  let doneCount = 0
 
-  for (let i = 0; i < items.value.length; i++) {
-    detectCursor.value = i + 1
-    const it = items.value[i]
+  await mapWithConcurrency(items.value, 3, async (it) => {
     it.status = 'running'
     it.error = ''
     try {
-      const data = await detectAppearance(it.file)
+      const uploadFile = await compressImageForYolo(it.file)
+      it.originalImageNotice = originalImageNotice(it.file)
+      const data = await detectAppearance(uploadFile, boundInspectionId, it.originalImageNotice ? undefined : it.file)
       it.result = data
       it.status = 'done'
       ok++
@@ -626,10 +632,22 @@ async function detect() {
       it.error = error?.message || '检测失败'
       it.result = null
       fail++
+    } finally {
+      doneCount++
+      detectCursor.value = doneCount
     }
-  }
+  })
 
   detecting.value = false
+
+  const partialImages = items.value.filter((it) => it.result?.archiveStatus?.status === 'SAVED' && it.result.archiveStatus.imageRetention === 'PARTIAL_IMAGES')
+  if (partialImages.length) ElMessage.warning(`${partialImages.length} 张检测结果已归档，但部分图片未保存，可在图片依据中查看状态。`)
+
+  const skippedOriginals = items.value.filter((it) => it.result && it.originalImageNotice && !partialImages.includes(it))
+  if (skippedOriginals.length) ElMessage.warning(`${skippedOriginals.length} 张原图未保存（仅支持不超过 10 MiB 的 JPEG/PNG），检测结果仍可使用。`)
+
+  const unsaved = items.value.filter((it) => it.result && props.inspection?.inspectionId && it.result.archiveStatus?.status !== 'SAVED')
+  if (unsaved.length) ElMessage.warning(`${unsaved.length} 张检测已完成，但未保存可追溯证据；请检查质检权限或归档服务`)
 
   if (ok === 0) {
     const msg = items.value.find((it) => it.error)?.error || ''
@@ -759,6 +777,7 @@ function reset() {
 </script>
 
 <style scoped>
+.sv-original-notice { margin: 8px 12px; color: #986b23; font-size: 12px; line-height: 1.6; }
 .smart-vision-drawer :deep(.el-drawer__header) {
   margin-bottom: 0;
   padding: 16px 20px;

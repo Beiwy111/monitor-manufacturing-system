@@ -89,6 +89,14 @@
       />
       <el-button v-if="selected.status === '已分配'" type="primary" @click="acceptSelected">接收派工</el-button>
       <el-button v-if="selected.status === '已接收'" type="success" @click="startSelected">开始生产</el-button>
+      <el-button
+        v-if="canSubmitQc(selected)"
+        type="warning"
+        size="large"
+        @click="submitQc"
+      >
+        提交质检
+      </el-button>
     </div>
 
     <div v-if="selected && canReport" class="opwb__form">
@@ -128,7 +136,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-button type="primary" size="large" @click="submit">提交报工</el-button>
+        <el-button type="primary" size="large" :loading="reportSubmitting" @click="submit">提交报工</el-button>
         <el-button
           v-if="canSubmitQc(selected)"
           type="warning"
@@ -157,6 +165,7 @@ import { useOperatorIdentity } from '@/composables/useOperatorIdentity'
 import { DISPATCH_REPORTABLE, DISPATCH_ACTIVE } from '@/mock/constants'
 import { pickCurrentDispatch, stageProgressLabel } from '@/utils/operatorWorkshop'
 import { dispatchMatchesStage } from '@/config/operatorProcessStations'
+import { createWorkReportRetry } from '@/utils/workReportRetry'
 import StatusBadge from '@/components/mes/StatusBadge.vue'
 
 const props = defineProps({
@@ -176,6 +185,8 @@ const activeDispatches = computed(() =>
 const currentTask = computed(() => pickCurrentDispatch(activeDispatches.value, false))
 const selected = ref(null)
 const form = reactive({ reportQty: 10, startTime: '', endTime: '', remark: '' })
+const reportSubmitting = ref(false)
+const reportRetry = createWorkReportRetry()
 
 function pad2(n) {
   return String(n).padStart(2, '0')
@@ -186,6 +197,14 @@ function formatDateTime(d) {
 }
 
 function resetFormDefaults(task) {
+  const pending = task && reportRetry.restore(task.id)
+  if (pending) {
+    form.reportQty = pending.reportQty
+    form.startTime = pending.startTime
+    form.endTime = pending.endTime
+    form.remark = pending.remark || ''
+    return
+  }
   const end = new Date()
   const start = new Date(end.getTime() - 2 * 60 * 60 * 1000)
   const remain = task ? Math.max(1, Number(task.planQty || 0) - Number(task.completedQty || 0)) : 10
@@ -215,6 +234,7 @@ watch(
     if (!selected.value || !list.some((d) => d.id === selected.value.id)) {
       selected.value = pickCurrentDispatch(list, false)
     }
+    // Snapshot/station/selection changes restore this dispatch's pending payload.
     if (selected.value) resetFormDefaults(selected.value)
   },
   { immediate: true }
@@ -302,7 +322,7 @@ function progressText(row) {
 }
 
 async function submit() {
-  if (!selected.value) return
+  if (!selected.value || reportSubmitting.value) return
   if (!form.startTime || !form.endTime) {
     ElMessage.warning('请填写开始时间和结束时间')
     return
@@ -316,38 +336,42 @@ async function submit() {
     return
   }
   const dispatchId = selected.value.id
+  const payload = reportRetry.prepare({ ...form, dispatchId, operatorName: operatorDisplayName.value })
+  reportSubmitting.value = true
   try {
     const rpt = await mes.submitReport(
-      {
-        reportQty: form.reportQty,
-        startTime: form.startTime,
-        endTime: form.endTime,
-        remark: form.remark,
-        dispatchId,
-        operatorName: operatorDisplayName.value
-      },
+      payload,
       operatorUsername.value,
       'operator'
     )
     if (rpt) {
+      reportRetry.complete(payload.requestId)
       ElMessage.success('报工已提交')
       const updated = mes.dispatches.find((d) => d.id === dispatchId)
       if (updated && activeDispatches.value.some((d) => d.id === dispatchId)) {
         selected.value = updated
         resetFormDefaults(updated)
       } else {
-        selected.value = null
+        selected.value = updated || null
       }
-      if (updated && Number(updated.completedQty || 0) >= Number(updated.planQty || 0)) {
-        ElMessage.info(canSubmitQc(updated)
-          ? '最后一道工序已完成，请点击「提交质检」'
-          : '当前工序已完成，等待后续工序继续生产')
+      if (rpt.autoSubmittedQc) {
+        ElMessage.success(
+          `已自动提交质检（${rpt.inspectionNo || ''}），质检员可在「成品质检」待检任务中处理`
+        )
+      } else if (updated && Number(updated.completedQty || 0) >= Number(updated.planQty || 0)) {
+        if (canSubmitQc(updated)) {
+          ElMessage.warning(rpt.qcHint || '最后一道工序已完成，请点击「提交质检」')
+        } else {
+          ElMessage.info('当前工序已完成，等待后续工序继续生产')
+        }
       }
     } else {
       ElMessage.warning('报工失败，请确认派工状态')
     }
   } catch (e) {
     ElMessage.error(e?.message || '报工失败')
+  } finally {
+    reportSubmitting.value = false
   }
 }
 

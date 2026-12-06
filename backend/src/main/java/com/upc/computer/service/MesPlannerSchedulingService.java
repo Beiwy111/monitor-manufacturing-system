@@ -22,6 +22,10 @@ import java.util.stream.Collectors;
  */
 @Service
 public class MesPlannerSchedulingService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.upc.computer.training.events.TrainingEvents trainingEvents;
+    @Autowired(required=false)
+    private com.upc.computer.training.integration.TrainingIntegrationClient integrationQueries;
 
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -58,6 +62,9 @@ public class MesPlannerSchedulingService {
     @Autowired
     private UserMapper userMapper;
 
+    @Autowired(required=false)
+    private CoreReviewVersions reviewVersions;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public Map<String, Object> previewOrderContext(String orderNo) {
@@ -86,13 +93,19 @@ public class MesPlannerSchedulingService {
         ctx.put("orderQuantity", item != null ? intVal(item.getQuantity()) : 0);
         ctx.put("deliveryDate", delivery != null ? delivery.format(DATE_FMT) : "");
         ctx.put("amount", order.getOrderAmount());
-        ctx.put("inventory", analysis.get("inventoryCheck"));
         ctx.put("materialGaps", extractMaterialGaps(analysis));
         ctx.put("processRoute", loadProcessRouteForItem(item));
         ctx.put("capacityRisks", buildCapacityRisks(analysis));
-        ctx.put("recommendedPlanQty", analysis.get("recommendedPlanQty"));
+        var stockAnalysis = analysis.get("inventoryCheck") instanceof Map<?,?> m ? m : Map.of();
+        int actualGap = intVal(stockAnalysis.get("needToProduce"));
+        int recommendedQty = Math.min(actualGap, intVal(analysis.get("recommendedPlanQty")));
+        Map<String, Object> inventoryContext = new LinkedHashMap<>();
+        stockAnalysis.forEach((key, value) -> inventoryContext.put(String.valueOf(key), value));
+        inventoryContext.put("recommendedPlanQty", recommendedQty);
+        ctx.put("inventory", inventoryContext);
+        ctx.put("recommendedPlanQty", recommendedQty);
         ctx.put("recommendation", analysis.get("recommendation"));
-        ctx.put("summary", analysis.get("summary"));
+        ctx.put("summary", "订单 " + orderNo + "；" + analysis.getOrDefault("recommendation","") + "；新增生产缺口 " + actualGap + " 台。");
         ctx.put("readOnly", false);
         return ctx;
     }
@@ -143,6 +156,7 @@ public class MesPlannerSchedulingService {
     }
 
     public Map<String, Object> compareSchemes(String orderNo, LocalDate planStart, LocalDate planEnd, int plannedQty) {
+        String revision = reviewVersions != null ? reviewVersions.current() : null;
         if (planStart == null || planEnd == null || planEnd.isBefore(planStart)) {
             throw new BusinessException("请填写有效的计划周期");
         }
@@ -154,9 +168,9 @@ public class MesPlannerSchedulingService {
         final int planQty = qty;
 
         List<Map<String, Object>> schemes = List.of(
-                buildScheme("DELIVERY", "交期优先", base, planQty, planStart, planEnd, 0.85, 1.15, 3),
-                buildScheme("BALANCE", "负载均衡", base, planQty, planStart, planEnd, 1.0, 1.0, 5),
-                buildScheme("COST", "成本优先", base, planQty, planStart, planEnd, 1.1, 0.82, 2)
+                ProductionCalculationProgress.stage("scheme_DELIVERY", "交期优先排程算法", ()->buildScheme("DELIVERY", "交期优先", base, planQty, planStart, planEnd, 0.85, 1.15, 3), v->"预计完工 "+v.get("finishDate")+"；延期 "+v.get("delayDays")+" 天"),
+                ProductionCalculationProgress.stage("scheme_BALANCE", "负载均衡排程算法", ()->buildScheme("BALANCE", "负载均衡", base, planQty, planStart, planEnd, 1.0, 1.0, 5), v->"预计完工 "+v.get("finishDate")+"；延期 "+v.get("delayDays")+" 天"),
+                ProductionCalculationProgress.stage("scheme_COST", "成本优先排程算法", ()->buildScheme("COST", "成本优先", base, planQty, planStart, planEnd, 1.1, 0.82, 2), v->"预计完工 "+v.get("finishDate")+"；延期 "+v.get("delayDays")+" 天")
         );
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -171,6 +185,7 @@ public class MesPlannerSchedulingService {
                 Map.of("label", "计划周期", "value", ChronoUnit.DAYS.between(planStart, planEnd) + 1 + " 天"),
                 Map.of("label", "物料结论", "value", String.valueOf(base.getOrDefault("recommendation", "")))
         ));
+        if (reviewVersions != null) {reviewVersions.requireCurrent(revision); result.put("reviewVersion", revision);}
         result.put("analysisCollapsed", true);
         result.put("schedulingSteps", base.get("schedulingSteps"));
         result.put("dataSource", "live");
@@ -255,6 +270,7 @@ public class MesPlannerSchedulingService {
 
     @Transactional
     public Map<String, Object> savePlanWithSchedule(Map<String, Object> payload, String operator) {
+        if (reviewVersions != null) {reviewVersions.lockOrders(List.of(str(payload,"orderId")));reviewVersions.requireCurrent(str(payload,"reviewVersion"));}
         Map<String, Object> validation = validatePlan(payload);
         String saveAction = str(payload, "saveAction", "draft");
         if ("submit".equals(saveAction) && hasBlockingDanger(castList(validation.get("conflicts")))) {
@@ -264,7 +280,7 @@ public class MesPlannerSchedulingService {
         String orderNo = str(payload, "orderId");
         CustomerOrder order = findOrderByNo(orderNo);
         if (order == null || !List.of("PLAN_PENDING", "APPROVED").contains(order.getAuditStatus())) {
-            throw new BusinessException("订单状态不允许创建计划");
+            throw new BusinessException(409,"订单状态已变化或已创建计划，请刷新后重新预览");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -328,6 +344,7 @@ public class MesPlannerSchedulingService {
             plan.setUpdatedAt(now);
             productionPlanMapper.updatePlan(plan);
             appendHistory(plan, "SUBMIT", null, operator, payload, now);
+            if(trainingEvents!=null)trainingEvents.planSubmitted(planNo);
         }
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -342,6 +359,7 @@ public class MesPlannerSchedulingService {
     /** 多订单智能排产：支持同型号联合批次（合计按上限拆分）或单订单独立拆分 */
     @Transactional
     public Map<String, Object> saveBatchPlans(Map<String, Object> payload, String operator) {
+        if (reviewVersions != null) {reviewVersions.lockOrders(castList(payload.get("orders")).stream().map(o->str(o,"orderId")).toList());reviewVersions.requireCurrent(str(payload,"reviewVersion"));}
         List<Map<String, Object>> orders = castList(payload.get("orders"));
         if (orders.isEmpty()) {
             throw new BusinessException("请至少勾选一个订单");
@@ -617,6 +635,7 @@ public class MesPlannerSchedulingService {
             appendHistory(plan, "SUBMIT", null, operator, payload, now);
         }
 
+        if("submit".equals(saveAction)&&trainingEvents!=null)trainingEvents.planSubmitted(planNo);
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("planId", planNo);
         row.put("orderId", orderNo);
@@ -644,6 +663,7 @@ public class MesPlannerSchedulingService {
 
     @Transactional
     public Map<String, Object> copyPlan(String planNo, String operator) {
+        if(reviewVersions!=null)reviewVersions.lockPlanOrder(planNo);
         ProductionPlan source = findPlanByNo(planNo);
         if (source == null) {
             throw new BusinessException("计划不存在");
@@ -661,10 +681,12 @@ public class MesPlannerSchedulingService {
         payload.put("schedulingMode", source.getSchedulingMode());
         payload.put("saveAction", "draft");
         payload.put("schedules", schedules.stream().map(this::scheduleToMap).toList());
+        if(reviewVersions!=null)payload.put("reviewVersion",reviewVersions.current());
         return savePlanWithSchedule(payload, operator);
     }
 
     public Map<String, Object> loadManualWizardContext(String orderNo, int plannedQty) {
+        String revision = reviewVersions != null ? reviewVersions.current() : null;
         CustomerOrder order = findOrderByNo(orderNo);
         if (order == null) {
             throw new BusinessException("订单不存在");
@@ -692,6 +714,18 @@ public class MesPlannerSchedulingService {
         result.put("equipment", equipment.stream().map(this::equipmentRow).toList());
         result.put("schedules", defaultSchedules);
         result.put("estimatedDays", estimateDays(defaultSchedules, qty));
+        if(integrationQueries!=null&&item!=null&&item.getMaterialId()!=null&&org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()!=null){
+            Material product=materialMapper.getMaterialById(item.getMaterialId());
+            if(product!=null){
+                try{
+                    var reference=integrationQueries.inventory(product.getMaterialCode());
+                    var onHand=reference.rows().stream().map(com.upc.training.contracts.InventoryRow::onHand).filter(Objects::nonNull).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    var available=reference.rows().stream().map(com.upc.training.contracts.InventoryRow::available).filter(Objects::nonNull).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    result.put("inventoryReference",Map.of("onHand",onHand,"available",available,"unit",Objects.toString(product.getUnit(),""),"batchCount",reference.rows().size()));
+                }catch(BusinessException e){if(e.getCode()!=503)throw e;result.put("inventoryReferenceUnavailable",true);}
+            }
+        }
+        if (reviewVersions != null) {reviewVersions.requireCurrent(revision); result.put("reviewVersion",revision);}
         return result;
     }
 
@@ -731,6 +765,13 @@ public class MesPlannerSchedulingService {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> suggestions = (List<Map<String, Object>>) base.getOrDefault("dispatchSuggestions", List.of());
         List<Map<String, Object>> schedules = buildSchedulesFromSuggestions(suggestions, qty, planStart, finishDate, key);
+        // Estimated windows must never hide unfinished process steps.
+        LocalDate scheduledFinish = null;
+        for (Map<String, Object> row : schedules) {
+            LocalDateTime actualEnd = parseDateTime(str(row, "plannedEnd"));
+            if (actualEnd != null && (scheduledFinish == null || actualEnd.toLocalDate().isAfter(scheduledFinish))) scheduledFinish = actualEnd.toLocalDate();
+        }
+        if (scheduledFinish != null) finishDate = scheduledFinish;
 
         Map<String, Object> validation = new LinkedHashMap<>();
         validation.put("orderId", base.get("orderId"));
@@ -763,59 +804,28 @@ public class MesPlannerSchedulingService {
             return List.of();
         }
         List<Map<String, Object>> uniqueSteps = dedupeSuggestionsByProcessStep(suggestions);
-        long availableDays = Math.max(1, ChronoUnit.DAYS.between(start, end) + 1);
-
         List<Long> needDaysList = new ArrayList<>();
         for (Map<String, Object> s : uniqueSteps) {
-            needDaysList.add(stepDaysForSchedule(str(s, "processStep"), qty));
-        }
-        long totalNeed = needDaysList.stream().mapToLong(Long::longValue).sum();
-        if (totalNeed > availableDays) {
-            double scale = (double) availableDays / totalNeed;
-            for (int i = 0; i < needDaysList.size(); i++) {
-                needDaysList.set(i, Math.max(1L, (long) Math.floor(needDaysList.get(i) * scale)));
-            }
-            long scaled = needDaysList.stream().mapToLong(Long::longValue).sum();
-            if (scaled > availableDays) {
-                needDaysList.set(needDaysList.size() - 1,
-                        Math.max(1L, needDaysList.get(needDaysList.size() - 1) - (scaled - availableDays)));
-            }
+            needDaysList.add(Math.max(1L,(long)Math.ceil(suggestionHours(s) * Math.max(1,qty) / SHIFT_HOURS)));
         }
 
         List<Map<String, Object>> rows = new ArrayList<>();
         LocalDate cursor = start;
         for (int idx = 0; idx < uniqueSteps.size(); idx++) {
             Map<String, Object> s = uniqueSteps.get(idx);
-            if (cursor.isAfter(end)) {
-                break;
-            }
             long stepDays = needDaysList.get(idx);
-            long remainingDays = ChronoUnit.DAYS.between(cursor, end) + 1;
-            if (remainingDays <= 0) {
-                break;
-            }
-            stepDays = Math.min(stepDays, remainingDays);
-
-            int splitQty = qty;
-            if ("BALANCE".equals(schemeKey) && uniqueSteps.size() > 1) {
-                splitQty = (int) Math.ceil(qty / (double) uniqueSteps.size());
-            } else if ("COST".equals(schemeKey) && idx > 0) {
-                splitQty = Math.max(1, qty / uniqueSteps.size());
-            }
 
             LocalDate rowStart = cursor;
             LocalDate rowEnd = rowStart.plusDays(stepDays - 1);
-            if (rowEnd.isAfter(end)) {
-                rowEnd = end;
-            }
 
             String stepName = str(s, "processStep");
-            double hours = lookupStandardHours(stepName);
+            double hours = suggestionHours(s);
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("stepName", stepName);
             row.put("workshop", s.get("workshop"));
             row.put("equipmentCode", s.get("equipmentCode"));
-            row.put("plannedQuantity", splitQty);
+            // These are sequential operations on the same units, not alternative batches.
+            row.put("plannedQuantity", qty);
             row.put("plannedStart", rowStart.atTime(8, 0).format(DT_FMT));
             row.put("plannedEnd", rowEnd.atTime(18, 0).format(DT_FMT));
             row.put("standardHours", hours);
@@ -850,6 +860,11 @@ public class MesPlannerSchedulingService {
                 .mapToInt(ProductionWorkshopCatalog.ProcessStageDef::stepOrder)
                 .findFirst()
                 .orElse(99);
+    }
+
+    private double suggestionHours(Map<String,Object> suggestion) {
+        if(suggestion.get("standardHours") instanceof Number n && n.doubleValue()>0)return n.doubleValue();
+        return lookupStandardHours(str(suggestion,"processStep"));
     }
 
     private long stepDaysForSchedule(String stepName, int qty) {

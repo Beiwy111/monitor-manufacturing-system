@@ -19,27 +19,33 @@ const DISPATCH_FLOW_TEMPLATE = [
 ]
 
 const AGENT_AVATARS = {
-  order: '订单分析员',
-  inventory: '库存协调员',
-  material: '物料计划员',
-  equipment: '设备调度员',
-  operator: '人员协调员',
-  allocate: '产能优化员',
-  result: '计划汇总员'
+  order: 'ERP · 订单主数据',
+  inventory: 'WMS · 成品库存',
+  material: 'BOM · 物料齐套',
+  equipment: 'MES · 设备台账',
+  operator: 'HR · 人员编制',
+  allocate: 'MES · 车间产能',
+  result: 'APS · 排产结论'
 }
 
 const DISPATCH_AGENTS = {
-  route: '工艺工程师',
-  equipment: '设备调度员',
-  operator: '人员协调员',
-  match: '派工优化员',
-  result: '派工汇总员'
+  route: 'MES · 工艺路线',
+  equipment: 'MES · 设备台账',
+  operator: 'HR · 人员编制',
+  match: 'APS · 匹配结果',
+  result: 'APS · 派工结论'
 }
 
 function agentNameForKey(key, template) {
   if (AGENT_AVATARS[key]) return AGENT_AVATARS[key]
   if (DISPATCH_AGENTS[key]) return DISPATCH_AGENTS[key]
-  return template.find((t) => t.key === key)?.title || '排产 Agent'
+  return template.find((t) => t.key === key)?.title || '数据取证'
+}
+
+function defaultBadgeForKey(key) {
+  if (key === 'result') return '汇总'
+  if (key === 'allocate' || key === 'match') return '取证'
+  return '查询'
 }
 
 function evidenceItem(id, source, tag, code, title, snippet, reliability, relatedSteps, metrics) {
@@ -64,6 +70,14 @@ function buildPlannerStepsFromResult(result) {
   const needProduce = inv.needToProduce ?? 0
   const recQty = result.recommendedPlanQty ?? inv.recommendedPlanQty ?? 0
   const mats = (inv.materialChecks || []).filter((m) => m.materialType !== 'FINISHED')
+  const matSupports = mats.map((m) => Number(m.maxSupportQty)).filter((n) => Number.isFinite(n))
+  const materialLimit = matSupports.length
+    ? Math.min(...matSupports)
+    : (needProduce > 0 ? needProduce : 0)
+  const operatorHeadcount = Math.min(
+    Number(cap.operatorLimit) || 0,
+    Number(result.availableOperators) || 0
+  ) || Number(result.availableOperators) || 0
   const matLines = mats.map((m) =>
     `${m.materialName}：可用 ${m.available}，需求 ${m.requiredForPlan ?? m.required}，可支撑 ${m.maxSupportQty} 台${m.sufficient ? '' : '（不足）'}`
   )
@@ -74,65 +88,69 @@ function buildPlannerStepsFromResult(result) {
 
   return [
     {
-      key: 'order', agentName: '订单分析员', actionType: '发现', badge: '发现',
-      action: '读取 ERP 客户订单',
-      summary: `「${orderNo}」读取订单：${product} 订购 ${orderQty} 台。`,
-      thought: `【订单分析员】订单 ${orderNo}，产品「${product}」，订购 ${orderQty} 台，计划 ${result.planStart} ~ ${result.planEnd}（${result.workDays} 天）。`,
+      key: 'order', agentName: 'ERP · 订单主数据', actionType: '查询', badge: '查询',
+      action: '检索 customer_order / 订单明细',
+      summary: `从 ERP 订单库取出「${orderNo}」：${product} 订购 ${orderQty} 台。`,
+      thought: `【查询 ERP.customer_order】订单 ${orderNo}，产品「${product}」，订购 ${orderQty} 台，计划 ${result.planStart} ~ ${result.planEnd}（${result.workDays} 天）。`,
       detailLines: [`订单号：${orderNo}`, `产品：${product}`, `订购数量：${orderQty} 台`, `计划天数：${result.workDays} 天`],
       evidenceCount: 1, section: null
     },
     {
-      key: 'inventory', agentName: '库存协调员', actionType: '执行', badge: '执行',
-      action: '核查 WMS 成品库存',
-      summary: `「成品仓」库存 ${fgStock} 台，可直发 ${shipStock} 台，缺口 ${needProduce} 台。`,
-      thought: `【库存协调员】成品仓 ${fgStock} 台，可直发 ${shipStock} 台，需生产 ${needProduce} 台。`,
+      key: 'inventory', agentName: 'WMS · 成品库存', actionType: '查询', badge: '查询',
+      action: '检索 inventory / 成品仓台账',
+      summary: `从 WMS 库存表核对成品仓：库存 ${fgStock} 台，可直发 ${shipStock} 台，缺口 ${needProduce} 台。`,
+      thought: `【查询 WMS.inventory】成品仓 ${fgStock} 台，可直发 ${shipStock} 台，需生产 ${needProduce} 台。`,
       detailLines: [`成品库存：${fgStock} 台`, `可现货发货：${shipStock} 台`, `需生产补足：${needProduce} 台`],
       evidenceCount: 2, section: 'inventory'
     },
     {
-      key: 'material', agentName: '物料计划员', actionType: '执行', badge: '执行',
-      action: '展开 BOM 做齐套分析',
-      summary: `「BOM」核查 ${mats.length} 种物料，物料上限 ${inv.recommendedPlanQty ?? recQty} 台。`,
-      thought: `【物料计划员】${mats.length} 种原材料，瓶颈：${(inv.bottlenecks || []).join('、') || '无'}。`,
+      key: 'material', agentName: 'BOM · 物料齐套', actionType: '查询', badge: '查询',
+      action: '检索 bom_item / 原材料库存',
+      summary: `从 BOM 与库存表核查 ${mats.length} 种物料，物料可产 ${materialLimit} 台。`,
+      thought: `【查询 BOM.material】${mats.length} 种原材料，瓶颈：${(inv.bottlenecks || []).join('、') || '无'}。`,
       detailLines: matLines.length ? matLines : ['无子项物料'],
       evidenceCount: 2 + mats.length, section: 'inventory'
     },
     {
-      key: 'equipment', agentName: '设备调度员', actionType: '派遣', badge: '派遣',
-      action: '统计设备资源并测算产能',
-      summary: `「设备池」设备上限 ${cap.equipmentLimit ?? '-'} 台。`,
-      thought: `【设备调度员】设备产能上限 ${cap.equipmentLimit ?? '-'} 台，分配设备 ${result.totalMachines ?? '-'} 台。`,
+      key: 'equipment', agentName: 'MES · 设备台账', actionType: '查询', badge: '查询',
+      action: '检索 equipment / 设备状态',
+      summary: `从 MES 设备台账测算设备可产 ${cap.equipmentLimit ?? '-'} 台。`,
+      thought: `【查询 MES.equipment】设备产能上限 ${cap.equipmentLimit ?? '-'} 台，分配设备 ${result.totalMachines ?? '-'} 台。`,
       detailLines: (cap.limits || []).slice(0, 4).length
         ? (cap.limits || []).slice(0, 4)
-        : [`设备上限：${cap.equipmentLimit ?? '-'} 台`],
+        : [`设备可产：${cap.equipmentLimit ?? '-'} 台`],
       evidenceCount: 3, section: 'capacity'
     },
     {
-      key: 'operator', agentName: '人员协调员', actionType: '派遣', badge: '派遣',
-      action: '统计操作员编制与负荷',
-      summary: `「人员池」在岗 ${result.availableOperators ?? 0} 人，可行 ${cap.operatorLimit ?? '-'} 台。`,
-      thought: `【人员协调员】在岗 ${result.availableOperators ?? 0} 人，人员可行产量 ${cap.operatorLimit ?? '-'} 台。`,
-      detailLines: [`在岗操作员：${result.availableOperators ?? 0} 人`, `人员上限：${cap.operatorLimit ?? '-'} 台`],
+      key: 'operator', agentName: 'HR · 人员编制', actionType: '查询', badge: '查询',
+      action: '检索 user / 在岗派工负荷',
+      summary: `从人员编制表取出在岗 ${result.availableOperators ?? 0} 人，人员可行产量 ${cap.operatorLimit ?? '-'} 台。`,
+      thought: `【查询 HR.user】在岗 ${result.availableOperators ?? 0} 人，人员可行产量 ${cap.operatorLimit ?? '-'} 台。`,
+      detailLines: [
+        `在岗操作员：${result.availableOperators ?? 0} 人`,
+        `人员上限：${operatorHeadcount || '-'} 人`,
+        `人员可行产量：${cap.operatorLimit ?? '-'} 台`
+      ],
       evidenceCount: 4, section: 'capacity'
     },
     {
-      key: 'allocate', agentName: '产能优化员', actionType: '执行', badge: '执行',
-      action: '分配车间设备与工序资源',
-      summary: `「车间分配」${workshops.length} 个车间。`,
-      thought: `【产能优化员】分配至 ${workshops.length} 个车间，设备 ${result.totalMachines} 台、人员 ${result.totalOperators} 人。`,
+      key: 'allocate', agentName: 'MES · 车间产能', actionType: '取证', badge: '取证',
+      action: '汇总车间设备与工序分配记录',
+      summary: `从车间产能数据汇总 ${workshops.length} 个车间。`,
+      thought: `【汇总 MES.workshop_capacity】分配至 ${workshops.length} 个车间，设备 ${result.totalMachines} 台、人员 ${result.totalOperators} 人。`,
       detailLines: wsLines.length ? wsLines : ['暂无车间分配'],
       evidenceCount: 5, section: 'workshops'
     },
     {
-      key: 'result', agentName: '计划汇总员', actionType: '发现', badge: '发现',
-      action: '汇总约束输出生产计划',
-      summary: `「排产结论」建议排产 ${recQty} 台。`,
-      thought: `【计划汇总员】建议排产 ${recQty} 台。${result.recommendation || ''}`,
+      key: 'result', agentName: 'APS · 排产结论', actionType: '汇总', badge: '汇总',
+      action: '综合多源证据输出建议排产量',
+      summary: `综合数据库证据，建议排产 ${recQty} 台。`,
+      thought: `【汇总多源证据】建议排产 ${recQty} 台。${result.recommendation || ''}`,
       detailLines: [
         `订单：${orderQty} 台`,
-        `物料上限：${cap.materialLimit ?? '-'} 台`,
-        `设备上限：${cap.equipmentLimit ?? '-'} 台`,
-        `人员上限：${cap.operatorLimit ?? '-'} 台`,
+        `物料可产：${materialLimit} 台`,
+        `设备可产：${cap.equipmentLimit ?? '-'} 台`,
+        `人员上限：${operatorHeadcount || '-'} 人`,
         `建议排产：${recQty} 台`,
         result.recommendation || ''
       ].filter(Boolean),
@@ -147,6 +165,16 @@ function buildPlannerEvidenceFromResult(result) {
   const inv = result.inventoryCheck || {}
   const cap = result.capacityAnalysis || {}
   const orderNo = result.orderId || '—'
+  const needProduce = inv.needToProduce ?? 0
+  const mats = (inv.materialChecks || []).filter((m) => m.materialType !== 'FINISHED')
+  const matSupports = mats.map((m) => Number(m.maxSupportQty)).filter((n) => Number.isFinite(n))
+  const materialLimit = matSupports.length
+    ? Math.min(...matSupports)
+    : (needProduce > 0 ? needProduce : 0)
+  const operatorHeadcount = Math.min(
+    Number(cap.operatorLimit) || 0,
+    Number(result.availableOperators) || 0
+  ) || Number(result.availableOperators) || 0
   const list = []
 
   list.push(evidenceItem('ev-order', 'ERP', '订单', orderNo, '客户订单主数据',
@@ -195,9 +223,10 @@ function buildPlannerEvidenceFromResult(result) {
     `【排产结论】建议排产 ${result.recommendedPlanQty ?? 0} 台。${result.recommendation || ''}`,
     95, ['result'], {
       建议排产量: `${result.recommendedPlanQty ?? 0} 台`,
-      物料上限: `${cap.materialLimit ?? '-'} 台`,
-      设备上限: `${cap.equipmentLimit ?? '-'} 台`,
-      人员上限: `${cap.operatorLimit ?? '-'} 台`,
+      物料可产: `${materialLimit} 台`,
+      设备可产: `${cap.equipmentLimit ?? '-'} 台`,
+      人员上限: `${operatorHeadcount || '-'} 人`,
+      人员可行产量: `${cap.operatorLimit ?? '-'} 台`,
       综合可行产量: `${cap.feasibleQty ?? '-'} 台`
     }))
 
@@ -212,41 +241,41 @@ function buildDispatchStepsFromResult(result) {
   )
   return [
     {
-      key: 'route', agentName: '工艺工程师', actionType: '发现', badge: '发现',
-      action: '加载计划关联的工艺路线',
-      summary: `「${result.planId}」排产 ${result.planQuantity ?? '-'} 台，${recs.length} 道工序。`,
-      thought: `【工艺工程师】计划 ${result.planId}，产量 ${result.planQuantity} 台。`,
+      key: 'route', agentName: 'MES · 工艺路线', actionType: '查询', badge: '查询',
+      action: '检索 process_route / process_step',
+      summary: `从工艺路线表展开「${result.planId}」：排产 ${result.planQuantity ?? '-'} 台，${recs.length} 道工序。`,
+      thought: `【查询 MES.process_route】计划 ${result.planId}，产量 ${result.planQuantity} 台。`,
       detailLines: [`计划号：${result.planId}`, `计划数量：${result.planQuantity} 台`, `工序数：${recs.length} 道`],
       section: null
     },
     {
-      key: 'equipment', agentName: '设备调度员', actionType: '派遣', badge: '派遣',
-      action: '扫描设备状态并匹配工序',
-      summary: '「设备池」按工序类型筛选可用机台。',
-      thought: '【设备调度员】扫描全厂设备，按工序类型匹配。',
+      key: 'equipment', agentName: 'MES · 设备台账', actionType: '查询', badge: '查询',
+      action: '检索 equipment / 设备状态',
+      summary: '从设备台账按工序类型筛选可用机台。',
+      thought: '【查询 MES.equipment】扫描全厂设备，按工序类型匹配。',
       detailLines: ['排除故障/维保机台', '按工序设备类型筛选'],
       section: 'table'
     },
     {
-      key: 'operator', agentName: '人员协调员', actionType: '执行', badge: '执行',
-      action: '评估操作员岗位与在途负荷',
-      summary: '「人员池」统计在岗操作员。',
-      thought: '【人员协调员】计算岗位匹配度与空闲度。',
+      key: 'operator', agentName: 'HR · 人员编制', actionType: '查询', badge: '查询',
+      action: '检索 user / 在途派工负荷',
+      summary: '从人员编制表统计在岗操作员。',
+      thought: '【查询 HR.user】计算岗位匹配度与空闲度。',
       detailLines: recs.map((r) => `候选：${r.recommendedOperatorName}`).slice(0, 5),
       section: 'table'
     },
     {
-      key: 'match', agentName: '派工优化员', actionType: '执行', badge: '执行',
-      action: '逐道工序匹配负责人与设备',
-      summary: `「智能匹配」完成 ${recs.length} 道工序。`,
-      thought: `【派工优化员】生成 ${recs.length} 条推荐。`,
+      key: 'match', agentName: 'APS · 匹配结果', actionType: '取证', badge: '取证',
+      action: '沉淀工序-人员-设备匹配证据',
+      summary: `完成 ${recs.length} 道工序匹配证据沉淀。`,
+      thought: `【汇总匹配证据】生成 ${recs.length} 条推荐。`,
       detailLines: recLines,
       section: 'table'
     },
     {
-      key: 'result', agentName: '派工汇总员', actionType: '发现', badge: '发现',
-      action: '输出派工方案',
-      summary: `「派工结论」${recs.length} 道工序推荐完成。`,
+      key: 'result', agentName: 'APS · 派工结论', actionType: '汇总', badge: '汇总',
+      action: '综合多源证据输出派工方案',
+      summary: `综合数据库证据，${recs.length} 道工序推荐完成。`,
       thought: result.summary || '派工推荐完成。',
       detailLines: [result.summary || '确认后将生成工单并派工'],
       section: 'result'
@@ -299,13 +328,13 @@ function mergeSteps(template, serverSteps) {
     return template.map((s) => ({
       ...s,
       agentName: agentNameForKey(s.key, template),
-      actionType: '执行',
-      badge: '执行',
+      actionType: defaultBadgeForKey(s.key),
+      badge: defaultBadgeForKey(s.key),
       title: s.title,
       action: s.title,
-      summary: '分析中…',
-      thought: '分析中…',
-      detail: '分析中…',
+      summary: '正在检索数据库证据…',
+      thought: '正在检索数据库证据…',
+      detail: '正在检索数据库证据…',
       detailLines: [],
       evidenceCount: 0
     }))
@@ -319,8 +348,8 @@ function mergeSteps(template, serverSteps) {
     detailLines: s.detailLines || [],
     evidenceCount: s.evidenceCount ?? 0,
     agentName: s.agentName || agentNameForKey(s.key || template[i]?.key, template),
-    actionType: s.actionType || '执行',
-    badge: s.badge || s.actionType || '执行',
+    actionType: s.actionType || defaultBadgeForKey(s.key || template[i]?.key),
+    badge: s.badge || s.actionType || defaultBadgeForKey(s.key || template[i]?.key),
     thought: s.thought || s.detail || s.summary || '',
     section: template.find((t) => t.key === s.key)?.section
       ?? template[i]?.section
@@ -480,8 +509,8 @@ export function useSchedulingFlow(template = PLANNER_FLOW_TEMPLATE) {
     allEvidence.value = []
     flowSteps.value = mergeSteps(template, null)
     currentDetail.value = template === DISPATCH_FLOW_TEMPLATE
-      ? '正在启动智能派工引擎，接入工艺路线、设备状态与人员编制…'
-      : '正在启动智能排产引擎，接入订单、库存、设备与人员数据…'
+      ? '正在接入工艺路线、设备台账与人员编制等数据库…'
+      : '正在接入订单、库存、设备与人员等数据库证据…'
 
     try {
       const result = await loadFn()

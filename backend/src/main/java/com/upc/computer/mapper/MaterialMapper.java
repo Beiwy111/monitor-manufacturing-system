@@ -13,6 +13,10 @@ public interface MaterialMapper {
     @Select("SELECT material_id, material_code, material_name, material_type, specification, image_url, product_summary, ports, sort_order, unit, safety_stock, standard_cost, supplier_id, status, created_at, updated_at FROM material WHERE material_id = #{materialId}")
     Material getMaterialById(Long materialId);
 
+    // Used only inside the assistant's order-confirmation transaction.
+    @Select("SELECT material_id, material_code, material_name, material_type, specification, unit, standard_cost, status FROM material WHERE material_id = #{materialId} FOR UPDATE")
+    Material getMaterialForOrderUpdate(Long materialId);
+
     @Insert("INSERT INTO material (material_code, material_name, material_type, specification, image_url, product_summary, ports, sort_order, unit, safety_stock, standard_cost, supplier_id, status, created_at, updated_at) VALUES (#{materialCode}, #{materialName}, #{materialType}, #{specification}, #{imageUrl}, #{productSummary}, #{ports}, #{sortOrder}, #{unit}, #{safetyStock}, #{standardCost}, #{supplierId}, #{status}, #{createdAt}, #{updatedAt})")
     @Options(useGeneratedKeys = true, keyProperty = "materialId")
     void insertMaterial(Material material);

@@ -66,3 +66,8 @@ export function fetchDashboardSnapshot() {
 export function fetchDashboardKpi() {
   return request.get('/mes/dashboard/kpi')
 }
+
+/** 释放设备与操作员占用（结束在途派工，设备恢复空闲） */
+export function postReleaseOccupancy() {
+  return request.post('/mes/admin/release-occupancy')
+}

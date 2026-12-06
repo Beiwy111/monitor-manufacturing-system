@@ -136,7 +136,7 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useMesStore } from '@/stores/mes'
 import { useUserStore } from '@/stores/user'
@@ -250,6 +250,9 @@ async function doParse() {
   try {
     const result = await parseOrderWechatScreenshot(selectedFile.value)
     const fields = result.fields || {}
+    if (!fields.customerName && !fields.productModel && !(fields.quantity > 0)) {
+      throw new Error('AI 未识别到有效订单信息，请上传包含客户名、型号、数量的微信截图')
+    }
     form.customerName = fields.customerName || ''
     form.contactPhone = fields.contactPhone || ''
     form.productModel = matchProductModel(fields.productModel)
@@ -312,6 +315,10 @@ async function doConfirm() {
     confirming.value = false
   }
 }
+
+onMounted(() => {
+  mes.hydrateForPage?.()
+})
 </script>
 
 <style scoped>

@@ -233,7 +233,8 @@ async function runGenerate(orderIds) {
       userStore.username,
       userStore.roleKey,
       false,
-      payload.proposals
+      payload.proposals,
+      preview.value?.reviewVersion
     )
     ElMessage.success(res?.message || `已生成 ${res?.createdCount || 0} 份计划`)
     visible.value = false

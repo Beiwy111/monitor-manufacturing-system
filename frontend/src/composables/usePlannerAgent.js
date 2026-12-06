@@ -292,7 +292,7 @@ export function usePlannerAgent(options = {}) {
     } catch (e) {
       phase.value = 'setup'
       const msg = e?.message || ''
-      if (!msg.includes('订单状态不允许 Agent 排产')) {
+      if (!msg.includes('订单状态不允许 APS 算法排产')) {
         ElMessage.error(msg || '分析失败')
       }
     } finally {
@@ -347,6 +347,7 @@ export function usePlannerAgent(options = {}) {
     submitLoading.value = true
     try {
       const res = await postSaveBatchProductionPlans({
+        reviewVersion: schemeData.value?.reviewVersion,
         orders: selectedOrders.value.map((o) => ({ orderId: o.id, plannedQty: Number(o.quantity) || 0 })),
         planStart: form.planStart,
         planEnd: form.planEnd,

@@ -55,5 +55,5 @@ public interface QualityService {
     // ── 来料检 / 抽样 ─────────────────────────────────────────
     QualityInspection createIncomingInspection(Long materialId, String batchNo,
                                                int lotQuantity, int sampleQuantity, String operator);
-    QualityInspection updateSampling(Long inspectionId, int sampleQty, int qualifiedQty, int unqualifiedQty);
+    QualityInspection updateSampling(Long inspectionId, int sampleQty, int qualifiedQty, int unqualifiedQty, String operator);
 }

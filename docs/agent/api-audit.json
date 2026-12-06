@@ -1,0 +1,1697 @@
+[
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/case/views"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/case/trace"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/kpi"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/rca/analysis"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/rca/dispatch"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/rca/tasks"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/rca/confirm-root-cause"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/rca/task/update"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/rca/task/progress"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/triage"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/case/accept"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/case/resolve"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/case/close"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/workflow/plans"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/workflow/plan"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/plan/save"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/plan/submit"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/plan/approve"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/plan/reject"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/workflow/tasks"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/task/update"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/case/advance"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/workflow/closure"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "GET",
+    "path": "/afterSales/workflow/closures"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/closure/save"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/closure/confirm-customer"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "POST",
+    "path": "/afterSales/workflow/closure/close"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/afterSalesCase/list"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/afterSalesCase/get"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/afterSalesCase/insert"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/afterSalesCase/update"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/afterSalesCase/delete"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/settlement/list"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/settlement/get"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/settlement/insert"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/settlement/update"
+  },
+  {
+    "controller": "AfterSalesController.java",
+    "method": "REQUEST",
+    "path": "/afterSales/settlement/delete"
+  },
+  {
+    "controller": "AgentChatController.java",
+    "method": "POST",
+    "path": "/agent/chat"
+  },
+  {
+    "controller": "AgentChatController.java",
+    "method": "POST",
+    "path": "/agent/plans/{planId}/confirm"
+  },
+  {
+    "controller": "AiHealthController.java",
+    "method": "GET",
+    "path": "/ai/health"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "GET",
+    "path": "/attendance/record/list"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "GET",
+    "path": "/attendance/record/today"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "POST",
+    "path": "/attendance/check-in"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "POST",
+    "path": "/attendance/check-out"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "GET",
+    "path": "/attendance/statistics"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "GET",
+    "path": "/attendance/schedule/list"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "GET",
+    "path": "/attendance/schedule/by-date"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "POST",
+    "path": "/attendance/schedule/save"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "POST",
+    "path": "/attendance/schedule/delete"
+  },
+  {
+    "controller": "AttendanceController.java",
+    "method": "GET",
+    "path": "/attendance/operators"
+  },
+  {
+    "controller": "AuthController.java",
+    "method": "POST",
+    "path": "/auth/register"
+  },
+  {
+    "controller": "AuthController.java",
+    "method": "POST",
+    "path": "/auth/login"
+  },
+  {
+    "controller": "AuthController.java",
+    "method": "POST",
+    "path": "/auth/logout"
+  },
+  {
+    "controller": "AuthController.java",
+    "method": "GET",
+    "path": "/auth/userInfo"
+  },
+  {
+    "controller": "AuthController.java",
+    "method": "GET",
+    "path": "/auth/menus"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "GET",
+    "path": "/cost/settlement/views"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "GET",
+    "path": "/cost/kpi"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "GET",
+    "path": "/cost/group"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "POST",
+    "path": "/cost/settlement/confirm"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "POST",
+    "path": "/cost/settlement/export"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "POST",
+    "path": "/cost/settlement/save"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "REQUEST",
+    "path": "/cost/settlement/list"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "REQUEST",
+    "path": "/cost/settlement/get"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "REQUEST",
+    "path": "/cost/settlement/insert"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "REQUEST",
+    "path": "/cost/settlement/update"
+  },
+  {
+    "controller": "CostController.java",
+    "method": "REQUEST",
+    "path": "/cost/settlement/delete"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/dashboard"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/orders"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/orders/{orderId}"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "POST",
+    "path": "/customer/portal/orders"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/products"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/products/{materialId}"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/feedbacks"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "POST",
+    "path": "/customer/portal/feedbacks"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/profile"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "PUT",
+    "path": "/customer/portal/profile"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "POST",
+    "path": "/customer/portal/upload"
+  },
+  {
+    "controller": "CustomerPortalController.java",
+    "method": "GET",
+    "path": "/customer/portal/file/{filename}"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/equipment/list"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/equipment/get"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/equipment/insert"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/equipment/update"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/equipment/delete"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/alarm/list"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/alarm/get"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/alarm/insert"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/alarm/update"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/alarm/delete"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/maintenance/list"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/maintenance/get"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/maintenance/insert"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/maintenance/update"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "REQUEST",
+    "path": "/equipment/maintenance/delete"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "GET",
+    "path": "/equipment/equipment/views"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "GET",
+    "path": "/equipment/kpi"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "GET",
+    "path": "/equipment/alarm/views"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "GET",
+    "path": "/equipment/maintenance/views"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "GET",
+    "path": "/equipment/workshop/overview"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "GET",
+    "path": "/equipment/health/list"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "POST",
+    "path": "/equipment/triggerAlarm"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "POST",
+    "path": "/equipment/alarm/receive"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "POST",
+    "path": "/equipment/alarm/resolve"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "POST",
+    "path": "/equipment/startMaintenance"
+  },
+  {
+    "controller": "EquipmentController.java",
+    "method": "POST",
+    "path": "/equipment/maintenance/finish"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/cost/overview"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/cost/breakdown"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/revenue/orders"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/revenue/payments"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/revenue/receivables"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/revenue/profit-analysis"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/screen"
+  },
+  {
+    "controller": "FinanceController.java",
+    "method": "GET",
+    "path": "/finance/report"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/material/list"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/material/get"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/material/insert"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/material/update"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/material/delete"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "POST",
+    "path": "/material/material/bindSupplier"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/bom/list"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/bom/get"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/bom/insert"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/bom/update"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/bom/delete"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "GET",
+    "path": "/material/inventory/full"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/inventory/list"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/inventory/get"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/inventory/insert"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/inventory/update"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/inventory/delete"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/transaction/list"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/transaction/get"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/transaction/insert"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/transaction/update"
+  },
+  {
+    "controller": "MaterialController.java",
+    "method": "REQUEST",
+    "path": "/material/transaction/delete"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "GET",
+    "path": "/mes/snapshot"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "GET",
+    "path": "/mes/notifications/inbox"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/action"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "GET",
+    "path": "/mes/planner/smart-plans/preview"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/planner/smart-plans/generate"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "GET",
+    "path": "/mes/manager/smart-dispatch/preview"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/manager/smart-dispatch/confirm"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/manager/smart-dispatch/validate"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "GET",
+    "path": "/mes/manager/plan/{planNo}/context"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/quality/reports/refresh"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "GET",
+    "path": "/mes/planner/order/{orderId}/context"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/planner/schemes/compare"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/admin/release-occupancy"
+  },
+  {
+    "controller": "MesController.java",
+    "method": "POST",
+    "path": "/mes/order/ocr/recognize"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/snapshot"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/kpi"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/stations"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/work-orders"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/equipment"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/alarms"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/quality-issues"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/hourly-output"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/yield-trend"
+  },
+  {
+    "controller": "MesDashboardController.java",
+    "method": "GET",
+    "path": "/mes/dashboard/downtime-reasons"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/customerOrder/list"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/customerOrder/get"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/customerOrder/insert"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/customerOrder/update"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/customerOrder/delete"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/orderItem/list"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/orderItem/get"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/orderItem/insert"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/orderItem/update"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/orderItem/delete"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/delivery/list"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/delivery/get"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/delivery/insert"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/delivery/update"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "REQUEST",
+    "path": "/order/delivery/delete"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "POST",
+    "path": "/order/ai/screenshot/parse"
+  },
+  {
+    "controller": "OrderController.java",
+    "method": "POST",
+    "path": "/order/ai/ocr/parse"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/plan/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/plan/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/plan/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/plan/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/plan/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/planItem/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/planItem/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/planItem/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/planItem/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/planItem/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/route/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/route/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/route/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/route/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/route/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/step/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/step/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/step/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/step/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/step/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/workOrder/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/workOrder/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/workOrder/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/workOrder/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/workOrder/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/dispatch/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/dispatch/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/dispatch/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/dispatch/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/dispatch/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/report/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/report/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/report/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/report/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/report/delete"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/progress/list"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/progress/get"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/progress/insert"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/progress/update"
+  },
+  {
+    "controller": "ProductionController.java",
+    "method": "REQUEST",
+    "path": "/production/progress/delete"
+  },
+  {
+    "controller": "ProductionProcessController.java",
+    "method": "GET",
+    "path": "/production/process/snapshot"
+  },
+  {
+    "controller": "ProductionProcessController.java",
+    "method": "POST",
+    "path": "/production/process/routes"
+  },
+  {
+    "controller": "ProductionProcessController.java",
+    "method": "DELETE",
+    "path": "/production/process/routes/{routeId}"
+  },
+  {
+    "controller": "ProductionProcessController.java",
+    "method": "POST",
+    "path": "/production/process/steps"
+  },
+  {
+    "controller": "ProductionProcessController.java",
+    "method": "DELETE",
+    "path": "/production/process/steps/{stepId}"
+  },
+  {
+    "controller": "ProductionProcessController.java",
+    "method": "POST",
+    "path": "/production/process/steps/reorder"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrder/list"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrder/get"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrder/insert"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrder/update"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrder/delete"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrderItem/list"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "GET",
+    "path": "/purchase/purchaseOrderItem/listByOrder"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrderItem/get"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrderItem/insert"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrderItem/update"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "REQUEST",
+    "path": "/purchase/purchaseOrderItem/delete"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/workbench/calculate"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "GET",
+    "path": "/purchase/workbench/list"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "GET",
+    "path": "/purchase/workbench/detail"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "GET",
+    "path": "/purchase/workbench/byOrder"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "GET",
+    "path": "/purchase/workbench/orderDemands"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/workbench/generate"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/workbench/select"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/workbench/cancel"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/order/confirmArrival"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/order/revoke"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/order/saveDraft"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/ai/document/parse"
+  },
+  {
+    "controller": "PurchaseController.java",
+    "method": "POST",
+    "path": "/purchase/ai/document/confirm"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "GET",
+    "path": "/quality/inspection/views"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "GET",
+    "path": "/quality/inspection/detail"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "GET",
+    "path": "/quality/nonconforming/views"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "GET",
+    "path": "/quality/recheck/views"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "GET",
+    "path": "/quality/kpi"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "GET",
+    "path": "/quality/inspection/items"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/generateDefaultItems"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/items/save"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/evaluate"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/pass"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/fail"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/recheck"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/recheckPass"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/recheckFail"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/close"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/nonconforming/handle"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/createIncoming"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "POST",
+    "path": "/quality/inspection/updateSampling"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/inspection/list"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/inspection/get"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/inspection/insert"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/inspection/update"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/inspection/delete"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/nonconforming/list"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/nonconforming/get"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/nonconforming/insert"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/nonconforming/update"
+  },
+  {
+    "controller": "QualityController.java",
+    "method": "REQUEST",
+    "path": "/quality/nonconforming/delete"
+  },
+  {
+    "controller": "QualityVisionController.java",
+    "method": "POST",
+    "path": "/quality/vision/detect"
+  },
+  {
+    "controller": "QualityVisionController.java",
+    "method": "GET",
+    "path": "/quality/vision/evidence/{inspectionId}/{recordId}/{variant}"
+  },
+  {
+    "controller": "QualityVisionController.java",
+    "method": "POST",
+    "path": "/quality/vision/report"
+  },
+  {
+    "controller": "RoleWorkbenchDashboardController.java",
+    "method": "POST",
+    "path": "/workbench/dashboard/cost/ai-analysis"
+  },
+  {
+    "controller": "RoleWorkbenchDashboardController.java",
+    "method": "POST",
+    "path": "/workbench/dashboard/admin/ai-analysis"
+  },
+  {
+    "controller": "RoleWorkbenchDashboardController.java",
+    "method": "POST",
+    "path": "/workbench/dashboard/admin/ai-analysis/notify"
+  },
+  {
+    "controller": "RoleWorkbenchDashboardController.java",
+    "method": "GET",
+    "path": "/workbench/dashboard/notifications"
+  },
+  {
+    "controller": "SupplierController.java",
+    "method": "GET",
+    "path": "/purchase/supplier/list"
+  },
+  {
+    "controller": "SupplierController.java",
+    "method": "GET",
+    "path": "/purchase/supplier/active"
+  },
+  {
+    "controller": "SupplierController.java",
+    "method": "POST",
+    "path": "/purchase/supplier/add"
+  },
+  {
+    "controller": "SupplierController.java",
+    "method": "PUT",
+    "path": "/purchase/supplier/update"
+  },
+  {
+    "controller": "SupplierController.java",
+    "method": "DELETE",
+    "path": "/purchase/supplier/delete"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/role/list"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/role/get"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/role/insert"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/role/update"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/role/delete"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/list"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/get"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/getByUsername"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/login"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/insert"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/update"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/user/delete"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/permission/list"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/permission/get"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/permission/insert"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/permission/update"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/permission/delete"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/operationLog/list"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/operationLog/get"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/operationLog/insert"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/operationLog/update"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/operationLog/delete"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/menu/list"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/menu/tree"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/menu/get"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/menu/insert"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/menu/update"
+  },
+  {
+    "controller": "SystemController.java",
+    "method": "REQUEST",
+    "path": "/system/menu/delete"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/inventory/list"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/inventory/catalog"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/transactions/list"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/barcode/rules"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "POST",
+    "path": "/warehouse/barcode/rules"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "POST",
+    "path": "/warehouse/barcode/generate"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "POST",
+    "path": "/warehouse/barcode/scan"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/barcode/list"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/barcode/trace/{barcodeNo}"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/scan/logs"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/location-map"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/slots/available"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "GET",
+    "path": "/warehouse/purchase/pending-arrivals"
+  },
+  {
+    "controller": "WarehouseBarcodeController.java",
+    "method": "POST",
+    "path": "/warehouse/purchase/confirm-arrival"
+  },
+  {
+    "controller": "AiDeliveryToolController.java",
+    "method": "POST",
+    "path": "/ai-tools/orders/resolve"
+  },
+  {
+    "controller": "AiDeliveryToolController.java",
+    "method": "GET",
+    "path": "/ai-tools/orders/{orderPk}/{tool}"
+  },
+  {
+    "controller": "AiDeliveryToolController.java",
+    "method": "POST",
+    "path": "/ai-tools/orders/{orderPk}/delivery-revalidate"
+  },
+  {
+    "controller": "AssistantRunController.java",
+    "method": "GET",
+    "path": "/assistant/v2/runs/{runId}"
+  },
+  {
+    "controller": "AssistantRunController.java",
+    "method": "POST",
+    "path": "/assistant/v2/runs/{runId}/cancel"
+  },
+  {
+    "controller": "GraphExportController.java",
+    "method": "POST",
+    "path": "/ai-internal/knowledge-export/order-chain"
+  },
+  {
+    "controller": "OrderDraftController.java",
+    "method": "GET",
+    "path": "/assistant-v2/orders/status"
+  },
+  {
+    "controller": "OrderDraftController.java",
+    "method": "POST",
+    "path": "/assistant-v2/orders/turn"
+  },
+  {
+    "controller": "OrderDraftController.java",
+    "method": "GET",
+    "path": "/assistant-v2/orders/drafts/{id}"
+  },
+  {
+    "controller": "OrderDraftController.java",
+    "method": "POST",
+    "path": "/assistant-v2/orders/drafts/{id}/revise"
+  },
+  {
+    "controller": "OrderDraftController.java",
+    "method": "POST",
+    "path": "/assistant-v2/orders/drafts/{id}/confirm"
+  },
+  {
+    "controller": "OrderDraftController.java",
+    "method": "POST",
+    "path": "/assistant-v2/orders/drafts/{id}/cancel"
+  }
+]

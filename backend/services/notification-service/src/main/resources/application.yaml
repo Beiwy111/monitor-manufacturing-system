@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8092}
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: ${NOTIFICATION_JDBC_URL}
+    username: ${NOTIFICATION_DB_USER}
+    password: ${NOTIFICATION_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 6
+      connection-timeout: 2000
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+    connection-timeout: 1s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        prefetch: 8
+        missing-queues-fatal: false
+        default-requeue-rejected: false
+        retry:
+          enabled: false
+logging:
+  level:
+    root: INFO
+    org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer: WARN

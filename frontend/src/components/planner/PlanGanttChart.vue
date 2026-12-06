@@ -30,28 +30,32 @@
       </el-button>
     </div>
 
-    <div v-loading="loading" class="plan-gantt__body">
-      <div ref="leftRef" class="plan-gantt__left" @scroll="onLeftScroll">
+    <div v-loading="loading" ref="bodyRef" class="plan-gantt__body">
+      <div class="plan-gantt__left">
         <div class="plan-gantt__left-head">
           <span>{{ leftCols[0] }}</span><span>{{ leftCols[1] }}</span><span>{{ leftCols[2] }}</span>
         </div>
-        <div
-          v-for="(row, idx) in rows"
-          :key="rowKey(row, idx)"
-          class="plan-gantt__left-row"
-          :class="{ 'plan-gantt__left-row--active': hoverIndex === idx, 'plan-gantt__left-row--conflict': hasConflict(idx) }"
-          :style="{ height: `${rowHeight}px` }"
-          @mouseenter="setHover(idx)"
-          @mouseleave="clearHover"
-        >
-          <span :title="leftVal(row, 0)">{{ leftVal(row, 0) }}</span>
-          <span :title="leftVal(row, 1)">{{ leftVal(row, 1) }}</span>
-          <span :title="leftVal(row, 2)">{{ leftVal(row, 2) }}</span>
+        <div ref="leftScrollRef" class="plan-gantt__left-scroll" @scroll="onLeftScroll">
+          <div class="plan-gantt__left-rows" :style="{ minHeight: `${leftScrollHeight}px` }">
+          <div
+            v-for="(row, idx) in rows"
+            :key="rowKey(row, idx)"
+            class="plan-gantt__left-row"
+            :class="{ 'plan-gantt__left-row--active': hoverIndex === idx, 'plan-gantt__left-row--conflict': hasConflict(idx) }"
+            :style="{ height: `${rowHeight}px` }"
+            @mouseenter="setHover(idx)"
+            @mouseleave="clearHover"
+          >
+            <span :title="leftVal(row, 0)">{{ leftVal(row, 0) }}</span>
+            <span :title="leftVal(row, 1)">{{ leftVal(row, 1) }}</span>
+            <span :title="leftVal(row, 2)">{{ leftVal(row, 2) }}</span>
+          </div>
+          <div v-if="!rows.length" class="plan-gantt__empty">暂无甘特数据。请先在计划表中创建生产计划并保存工序排程，然后点击刷新。</div>
+          </div>
         </div>
-        <div v-if="!rows.length" class="plan-gantt__empty">暂无甘特数据。请先在计划表中创建生产计划并保存工序排程，然后点击刷新。</div>
       </div>
       <div ref="chartWrapRef" class="plan-gantt__chart-wrap">
-        <div ref="chartRef" class="plan-gantt__chart" :style="{ height: chartHeight + 'px' }" />
+        <div ref="chartRef" class="plan-gantt__chart" :style="{ height: `${chartHeight}px`, width: `${chartWidth}px` }" />
       </div>
     </div>
   </div>
@@ -103,20 +107,71 @@ function hasConflict(idx) {
 
 const scale = ref('day')
 const zoom = ref(1)
-const rowHeight = 48
-const leftRef = ref(null)
+const rowHeight = 32
+const LEFT_HEAD_H = 36
+const GRID_TOP = 8
+const GRID_BOTTOM = 48
+const bodyRef = ref(null)
+const leftScrollRef = ref(null)
 const chartRef = ref(null)
 const chartWrapRef = ref(null)
 const hoverIndex = ref(-1)
 const zoomRange = ref({ start: 0, end: 100 })
+const yZoomRange = ref({ start: 0, end: 100 })
+const viewportHeight = ref(360)
+const chartWidth = ref(800)
 let chart = null
 let syncing = false
 let programmaticZoom = false
+let resizeObserver = null
 
-const chartHeight = computed(() => Math.max(320, props.rows.length * rowHeight + 72))
+const chartHeight = computed(() => Math.max(240, viewportHeight.value))
+const leftScrollHeight = computed(() => props.rows.length * rowHeight)
+
+function measureViewport() {
+  const h = bodyRef.value?.clientHeight
+  if (h && h !== viewportHeight.value) viewportHeight.value = h
+}
+
+function updateYZoomFromLeftScroll(scrollTop = leftScrollRef.value?.scrollTop || 0) {
+  const total = props.rows.length * rowHeight
+  const visible = Math.max(chartHeight.value - GRID_TOP - GRID_BOTTOM, rowHeight)
+  const scrollable = Math.max(total - visible, 0)
+  if (!scrollable) {
+    yZoomRange.value = { start: 0, end: 100 }
+    return
+  }
+  const start = (scrollTop / scrollable) * 100
+  const windowPct = Math.min(100, (visible / total) * 100)
+  yZoomRange.value = { start, end: Math.min(100, start + windowPct) }
+}
+
+function updateLeftScrollFromYZoom() {
+  if (!leftScrollRef.value || !props.rows.length) return
+  const total = props.rows.length * rowHeight
+  const visible = Math.max(chartHeight.value - GRID_TOP - GRID_BOTTOM, rowHeight)
+  const scrollable = Math.max(total - visible, 0)
+  if (!scrollable) {
+    leftScrollRef.value.scrollTop = 0
+    return
+  }
+  leftScrollRef.value.scrollTop = (yZoomRange.value.start / 100) * scrollable
+}
 
 function rowKey(row, idx) {
   return `${row.planId}-${row.stepName}-${idx}`
+}
+
+function applyYDataZoom() {
+  if (!chart) return
+  programmaticZoom = true
+  chart.dispatchAction({
+    type: 'dataZoom',
+    yAxisIndex: 0,
+    start: yZoomRange.value.start,
+    end: yZoomRange.value.end
+  })
+  nextTick(() => { programmaticZoom = false })
 }
 
 function setHover(idx) {
@@ -205,6 +260,14 @@ function tooltipHtml(meta) {
   ].join('')
 }
 
+function calcInitialYZoom() {
+  const total = props.rows.length * rowHeight
+  const visible = Math.max(chartHeight.value - GRID_TOP - GRID_BOTTOM, rowHeight)
+  if (total <= visible) return { start: 0, end: 100 }
+  const windowPct = Math.min(100, (visible / total) * 100)
+  return { start: 0, end: windowPct }
+}
+
 function bindChartEvents() {
   if (!chart) return
   chart.off('mouseover')
@@ -229,14 +292,15 @@ function render() {
   const unit = scale.value === 'week' ? 7 * dayMs : dayMs
   const span = max - min
   const pxPerUnit = (scale.value === 'week' ? 72 : 32) * zoom.value
-  const chartWidth = Math.max(chartWrapRef.value?.clientWidth || 800, (span / unit) * pxPerUnit + 160)
+  const w = Math.max(chartWrapRef.value?.clientWidth || 800, (span / unit) * pxPerUnit + 160)
+  chartWidth.value = w
 
-  chart.resize({ width: chartWidth, height: chartHeight.value })
+  chart.resize({ width: w, height: chartHeight.value })
 
-  const now = Date.now()
+  const needsYScroll = props.rows.length * rowHeight > chartHeight.value - GRID_TOP - GRID_BOTTOM
   chart.setOption({
     animation: false,
-    grid: { left: 20, right: 32, top: 36, bottom: 48 },
+    grid: { left: 20, right: 32, top: GRID_TOP, bottom: GRID_BOTTOM },
     tooltip: {
       show: true,
       trigger: 'item',
@@ -284,7 +348,17 @@ function render() {
         zoomLock: true,
         start: zoomRange.value.start,
         end: zoomRange.value.end
-      }
+      },
+      ...(needsYScroll ? [{
+        type: 'inside',
+        yAxisIndex: 0,
+        filterMode: 'none',
+        zoomOnMouseWheel: false,
+        moveOnMouseMove: false,
+        moveOnMouseWheel: false,
+        start: yZoomRange.value.start,
+        end: yZoomRange.value.end
+      }] : [])
     ],
     series: [{
       type: 'custom',
@@ -450,10 +524,18 @@ function bindDataZoomEvents() {
   chart.off('dataZoom')
   chart.on('dataZoom', (ev) => {
     if (programmaticZoom) return
-    const batch = ev.batch?.[0] || ev
-    if (batch.start != null && batch.end != null) {
+    const events = ev.batch || [ev]
+    events.forEach((batch) => {
+      if (batch.start == null || batch.end == null) return
+      if (batch.yAxisIndex != null) {
+        syncing = true
+        yZoomRange.value = { start: batch.start, end: batch.end }
+        updateLeftScrollFromYZoom()
+        syncing = false
+        return
+      }
       zoomRange.value = { start: batch.start, end: batch.end }
-    }
+    })
   })
 }
 
@@ -461,7 +543,7 @@ function fitAllTasks() {
   if (!chart) return
   programmaticZoom = true
   zoomRange.value = { start: 0, end: 100 }
-  chart.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
+  chart.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, start: 0, end: 100 })
   nextTick(() => {
     if (chartWrapRef.value) chartWrapRef.value.scrollLeft = 0
     programmaticZoom = false
@@ -470,6 +552,7 @@ function fitAllTasks() {
 
 function initChart() {
   if (!chartRef.value) return
+  yZoomRange.value = calcInitialYZoom()
   chart?.dispose()
   chart = echarts.init(chartRef.value, 'mes')
   render()
@@ -478,17 +561,9 @@ function initChart() {
 function onLeftScroll(e) {
   if (syncing) return
   syncing = true
-  if (chartWrapRef.value) chartWrapRef.value.scrollTop = e.target.scrollTop
+  updateYZoomFromLeftScroll(e.target.scrollTop)
+  applyYDataZoom()
   syncing = false
-}
-
-function bindChartScroll() {
-  chartWrapRef.value?.addEventListener('scroll', (e) => {
-    if (syncing) return
-    syncing = true
-    if (leftRef.value) leftRef.value.scrollTop = e.target.scrollTop
-    syncing = false
-  })
 }
 
 let wheelHandler = null
@@ -504,7 +579,14 @@ function bindWheelScroll() {
   const wrap = chartWrapRef.value
   if (wrap) {
     if (wheelHandler) wrap.removeEventListener('wheel', wheelHandler)
-    wheelHandler = (e) => scrollChartHorizontally(e)
+    wheelHandler = (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && leftScrollRef.value) {
+        e.preventDefault()
+        leftScrollRef.value.scrollTop += e.deltaY
+        return
+      }
+      scrollChartHorizontally(e)
+    }
     wrap.addEventListener('wheel', wheelHandler, { passive: false })
   }
 }
@@ -537,11 +619,12 @@ function scrollToday() {
   const end = Math.min(100, percent + 30)
   programmaticZoom = true
   zoomRange.value = { start, end }
-  chart.dispatchAction({ type: 'dataZoom', start, end })
+  chart.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, start, end })
   nextTick(() => { programmaticZoom = false })
 }
 
 function onResize() {
+  measureViewport()
   render()
 }
 
@@ -549,20 +632,30 @@ watch(hoverIndex, () => nextTick(render))
 watch(() => props.rows, () => {
   clearHover()
   zoomRange.value = { start: 0, end: 100 }
-  nextTick(render)
+  yZoomRange.value = calcInitialYZoom()
+  nextTick(() => {
+    if (leftScrollRef.value) leftScrollRef.value.scrollTop = 0
+    render()
+  })
 }, { deep: true })
 watch(() => [props.dependencies, props.viewMode, props.conflictIndices], () => nextTick(render), { deep: true })
 watch(() => props.loading, (v) => { if (!v) nextTick(render) })
 watch(() => props.fullscreen, () => nextTick(() => { chart?.resize(); render() }))
 
 onMounted(() => {
+  measureViewport()
   initChart()
-  bindChartScroll()
+  resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(() => onResize())
+    : null
+  if (resizeObserver && bodyRef.value) resizeObserver.observe(bodyRef.value)
   window.addEventListener('resize', onResize)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  resizeObserver?.disconnect()
+  resizeObserver = null
   if (chartWrapRef.value && wheelHandler) {
     chartWrapRef.value.removeEventListener('wheel', wheelHandler)
   }
@@ -633,9 +726,21 @@ onBeforeUnmount(() => {
   width: 380px;
   flex-shrink: 0;
   border-right: 1px solid #e5e7eb;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fafafa;
+}
+
+.plan-gantt__left-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  background: #fafafa;
+}
+
+.plan-gantt__left-rows {
+  min-height: 100%;
 }
 
 .plan-gantt__left-head,
@@ -682,7 +787,9 @@ onBeforeUnmount(() => {
 
 .plan-gantt__chart-wrap {
   flex: 1;
-  overflow: auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .plan-gantt__chart {

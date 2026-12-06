@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:mes:training" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" targetNamespace="urn:mes:training" name="WorkOrderTrace">
+  <types><xs:schema targetNamespace="urn:mes:training" elementFormDefault="qualified">
+    <xs:complexType name="SignedIdentity"><xs:sequence>
+      <xs:element name="userId" type="xs:long"/><xs:element name="username" type="xs:string"/><xs:element name="role" type="xs:string"/><xs:element name="issuedAt" type="xs:long"/><xs:element name="nonce" type="xs:string"/><xs:element name="purpose" type="xs:string"/><xs:element name="argumentsHash" type="xs:string"/><xs:element name="traceId" type="xs:string"/><xs:element name="signature" type="xs:string"/>
+    </xs:sequence></xs:complexType>
+    <xs:element name="GetWorkOrderTrace"><xs:complexType><xs:sequence><xs:element name="workOrderNo" type="xs:string"/><xs:element name="identity" type="tns:SignedIdentity"/></xs:sequence></xs:complexType></xs:element>
+    <xs:element name="GetWorkOrderTraceResponse"><xs:complexType><xs:sequence><xs:element name="workOrder" type="xs:anyType"/><xs:element name="reports" type="xs:anyType"/><xs:element name="inspections" type="xs:anyType"/><xs:element name="receipts" type="xs:anyType"/></xs:sequence></xs:complexType></xs:element>
+  </xs:schema></types>
+  <message name="TraceRequest"><part name="parameters" element="tns:GetWorkOrderTrace"/></message><message name="TraceResponse"><part name="parameters" element="tns:GetWorkOrderTraceResponse"/></message>
+  <portType name="WorkOrderTracePort"><operation name="GetWorkOrderTrace"><input message="tns:TraceRequest"/><output message="tns:TraceResponse"/></operation></portType>
+  <binding name="WorkOrderTraceSoap" type="tns:WorkOrderTracePort"><soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/><operation name="GetWorkOrderTrace"><soap:operation soapAction="urn:mes:training/GetWorkOrderTrace"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation></binding>
+  <service name="WorkOrderTraceService"><port name="WorkOrderTracePort" binding="tns:WorkOrderTraceSoap"><soap:address location="__SOAP_ADDRESS__"/></port></service>
+</definitions>

@@ -143,7 +143,7 @@
                 v-for="(step,index) in traceChain"
                 :key="step.title"
                 class="ecg-event"
-                :class="[eventPositionClass(index),{visible:index<traceRevealCount,current:index===traceRevealCount-1&&traceProgress<1,missing:step.missing,suspect:isSuspectStep(index)}]"
+                :class="[eventPositionClass(index),{visible:index<traceRevealCount,current:index===traceRevealCount-1&&traceProgress<1,missing:step.missing}]"
                 :style="{ left:`${historyPointX(index)}px` }"
                 @pointerdown.stop
                 @pointermove.stop
@@ -161,66 +161,8 @@
           <footer class="trace-footer">
             <span><i />镜头跟随 · 可拖动查看</span>
             <span>{{ Math.round(traceProgress*100) }}%</span>
-            <p v-if="!traceReportVisible">点击节点查看完整记录与责任人</p>
-            <p v-else class="trace-footer__done">追溯完成 · 报告已生成</p>
+            <p>{{ traceProgress >= 1 ? '追溯完成 · 点击节点查看完整记录与责任人' : '点击节点查看完整记录与责任人' }}</p>
           </footer>
-
-          <transition name="trace-report-slide">
-            <article v-if="traceReportVisible && traceReport" class="trace-report">
-              <header class="trace-report__head">
-                <div>
-                  <span class="trace-report__tag">追溯报告</span>
-                  <time>{{ traceReport.analyzedAt }}</time>
-                </div>
-                <button type="button" class="trace-report__close" @click="traceReportVisible = false">收起</button>
-              </header>
-              <h3 class="trace-report__title">{{ traceReport.headline }}</h3>
-              <p v-if="traceReport.subHeadline" class="trace-report__sub">{{ traceReport.subHeadline }}</p>
-              <p class="trace-report__conclusion">{{ traceReport.conclusion }}</p>
-
-              <div class="trace-report__cause">
-                <div class="trace-report__cause-label">首要嫌疑</div>
-                <b>{{ traceReport.primaryCause.name }}</b>
-                <span>{{ traceReport.primaryCause.departmentLabel }} · 嫌疑分 {{ traceReport.primaryCause.score }}/100
-                  <em v-if="traceReport.primaryCause.riskLevel"> · {{ traceReport.primaryCause.riskLevel }}</em>
-                </span>
-                <p>{{ traceReport.primaryCause.evidence }}</p>
-              </div>
-
-              <div v-if="traceReport.suspectSteps.length" class="trace-report__section">
-                <div class="trace-report__section-title">问题环节定位</div>
-                <ul class="trace-report__steps">
-                  <li
-                    v-for="item in traceReport.suspectSteps"
-                    :key="item.title + item.index"
-                    :class="item.level"
-                    @click="openStep(traceChain[item.index])"
-                  >
-                    <b>{{ item.title }}</b>
-                    <small>{{ item.missing ? '无留痕' : item.no }}</small>
-                    <em>{{ item.reason }}</em>
-                  </li>
-                </ul>
-              </div>
-
-              <div v-if="traceReport.dataGaps.length" class="trace-report__gaps">
-                <b>数据缺口</b>
-                <span>{{ traceReport.dataGaps.join('、') }} — 需补录或人工核查</span>
-              </div>
-
-              <div v-if="traceReport.recommendations.length" class="trace-report__section">
-                <div class="trace-report__section-title">建议协查</div>
-                <p v-for="rec in traceReport.recommendations" :key="rec.title" class="trace-report__rec">
-                  {{ rec.title }} <span>（{{ rec.department }}）</span>
-                </p>
-              </div>
-
-              <div class="trace-report__actions">
-                <button type="button" class="trace-report__btn trace-report__btn--primary" @click="feedbackToPlan">一键反馈到方案</button>
-                <button type="button" class="trace-report__btn" @click="playGraph">重新播放</button>
-              </div>
-            </article>
-          </transition>
         </div>
 
         <div v-else-if="triage" class="triage-focus">
@@ -342,8 +284,7 @@ import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { acceptCase, confirmRcaRootCause, dispatchRcaTasks, fetchAfterSalesKpi, fetchAfterSalesTriage, fetchCaseViews, fetchRcaAnalysis, fetchRcaTaskProgress, fetchTraceDetail } from '@/api/aftersale'
-import { buildRcaTraceSummary, buildTraceReport, stashTraceSummary } from '@/constants/aftersaleWorkflow'
-
+import { buildRcaTraceSummary, stashTraceSummary } from '@/constants/aftersaleWorkflow'
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
@@ -352,7 +293,6 @@ const triageMap=ref({}),bulkTriaging=ref(false),bulkProgress=ref({done:0,total:0
 const kpi=ref({total:0,open:0,processing:0}),traceChain=ref([]),traceRevealCount=ref(0),traceProgress=ref(0)
 const tracePathRef=ref(null),traceScrollRef=ref(null),traceCursor=ref({x:0,y:235}),traceViewportWidth=ref(0)
 const traceDragging=ref(false),traceManualUntil=ref(0)
-const traceReportVisible=ref(false),traceReport=ref(null)
 const activeStep=ref(null),stepDrawerVisible=ref(false),activeNode=ref(null),drawerVisible=ref(false)
 const selectedDepartments=ref([]),dispatching=ref(false),confirmVisible=ref(false),confirmForm=ref({cause:'',department:'',remark:''}),taskProgress=ref({total:0})
 let graphAnimationFrame, traceResizeObserver, traceDragStartX = 0, traceDragStartScroll = 0, traceDragMoved = false
@@ -639,8 +579,6 @@ function selectCase(item) {
   selectedCase.value = item
   triage.value = triageMap.value[item.caseNo] || null
   analysis.value = null
-  traceReportVisible.value = false
-  traceReport.value = null
   traceChain.value = []
   traceProgress.value = 0
   traceRevealCount.value = 0
@@ -655,8 +593,6 @@ async function triageAllCases() {
   bulkTriaging.value = true
   bulkProgress.value = { done: 0, total: targets.length }
   analysis.value = null
-  traceReportVisible.value = false
-  traceReport.value = null
 
   for (let i = 0; i < targets.length; i++) {
     const item = targets[i]
@@ -687,8 +623,6 @@ async function runTriage(force = false) {
   const item = selectedCase.value
   triaging.value = true
   analysis.value = null
-  traceReportVisible.value = false
-  traceReport.value = null
   triage.value = null
   try {
     const apiPromise = fetchAfterSalesTriage(item.caseNo, force)
@@ -725,8 +659,6 @@ async function runAnalysis(force = false) {
   if (!selectedCase.value) return
   analyzing.value = true
   analysis.value = null
-  traceReportVisible.value = false
-  traceReport.value = null
   try {
     const analysisPromise = fetchRcaAnalysis(selectedCase.value.caseNo, force)
     const tracePromise = fetchTraceDetail(selectedCase.value.caseNo).catch(() => null)
@@ -747,20 +679,10 @@ async function runAnalysis(force = false) {
   }
   if (analysis.value) playGraph()
 }
-function revealTraceReport() {
-  traceReport.value = buildTraceReport(analysis.value, traceChain.value)
-  if (traceReport.value) traceReportVisible.value = true
-}
-function isSuspectStep(index) {
-  if (!traceReportVisible.value || !traceReport.value?.allSteps) return false
-  const step = traceReport.value.allSteps[index]
-  return step && (step.level === 'primary' || step.level === 'primary-gap' || step.level === 'secondary')
-}
 async function playGraph(){
   cancelAnimationFrame(graphAnimationFrame)
   traceRevealCount.value=0
   traceProgress.value=0
-  traceReportVisible.value=false
   if(!traceChain.value.length)return
   await nextTick();observeTraceViewport();await nextTick()
   const path=tracePathRef.value;if(!path)return
@@ -772,10 +694,7 @@ async function playGraph(){
     traceProgress.value=eased;traceRevealCount.value=nodeProgress.filter(progress=>progress<=eased+.002).length
     const point=path.getPointAtLength(totalLength*eased);traceCursor.value={x:point.x,y:point.y};followTraceRunner(point.x)
     if(raw<1)graphAnimationFrame=requestAnimationFrame(animate)
-    else{
-      traceRevealCount.value=traceChain.value.length
-      revealTraceReport()
-    }
+    else traceRevealCount.value=traceChain.value.length
   }
   graphAnimationFrame=requestAnimationFrame(animate)
 }
@@ -889,7 +808,7 @@ onBeforeUnmount(() => {
 .diagnosis-stack{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(190px,1fr);gap:16px;padding:20px 0;border-bottom:1px solid #d9e3eb}.customer-brief{padding:17px 20px;border-left:4px solid #8ba9c4;background:#f6f9fc}.brief-title{display:flex;align-items:center;gap:14px}.brief-title span{color:#668096;font-size:12px;font-weight:700}.brief-title b{font-size:14px}.customer-brief>p{margin:12px 0;color:#344d64;font-size:14px;line-height:1.65}.brief-meta{display:flex;gap:10px;flex-wrap:wrap}.brief-meta span{padding:4px 9px;background:#e8f0f6;color:#587188;font-size:11px}.ai-judgement{display:flex;flex-direction:column;justify-content:center;padding:22px 28px;border-top:3px solid #287fc8;background:linear-gradient(135deg,#f8fcff,#edf6fc)}.ai-judgement header{display:flex;align-items:center;justify-content:space-between}.ai-judgement header span{color:#247bc4;font-size:13px;font-weight:800;letter-spacing:1px}.ai-judgement header em{color:#70879b;font-size:11px;font-style:normal}.ai-judgement h3{max-width:920px;margin:18px 0 0;font-size:20px;line-height:1.65;font-weight:650}.ai-judgement p{margin:15px 0 0;padding-top:14px;border-top:1px solid #d5e1ea;color:#61778d;font-size:13px;line-height:1.6}
 .signal-line{display:grid;grid-template-columns:145px 1fr;align-items:start;padding:22px 0;border-bottom:1px solid #d9e3eb}.signal-line>b{font-size:13px}.signal-line>div{display:flex;flex-wrap:wrap;gap:8px 18px}.signal-line span{position:relative;padding-left:12px;color:#405a73;font-size:13px}.signal-line span:before{content:'';position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:#2d86d2}
 .verdict-footer{display:flex;align-items:center;gap:18px;padding:24px 0 28px}.verdict-footer.compact{margin-top:22px;border-top:1px solid #dce5ec}.verdict-footer>div:first-child{min-width:0;flex:1}.verdict-footer span,.verdict-footer strong,.verdict-footer small{display:block}.verdict-footer span{color:#8292a3;font-size:12px}.verdict-footer strong{margin-top:7px;font-size:17px}.verdict-footer small{margin-top:5px;color:#667b90;font-size:12px}.verdict-actions{display:flex;gap:10px}.accept-button,.trace-button{min-width:105px;font-size:14px}
-.trace-stage{height:calc(100% - 63px);position:relative}.trace-viewport{overflow-x:auto;cursor:grab;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8faecb #dfebf4;user-select:none}.trace-viewport.dragging{cursor:grabbing}.ecg-event.suspect .event-dot{background:#d94848;box-shadow:0 0 0 2px #f0a0a0,0 0 14px #d9484866;animation:suspectPulse 1.4s ease-in-out infinite}.ecg-event.suspect .event-stem{background:#d94848}.ecg-event.suspect strong{color:#b52f2f}.trace-footer__done{color:#1d7a52;font-weight:600}.trace-report{position:absolute;left:14px;right:14px;bottom:52px;z-index:8;max-height:58%;overflow:auto;padding:16px 18px;border:1px solid #c5d8ea;background:linear-gradient(180deg,#fff 0%,#f5faff 100%);box-shadow:0 12px 36px #173d6240,0 0 0 1px #ffffff80 inset;border-radius:4px}.trace-report__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.trace-report__head time{color:#7a8fa3;font-size:11px}.trace-report__tag{display:inline-block;padding:2px 8px;background:#e8f2fb;color:#2478c8;font-size:11px;font-weight:700;letter-spacing:.5px}.trace-report__close{padding:4px 10px;border:1px solid #c5d4e2;background:#fff;color:#5a7088;font-size:11px;cursor:pointer}.trace-report__title{margin:0;font-size:17px;color:#173d62;line-height:1.45}.trace-report__sub{margin:6px 0 0;color:#7a8fa3;font-size:12px}.trace-report__conclusion{margin:12px 0 0;padding:10px 12px;background:#eef5fb;border-left:3px solid #3b8fd9;color:#4a6278;font-size:12px;line-height:1.65}.trace-report__cause{margin-top:14px;padding:12px;background:#fff8f0;border:1px solid #f0dcc0}.trace-report__cause-label{color:#a86f00;font-size:11px;font-weight:700;margin-bottom:6px}.trace-report__cause b{display:block;font-size:14px;color:#8a3f00}.trace-report__cause>span{display:block;margin-top:4px;color:#7a6550;font-size:11px}.trace-report__cause>span em{font-style:normal;color:#c45a12}.trace-report__cause p{margin:8px 0 0;color:#6b5a48;font-size:11px;line-height:1.55}.trace-report__section{margin-top:14px}.trace-report__section-title{color:#2478c8;font-size:12px;font-weight:700;margin-bottom:8px}.trace-report__steps{margin:0;padding:0;list-style:none}.trace-report__steps li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 10px;margin-bottom:6px;border:1px solid #d8e5f0;background:#fff;cursor:pointer;transition:background .2s}.trace-report__steps li:hover{background:#eef6fc}.trace-report__steps li.primary{border-left:3px solid #d94848;background:#fff5f5}.trace-report__steps li.primary-gap{border-left:3px solid #e7a62b;background:#fffbf0}.trace-report__steps li.secondary{border-left:3px solid #7ba8cf}.trace-report__steps li b{grid-column:1;font-size:13px;color:#2a4560}.trace-report__steps li small{grid-column:2;color:#8a9aae;font-size:10px}.trace-report__steps li em{grid-column:1/-1;font-style:normal;color:#617589;font-size:11px;line-height:1.45}.trace-report__gaps{margin-top:12px;padding:10px 12px;background:#fff8e8;border:1px solid #f0dcc0;font-size:11px;line-height:1.5}.trace-report__gaps b{color:#a86f00;margin-right:6px}.trace-report__rec{margin:6px 0 0;color:#4a6278;font-size:12px}.trace-report__rec span{color:#8a9aae}.trace-report__actions{display:flex;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid #dce6ef}.trace-report__btn{padding:8px 14px;border:1px solid #bdcad5;background:#fff;color:#37526c;font-size:12px;cursor:pointer}.trace-report__btn--primary{border-color:#173e63;background:#173e63;color:#fff}.trace-report-slide-enter-active,.trace-report-slide-leave-active{transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .35s ease}.trace-report-slide-enter-from,.trace-report-slide-leave-to{transform:translateY(20px);opacity:0}@keyframes suspectPulse{50%{box-shadow:0 0 0 2px #f0a0a0,0 0 22px #d9484899}}.ecg-event.endpoint .event-stem{display:none}.ecg-event.endpoint .event-dot{top:216px}.ecg-event.endpoint strong{top:264px}.ecg-event.endpoint small{top:285px}.ecg-event.endpoint:first-of-type strong,.ecg-event.endpoint:first-of-type small{text-align:left;padding-left:27px}.ecg-event.endpoint:last-of-type strong,.ecg-event.endpoint:last-of-type small{text-align:right;padding-right:27px}.ecg-event.peak .event-stem{top:58px;height:224px;transform-origin:top}.ecg-event.peak .event-dot{top:282px}.ecg-event.peak strong{top:334px}.ecg-event.peak small{top:355px}.ecg-event.valley .event-stem{top:189px;height:223px;transform-origin:bottom}.ecg-event.valley .event-dot{top:143px}.ecg-event.valley strong{top:111px}.ecg-event.valley small{top:90px}.ecg-event strong{font-size:13px}.ecg-event small{font-size:11px}.event-dot{width:40px;height:40px;font-size:11px}.trace-footer{height:46px;font-size:12px}.trace-footer p{font-size:12px}
+.trace-stage{height:calc(100% - 63px);position:relative}.trace-viewport{overflow-x:auto;cursor:grab;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8faecb #dfebf4;user-select:none}.trace-viewport.dragging{cursor:grabbing}.trace-footer__done{color:#1d7a52;font-weight:600}.ecg-event.endpoint .event-stem{display:none}.ecg-event.endpoint .event-dot{top:216px}.ecg-event.endpoint strong{top:264px}.ecg-event.endpoint small{top:285px}.ecg-event.endpoint:first-of-type strong,.ecg-event.endpoint:first-of-type small{text-align:left;padding-left:27px}.ecg-event.endpoint:last-of-type strong,.ecg-event.endpoint:last-of-type small{text-align:right;padding-right:27px}.ecg-event.peak .event-stem{top:58px;height:224px;transform-origin:top}.ecg-event.peak .event-dot{top:282px}.ecg-event.peak strong{top:334px}.ecg-event.peak small{top:355px}.ecg-event.valley .event-stem{top:189px;height:223px;transform-origin:bottom}.ecg-event.valley .event-dot{top:143px}.ecg-event.valley strong{top:111px}.ecg-event.valley small{top:90px}.ecg-event strong{font-size:13px}.ecg-event small{font-size:11px}.event-dot{width:40px;height:40px;font-size:11px}.trace-footer{height:46px;font-size:12px}.trace-footer p{font-size:12px}
 .rail-status{height:56px;font-size:12px}.insight-rail section{padding:18px}.insight-rail h3{font-size:16px}.rail-conclusion,.muted-copy{font-size:13px}.rail-heading span{font-size:12px}.rail-row{padding:11px 0}.rail-row>i{width:30px;font-size:11px}.rail-row b{font-size:13px}.rail-row small{font-size:11px}.rail-check b,.fact-list b,.route-row b{font-size:13px}.rail-check small,.fact-list span,.route-row span{font-size:11px}.question-list li{font-size:12px}.rail-empty p{font-size:12px}
 @media(max-height:760px){.after-workbench{padding-top:8px}.command-bar{height:60px;flex-basis:60px}.verdict-copy h3{font-size:21px}.verdict-copy{min-height:170px}.verdict-footer{padding:18px 0}}
 @media(max-width:1150px){.ai-judgement h3{font-size:18px}}

@@ -1,0 +1,20 @@
+{
+  "originalSourceTablesUnchanged": 69,
+  "secondRestoreRefusedExistingTables": true,
+  "anonymizedSnapshotImported": true,
+  "browserVerifiedOrders": 70,
+  "browserVerifiedCities": 26,
+  "triggersRestored": 8,
+  "verifiedAt": "2026-12-06",
+  "dataPolicyTests": 3,
+  "backendChecks": {
+    "total": 970,
+    "failures": 0,
+    "errors": 0,
+    "conditionalSkips": 15
+  },
+  "frontendTestsPassed": 454,
+  "frontendProductionBuild": true,
+  "nativeBrowserPageErrors": 0,
+  "verificationDatabase": "isolated new mes_demo_*; original database not used for imports"
+}

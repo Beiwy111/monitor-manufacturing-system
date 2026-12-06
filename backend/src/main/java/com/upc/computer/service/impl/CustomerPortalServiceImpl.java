@@ -213,12 +213,13 @@ public class CustomerPortalServiceImpl implements CustomerPortalService {
         CustomerOrder order = new CustomerOrder();
         order.setOrderNo(orderNo);
         order.setCustomerName(customerName);
-        order.setCustomerContact(user.getRealName());
-        order.setCustomerPhone(StringUtils.hasText(request.getReceiverPhone()) ? request.getReceiverPhone() : user.getPhone());
+        order.setCustomerContact(user != null ? user.getRealName() : session.getRealName());
+        order.setCustomerPhone(StringUtils.hasText(request.getReceiverPhone()) ? request.getReceiverPhone() : (user != null ? user.getPhone() : session.getPhone()));
         order.setOrderDate(LocalDate.now());
         order.setRequiredDeliveryDate(request.getRequiredDeliveryDate());
         order.setOrderAmount(lineAmount);
         order.setAuditStatus("PENDING");
+        order.setCreatedBy(session.getUserId());
         StringBuilder remark = new StringBuilder("客户门户提交");
         if (StringUtils.hasText(request.getReceiverAddress())) {
             remark.append("；收货：").append(request.getReceiverName()).append(" ")
@@ -554,15 +555,21 @@ public class CustomerPortalServiceImpl implements CustomerPortalService {
 
     private String nextOrderNo() {
         String prefix = "CO" + DAY_FMT.format(LocalDate.now());
-        Integer max = customerPortalMapper.maxOrderSeqByPrefix(prefix);
-        int seq = (max == null ? 0 : max) + 1;
+        Long max = customerPortalMapper.maxOrderSeqByPrefix(prefix);
+        int seq = (max == null ? 0 : max.intValue()) + 1;
+        if (seq > 999) {
+            throw new BusinessException("当日订单号已用尽，请明日再试或联系管理员");
+        }
         return prefix + String.format("%03d", seq);
     }
 
     private String nextCaseNo() {
         String prefix = "AS" + DAY_FMT.format(LocalDate.now());
-        Integer max = customerPortalMapper.maxCaseSeqByPrefix(prefix);
-        int seq = (max == null ? 0 : max) + 1;
+        Long max = customerPortalMapper.maxCaseSeqByPrefix(prefix);
+        int seq = (max == null ? 0 : max.intValue()) + 1;
+        if (seq > 999) {
+            throw new BusinessException("当日反馈单号已用尽，请明日再试或联系管理员");
+        }
         return prefix + String.format("%03d", seq);
     }
 

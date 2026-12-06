@@ -1,127 +1,131 @@
-# 显示屏制造管理系统（前后端分离）
+# 晶程智造——电脑显示器制造 MES 系统
 
-本项目采用 **前后端分离** 架构，根目录保留数据库设计与代码生成脚本，业务代码分别位于 `backend/` 与 `frontend/`。
+**从 GitHub 克隆后需要大屏数据：** 仓库已附带当前版本的脱敏数据库快照（含 70 张订单及库存、设备、生产、质检和全国地区分布），按 [带数据启动说明](docs/DEPLOY-WITH-DEMO-DATA.md) 恢复到独立 `mes_demo` 后启动；不要只运行前端。数据清单见 [sql/demo](sql/demo/README.md)。
 
-## 目录结构
+专业工程实训改造的运行入口、文件位置、任务证据与演示步骤见 [实训总验收](docs/training/acceptance.md) 和 [部署说明](backend/deploy/training/README.md)。实训环境独立运行在 `http://127.0.0.1:28090`，原业务数据和多 Agent 助手保留。
 
+## 一、项目简介
+
+“晶程智造”是一套面向电脑显示器制造场景的 MES 制造执行系统，覆盖客户下单、订单审核、生产计划、智能排产、工单派发、生产报工、质量检验、仓储管理、成本分析和售后质量追溯等业务流程。
+
+系统在智能质检模块中集成了基于 YOLOv8 的屏幕缺陷识别模型，实现缺陷图片上传、模型推理、缺陷区域标注和检测结果展示。
+
+## 二、主要功能
+
+- 客户下单与订单审核
+- 生产计划与智能排产
+- 工单生成与智能派工
+- 操作员生产报工
+- 质量检验与不合格品管理
+- YOLOv8 屏幕缺陷识别
+- 原材料及成品库存管理
+- 设备运行与维护管理
+- 生产异常与安灯报警
+- 成本统计与利润分析
+- 售后反馈与质量追溯
+- 多角色用户及权限管理
+
+## 三、技术栈
+
+### 前端
+
+- Vue 3
+- Element Plus
+- Vite
+- Axios
+- ECharts
+- Pinia
+- Vue Router
+
+### 后端
+
+- Java 17
+- Spring Boot
+- MyBatis
+- MySQL 8.0
+- Redis
+- Maven
+
+### 智能化功能
+
+- Dify 多 Agent 工作流与独立 Java 协作运行时
+- Python RAG、Qdrant、Neo4j
+- Python
+- PyTorch
+- Ultralytics YOLOv8
+- OpenCV
+- FastAPI / Streamlit
+
+## 四、项目目录
+
+```text
+computer
+├─ backend                 Spring Boot 后端；assistant 为多 Agent 工作流、RAG 和部署工具
+├─ frontend                Vue 前端；/assistant 为当前多 Agent 对话
+├─ miniprogram             微信小程序
+├─ Mobile-Phone-Defect      YOLO 缺陷检测服务及模型
+├─ face
+│  ├─ compreface            人脸识别部署
+│  └─ face-antispoof        本地活体检测
+├─ sql                     初始化、迁移与修复脚本
+├─ tools                   代码生成、维护、验证与 JMeter 压测工具
+├─ docs                    项目文档、目录对照和演示材料
+├─ Start-Assistant.cmd     本地多 Agent 助手启动入口
+└─ README.md
 ```
-computer/
-├── backend/                 # Spring Boot 后端（包名 com.upc.computer 不变）
-│   ├── src/main/java/...
-│   ├── src/main/resources/
-│   ├── pom.xml
-│   └── mvnw / mvnw.cmd
-├── frontend/                # Vue 3 + Vite 前端
-│   └── src/
-│       ├── api/             # 接口封装
-│       ├── router/          # 路由与守卫
-│       ├── stores/          # Pinia 状态
-│       ├── layouts/         # 主布局
-│       ├── views/           # 业务页面（按模块分目录）
-│       ├── components/      # 公共组件
-│       ├── utils/           # 工具（Axios 等）
-│       └── styles/
-├── sql/                     # 数据库脚本（init / migrations / fixes）
-│   ├── init/                # 初始化与种子数据
-│   ├── migrations/          # 模块升级
-│   └── fixes/               # 一次性修复
-├── schema.tsv               # 表结构设计
-└── generate_code.py         # 代码生成脚本
+
+## 五、运行环境
+
+建议使用以下环境：
+
+| 软件 | 版本 |
+|---|---|
+| JDK | 17 |
+| MySQL | 8.0 |
+| Redis | 5.0.9 或以上 |
+| Node.js | 20 或以上 |
+| Python | 3.9 或 3.10 |
+| Maven | 3.8 或以上 |
+
+## 六、项目启动
+
+系统建议按照以下顺序启动：
+
+```text
+1. 启动 MySQL
+2. 导入 sql 目录中的数据库脚本
+3. 启动 Redis
+4. 启动 YOLOv8 模型服务
+5. 启动 Spring Boot 后端
+6. 启动 Vue 前端
+7. 根据需要启动微信小程序
 ```
 
-## 启动方式
+升级已有数据库时，在启动新版后端前，在业务库依次执行
+`sql/migrations/quality_inspection_rounds.sql` 和 `sql/migrations/quality_sample_measurements.sql`。
+这两份迁移从下一次实际操作开始留存检验版本、样机关联和实测记录。
+使用生产协作助手的本机部署还需运行 `python backend/assistant/deploy/Prepare-AssistantReadersLocal.py` 更新只读账号的表权限。
 
-### 后端（端口 8088）
+### 启动 YOLOv8 服务
+
+```bash
+cd Mobile-Phone-Defect
+pip install -r requirements.txt
+python api.py
+```
+
+实际启动文件以模型目录中的代码为准。
+
+### 启动后端
 
 ```bash
 cd backend
-./mvnw spring-boot:run
-# Windows 也可：mvnw.cmd spring-boot:run
-# 或：mvn spring-boot:run
+mvn spring-boot:run
 ```
 
-接口根地址：`http://localhost:8088`
+也可以使用 IntelliJ IDEA 运行 Spring Boot 主启动类。
 
-### MES Agent / Spring AI 本地配置
-
-后端使用 Spring AI 1.1.8 的 OpenAI 兼容模型适配器连接 DeepSeek V4 Pro。配置位于
-`backend/src/main/resources/application-ai.yml`，该配置仅在启用 `ai` Profile 时生效，
-并复用 `application.yaml` 中现有的 `deepseek.api-key`。
-
-启动 Agent：
-
-```powershell
-cd backend
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=ai"
-```
-
-启动后访问 `GET http://localhost:8088/ai/health`。该接口只验证 `ChatClient` Bean
-已成功初始化，不会向模型发送消息，也不会产生模型调用费用。
-
-Agent 聊天接口为 `POST /agent/chat`，必须携带登录返回的 Bearer Token：
-
-```json
-{
-  "message": "新建一个订单，客户是答辩演示客户，型号是23.8寸电竞显示器",
-  "sessionId": "demo-001",
-  "conversation": []
-}
-```
-
-信息不完整时 Agent 会提示补充数量、交期等字段。后续请求继续使用同一个 `sessionId`，
-并携带前端保存的 `conversation`，已填写参数会在 Redis 草稿中保留 15 分钟。信息完整后
-返回 `type=confirm` 和 `proposalId=AIP-...`，此时还没有修改业务数据。
-
-确认方案可继续使用现有前端接口：
-
-```http
-POST /assistant/execute
-Authorization: Bearer <登录 token>
-Content-Type: application/json
-
-{
-  "proposalId": "AIP-示例编号",
-  "decision": "APPROVE"
-}
-```
-
-也可使用 Agent 专用确认接口：
-
-```http
-POST /agent/plans/AIP-示例编号/confirm
-Authorization: Bearer <登录 token>
-Content-Type: application/json
-
-{
-  "decision": "APPROVE",
-  "finalParams": null
-}
-```
-
-`decision` 支持 `APPROVE`、`MODIFY` 和 `SKIP`。确认时后端会重新读取 JWT/Redis 登录会话，
-再次校验角色、方案所有人、方案有效期和业务快照；重复确认同一方案只返回首次结果。
-
-管理员可使用全部后台查询、分析和非客户自助业务动作；其他角色只会获得其前后端职责范围内的
-Tool。查询 Tool 可直接执行；写 Tool 只生成待确认方案，确认后由事务服务调用现有业务 Service。
-Agent 不直接访问 Mapper，也不暴露 SQL、Shell、代码执行或通用数据库工具。
-
-常用答辩测试语句：
-
-- 订单人员：`新建一个订单，客户是答辩演示客户，型号是23.8寸电竞显示器`
-- 计划员：`为订单 CO202607001 智能排产，7月20日开始，7月25日结束`
-- 生产主管：`为计划 PP202607001 生成智能派工方案`
-- 操作员：`接收派工 DT202607001`
-- 质检员：`把质检单 QC202607001 判定为合格，抽检100台，合格100台，不合格0台`
-- 设备人员：`给设备ID 1触发报警，描述为贴片机温度异常`
-
-标准测试不会调用付费模型，可执行：
-
-```powershell
-cd backend
-.\mvnw.cmd "-Dspring.main.lazy-initialization=true" "-Dspring.task.scheduling.enabled=false" test
-```
-
-### 前端（端口 5173）
+### 启动前端
 
 ```bash
 cd frontend
@@ -129,65 +133,62 @@ npm install
 npm run dev
 ```
 
-访问地址：`http://localhost:5173`（开发环境通过 Vite 代理 `/api` → `http://localhost:8088`）
+详细的目录对照、运行入口和资料位置见 [目录导航](docs/DIRECTORY-MAP.md)。
 
-## 登录与角色
+多 Agent 服务启动见 [助手部署说明](backend/assistant/deploy/README.md)，人脸登录见 [人脸接入说明](backend/docs/face-auth/README.md)。
 
-| 用户名 | 密码 | 角色 |
-|--------|------|------|
-| admin | 123456 | 系统管理员 |
-| li_manager | 123456 | 生产主管 |
-| li_planner | 123456 | 计划员 |
-| liu_purchase | 123456 | 采购员 |
-| chen_qc | 123456 | 质检员 |
-| zhou_warehouse | 123456 | 仓管员 |
+旧 Spring AI Agent、旧自然语言/语音助手及其页面已移除。当前对话入口为 `/assistant`，保留新助手的生产确认、执行和审计流程。订单识图、质检视觉和财务分析使用独立客户端，继续保留。
 
-（首次改密前旧密码可能仍为 `Mes@2026`；执行 `sql/fixes/fix_login_password.sql` 或 `reset_password_via_api.ps1` 后统一为 `123456`。）
+## 七、YOLOv8 智能质检
 
-认证接口（返回 `Result` 包装）：
+YOLOv8 模型代码位于：
 
-- `POST /auth/login` — 登录
-- `GET /auth/userInfo` — 当前用户
-- `GET /auth/menus` — 角色菜单树
-
-业务 CRUD 接口保持原有风格（直接返回 `ArrayList`），例如：
-
-- `GET /order/customerOrder/list`
-- `GET /production/workOrder/list`
-
-## 前端模块说明
-
-| 目录 | 说明 |
-|------|------|
-| views/dashboard | 工作台 / 统计看板 |
-| views/system | 用户、角色、操作日志 |
-| views/order | 客户订单 |
-| views/production | 计划、工单、派工、报工 |
-| views/purchase | 采购订单 |
-| views/warehouse | 库存、入库 |
-| views/quality | 质量检验 |
-| views/device | 设备、安灯报警 |
-| views/delivery | 发货 |
-| views/aftersale | 售后 |
-| views/cost | 成本结算 |
-
-左侧菜单优先从 `/auth/menus` 加载，按角色过滤；`MainLayout` 中 `apiPathMap` 将后端 `apiPath` 映射到前端路由。
-
-## 数据库
-
-MySQL 库名：`display_manufacturing`
-
-```bash
-mysql -u root -p display_manufacturing < sql/init/seed_data.sql
-mysql -u root -p display_manufacturing < sql/init/sys_menu.sql
+```text
+Mobile-Phone-Defect
 ```
 
-## 已实现阶段
+模型权重文件一般位于：
 
-1. **项目结构整理** — backend / frontend 分离，后端可独立运行
-2. **后端基础能力** — Result、全局异常、分页对象、JWT 登录、CORS、菜单接口
-3. **前端基础框架** — 登录、Layout、菜单、路由守卫、Axios、Pinia
-4. **核心业务骨架** — 订单、生产、质检、入库等列表页（对接现有 list 接口）
-5. **辅助模块骨架** — 采购、设备、发货、售后、成本等列表页
+```text
+Mobile-Phone-Defect/models/production/best.pt
+```
 
-后续可在各模块页面中逐步补充新增、编辑、审核、派工、报工等业务操作。
+智能质检调用流程：
+
+```text
+上传屏幕图片
+→ 调用 YOLOv8 模型
+→ 执行缺陷识别
+→ 返回缺陷位置和识别结果
+→ 前端展示标注图片
+→ 保存质检记录
+```
+
+## 八、模型来源说明
+
+本系统的屏幕缺陷识别功能基于开源项目：
+
+```text
+Mobile-Phone-Defect-Segmentation-YOLOv8
+```
+
+该模型主要用于手机屏幕表面划痕检测和分割。
+
+本项目在开源模型基础上完成了模型本地化部署、推理接口调用、MES 智能质检页面接入、检测结果展示以及质检业务关联。
+
+当前模型主要用于屏幕表面划痕检测，后续可以通过补充电脑显示器缺陷数据，对坏点、漏光、亮度不均等缺陷类型进行扩展。
+
+## 九、注意事项
+
+- 请勿删除 YOLOv8 的 `best.pt` 模型权重文件。
+- 首次运行前端需要执行 `npm install`。
+- 首次运行模型服务需要安装 Python 依赖。
+- 数据库用户名和密码需要根据部署电脑进行修改。
+- 提交代码前请删除真实 API Key、数据库密码等敏感信息。
+- `node_modules`、`target`、`.idea`、`.venv` 等目录不需要放入提交压缩包。
+
+## 十、项目用途
+
+本项目主要用于软件工程实践、课程设计及 MES 制造执行系统功能演示。
+
+项目使用的部分模型和第三方组件来源于开源社区，相关权利归原作者所有。

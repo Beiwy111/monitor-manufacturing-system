@@ -78,12 +78,12 @@ public class MesPlannerAgentService {
     private MesRuntimeStore mesRuntimeStore;
 
     public Map<String, Object> analyze(String orderNo, LocalDate planStart, LocalDate planEnd) {
-        CustomerOrder order = findOrderByNo(orderNo);
+        CustomerOrder order = ProductionCalculationProgress.stage("order","订单与截止日期",()->findOrderByNo(orderNo),o->o==null?"未找到订单":o.getOrderNo()+" · 交期 "+o.getRequiredDeliveryDate());
         if (order == null) {
             throw new BusinessException("订单不存在：" + orderNo);
         }
         if (!List.of("PLAN_PENDING", "APPROVED").contains(order.getAuditStatus())) {
-            throw new BusinessException("订单状态不允许 Agent 排产，请确认订单已审核并处于待计划状态");
+            throw new BusinessException("订单状态不允许 APS 算法排产，请确认订单已审核并处于待计划状态");
         }
         if (planStart == null || planEnd == null || planEnd.isBefore(planStart)) {
             throw new BusinessException("请填写有效的计划开始与截止时间");
@@ -95,19 +95,19 @@ public class MesPlannerAgentService {
             throw new BusinessException("订单数量无效，无法排产");
         }
 
-        Map<String, Object> inventoryCheck = buildInventoryAnalysis(item, orderQuantity);
+        Map<String, Object> inventoryCheck = ProductionCalculationProgress.stage("materials","成品库存与 BOM 齐套",()->buildInventoryAnalysis(item, orderQuantity),v->"成品可用 "+v.get("finishedGoodsStock")+"；订单 "+orderQuantity+"；生产缺口 "+v.get("needToProduce"));
         int materialRecommendedQty = intVal(inventoryCheck.get("recommendedPlanQty"));
         int shipFromStock = intVal(inventoryCheck.get("shipFromStock"));
         int quantity = materialRecommendedQty > 0 ? materialRecommendedQty : orderQuantity;
 
         long workDays = Math.max(1, ChronoUnit.DAYS.between(planStart, planEnd) + 1);
 
-        List<ProcessStep> steps = resolveRouteSteps(item);
-        List<Equipment> allEquipment = equipmentMapper.equipmentList();
-        List<User> operatorPool = activeOperators();
+        List<ProcessStep> steps = ProductionCalculationProgress.stage("route","工艺路线",()->resolveRouteSteps(item),v->"已读取 "+v.size()+" 道路线工序");
+        List<Equipment> allEquipment = ProductionCalculationProgress.stage("equipment","设备台账",()->equipmentMapper.equipmentList(),v->"已读取 "+v.size()+" 台设备及当前状态");
+        List<User> operatorPool = ProductionCalculationProgress.stage("people","人员产能",()->activeOperators(),v->"读取 "+v.size()+" 个在岗账号；计划阶段仅核算产能，不派工");
         int needToProduce = intVal(inventoryCheck.get("needToProduce"));
         int capacityTarget = needToProduce > 0 ? needToProduce : orderQuantity;
-        CapacityPlan capacityPlan = buildCapacityPlan(steps, allEquipment, operatorPool, capacityTarget, workDays);
+        CapacityPlan capacityPlan = ProductionCalculationProgress.stage("capacity","产能约束计算",()->buildCapacityPlan(steps, allEquipment, operatorPool, capacityTarget, workDays),v->"周期 "+workDays+" 天；产能估算 "+v.feasibleQty()+" 台");
         int recommendedPlanQty = capacityPlan.feasibleQty();
         if (recommendedPlanQty <= 0) {
             recommendedPlanQty = materialRecommendedQty;
@@ -222,6 +222,7 @@ public class MesPlannerAgentService {
                     Equipment primary = slot.equipment().isEmpty() ? null : slot.equipment().get(0);
                     Map<String, Object> suggestion = new LinkedHashMap<>();
                     suggestion.put("processStep", stage.stepName());
+                    suggestion.put("standardHours", hours);
                     suggestion.put("workshop", ws.workshopName());
                     suggestion.put("department", ws.department());
                     suggestion.put("equipment", primary != null ? primary.getEquipmentName() : ws.workshopName() + "设备");
@@ -469,10 +470,10 @@ public class MesPlannerAgentService {
                 String.format("订购数量：%d 台", orderQuantity),
                 String.format("计划窗口：%s 至 %s（%d 天）", planStart, planEnd, workDays),
                 "交期约束：计划截止日为排产硬约束，不可突破");
-        flow.add(thoughtStep("order", "订单分析员", "发现", "发现",
-                "读取 ERP 客户订单",
-                String.format("「%s」读取订单：%s 订购 %d 台，交期 %d 天。", orderNo, product, orderQuantity, workDays),
-                String.format("【订单分析员】读取订单 %s：产品「%s」，客户订购 %d 台，计划窗口 %s 至 %s（共 %d 天），将交期设为排产硬约束。",
+        flow.add(thoughtStep("order", "ERP · 订单主数据", "查询", "查询",
+                "检索 customer_order / 订单明细",
+                String.format("从 ERP 订单库取出「%s」：%s 订购 %d 台，交期 %d 天。", orderNo, product, orderQuantity, workDays),
+                String.format("【查询 ERP.customer_order】定位订单 %s：产品「%s」，订购 %d 台，计划窗口 %s 至 %s（共 %d 天），交期写入硬约束。",
                         orderNo, product, orderQuantity, planStart, planEnd, workDays),
                 orderLines, 1));
 
@@ -481,10 +482,11 @@ public class MesPlannerAgentService {
                 String.format("可现货直发：%d 台", shipStock),
                 String.format("订单缺口：%d 台", needProduce),
                 String.format("订单需求：%d 台", orderQuantity));
-        flow.add(thoughtStep("inventory", "库存协调员", "执行", "执行",
-                "核查 WMS 成品库存",
-                String.format("「成品仓」库存 %d 台，可直发 %d 台，缺口 %d 台；累计证据库 2 条。", fgStock, shipStock, needProduce),
-                String.format("【库存协调员】查询成品仓：现有库存 %d 台，可现货直发 %d 台，仍需生产 %d 台才能满足订单 %d 台。",
+        flow.add(thoughtStep("inventory", "WMS · 成品库存", "查询", "查询",
+                "检索 inventory / 成品仓台账",
+                String.format("从 WMS 库存表核对成品仓：库存 %d 台，可直发 %d 台，缺口 %d 台；累计证据 %d 条。",
+                        fgStock, shipStock, needProduce, 2),
+                String.format("【查询 WMS.inventory】成品仓现有 %d 台，可现货直发 %d 台，仍需生产 %d 台才能满足订单 %d 台。",
                         fgStock, shipStock, needProduce, orderQuantity),
                 invLines, 2));
 
@@ -510,13 +512,13 @@ public class MesPlannerAgentService {
             }
             matAction.append(String.format("%s(可用%s/需%s) ", mat.get("materialName"), mat.get("available"), mat.get("requiredForPlan")));
         }
-        flow.add(thoughtStep("material", "物料计划员", "执行", "执行",
-                "展开 BOM 做齐套分析",
-                String.format("「BOM」核查 %d 种原材料，%d 项不足，物料上限 %d 台；累计证据库 %d 条。",
+        flow.add(thoughtStep("material", "BOM · 物料齐套", "查询", "查询",
+                "检索 bom_item / 原材料库存",
+                String.format("从 BOM 与库存表核查 %d 种原材料，%d 项不足，物料上限 %d 台；累计证据 %d 条。",
                         Math.max(0, materialChecks.size() - 1), insufficient,
                         intVal(inventoryCheck.get("recommendedPlanQty")), 2 + matLines.size()),
-                String.format("【物料计划员】核查 %d 种原材料：%d 项不足，瓶颈物料「%s」。明细：%s物料维度最多支撑 %d 台。",
-                        materialChecks.size() - 1, insufficient, bottleneckText,
+                String.format("【查询 BOM.material + WMS.inventory】核查 %d 种原材料：%d 项不足，瓶颈「%s」。明细：%s物料维度最多支撑 %d 台。",
+                        Math.max(0, materialChecks.size() - 1), insufficient, bottleneckText,
                         matAction.length() > 0 ? matAction : "无子项 ",
                         intVal(inventoryCheck.get("recommendedPlanQty"))),
                 matLines, 2 + matLines.size()));
@@ -528,11 +530,11 @@ public class MesPlannerAgentService {
                 String.format("工艺工序：%d 道", steps.size()),
                 String.format("本周期设备产能上限：%d 台", capacityPlan.equipmentLimit()),
                 String.format("瓶颈工序：%s", capacityPlan.limits().isEmpty() ? "无" : capacityPlan.limits().get(0)));
-        flow.add(thoughtStep("equipment", "设备调度员", "派遣", "派遣",
-                "统计设备资源并测算产能",
-                String.format("「设备池」扫描 %d 台（空闲 %d），设备上限 %d 台；累计证据库 %d 条。",
+        flow.add(thoughtStep("equipment", "MES · 设备台账", "查询", "查询",
+                "检索 equipment / 设备状态",
+                String.format("从 MES 设备台账扫描 %d 台（空闲 %d），设备上限 %d 台；累计证据 %d 条。",
                         totalEq, idleEq, capacityPlan.equipmentLimit(), 3 + eqLines.size()),
-                String.format("【设备调度员】扫描全厂 %d 台设备（空闲 %d 台），加载 %d 道工序工艺；测算得本周期设备产能上限 %d 台。",
+                String.format("【查询 MES.equipment】全厂 %d 台设备（空闲 %d 台），结合 %d 道工序工艺测算本周期设备产能上限 %d 台。",
                         totalEq, idleEq, steps.size(), capacityPlan.equipmentLimit()),
                 eqLines, 3 + eqLines.size()));
 
@@ -545,11 +547,11 @@ public class MesPlannerAgentService {
             opLines.add("· 暂无在岗操作员");
         }
         opLines.add(String.format("人员可行产量：%d 台", capacityPlan.operatorLimit()));
-        flow.add(thoughtStep("operator", "人员协调员", "派遣", "派遣",
-                "统计操作员编制与负荷",
-                String.format("「人员池」在岗 %d 人，可行产量 %d 台；累计证据库 %d 条。",
+        flow.add(thoughtStep("operator", "HR · 人员编制", "查询", "查询",
+                "检索 user / 在岗派工负荷",
+                String.format("从人员编制表取出在岗 %d 人，可行产量 %d 台；累计证据 %d 条。",
                         operatorPool.size(), capacityPlan.operatorLimit(), 4 + opLines.size()),
-                String.format("【人员协调员】在岗操作员 %d 人（%s），结合在途派工测算人员可行产量 %d 台。",
+                String.format("【查询 HR.user + MES.dispatch】在岗操作员 %d 人（%s），结合在途派工测算人员可行产量 %d 台。",
                         operatorPool.size(),
                         operatorSummary.isBlank() ? "暂无" : operatorSummary,
                         capacityPlan.operatorLimit()),
@@ -565,11 +567,11 @@ public class MesPlannerAgentService {
             allocDetail.append(String.format("%s(设备%d/人%d) ",
                     ws.get("workshopName"), ws.get("requiredMachines"), ws.get("requiredOperators")));
         }
-        flow.add(thoughtStep("allocate", "产能优化员", "执行", "执行",
-                "分配车间设备与工序资源",
-                String.format("「车间分配」%d 道工序 → %d 个车间，生成 %d 条派工建议；累计证据库 %d 条。",
+        flow.add(thoughtStep("allocate", "MES · 车间产能", "取证", "取证",
+                "汇总车间设备与工序分配记录",
+                String.format("从车间产能数据汇总 %d 道工序 → %d 个车间，生成 %d 条派工建议；累计证据 %d 条。",
                         steps.size(), workshopPlans.size(), dispatchSuggestions.size(), 5 + allocLines.size()),
-                String.format("【产能优化员】将 %d 道工序分配至 %d 个车间：%s共生成 %d 条工序派工建议。",
+                String.format("【汇总 MES.workshop_capacity】将 %d 道工序对应到 %d 个车间：%s共沉淀 %d 条工序派工建议证据。",
                         steps.size(), workshopPlans.size(), allocDetail, dispatchSuggestions.size()),
                 allocLines, 5 + allocLines.size()));
 
@@ -581,11 +583,11 @@ public class MesPlannerAgentService {
                 String.format("综合可行产量：%d 台", capacityPlan.feasibleQty()),
                 String.format("建议排产量：%d 台", recommendedPlanQty),
                 String.valueOf(inventoryCheck.getOrDefault("recommendation", "")));
-        flow.add(thoughtStep("result", "计划汇总员", "发现", "发现",
-                "汇总约束输出生产计划",
-                String.format("「排产结论」建议排产 %d 台（订单 %d 台）；累计证据库 %d 条。",
+        flow.add(thoughtStep("result", "APS · 排产结论", "汇总", "汇总",
+                "综合多源证据输出建议排产量",
+                String.format("综合上述数据库证据，建议排产 %d 台（订单 %d 台）；累计证据 %d 条。",
                         recommendedPlanQty, orderQuantity, 6 + resultLines.size()),
-                String.format("【计划汇总员】综合订单 %d 台、库存、物料、设备、人员约束，输出建议排产量 %d 台。%s",
+                String.format("【汇总多源证据】订单 %d 台 + 库存/物料/设备/人员约束 → 建议排产量 %d 台。%s",
                         orderQuantity, recommendedPlanQty,
                         inventoryCheck.getOrDefault("recommendation", "")),
                 resultLines, 6 + resultLines.size()));
@@ -810,7 +812,10 @@ public class MesPlannerAgentService {
         Long productMaterialId = item != null ? item.getMaterialId() : null;
         Material product = productMaterialId != null ? materialById.get(productMaterialId) : null;
 
-        int finishedAvailable = sumAvailableQty(productMaterialId);
+        var finishedRecords = inventoryMapper.inventoryList().stream()
+                .filter(inv -> productMaterialId != null && productMaterialId.equals(inv.getMaterialId())).toList();
+        int finishedAvailable = finishedRecords.stream().map(inv -> Objects.requireNonNullElse(inv.getQuantityAvailable(), BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add).intValue();
         int shipFromStock = Math.min(orderQuantity, finishedAvailable);
         int needToProduce = Math.max(0, orderQuantity - shipFromStock);
 
@@ -882,7 +887,7 @@ public class MesPlannerAgentService {
         String recommendation;
         if (needToProduce == 0) {
             decision = "FULL_STOCK";
-            recommendation = String.format("成品仓可用 %d 台，订单 %d 台可全部现货交付，无需新建生产计划。",
+            recommendation = String.format("成品账面可用 %d 台，可覆盖订单 %d 台，无需新增生产；发运仍需核对质量放行及预留状态。",
                     finishedAvailable, orderQuantity);
         } else if (recommendedPlanQty >= needToProduce) {
             decision = shipFromStock > 0 ? "PARTIAL_STOCK" : "PRODUCE_ALL";
@@ -903,6 +908,15 @@ public class MesPlannerAgentService {
         Map<String, Object> check = new LinkedHashMap<>();
         check.put("orderQuantity", orderQuantity);
         check.put("finishedGoodsStock", finishedAvailable);
+        check.put("finishedGoodsOnHand", finishedRecords.stream().anyMatch(i -> i.getQuantityOnHand()==null)?null:
+                finishedRecords.stream().map(Inventory::getQuantityOnHand).reduce(BigDecimal.ZERO,BigDecimal::add));
+        check.put("finishedGoodsReserved", finishedRecords.stream().anyMatch(i -> i.getQuantityReserved()==null)?null:
+                finishedRecords.stream().map(Inventory::getQuantityReserved).reduce(BigDecimal.ZERO,BigDecimal::add));
+        check.put("finishedGoodsRecords", finishedRecords.stream().map(inv -> {
+            var row=new LinkedHashMap<String,Object>();row.put("inventoryId",inv.getInventoryId());row.put("materialId",inv.getMaterialId());
+            row.put("warehouse",inv.getWarehouseName());row.put("batchNo",inv.getBatchNo());row.put("onHand",inv.getQuantityOnHand());
+            row.put("reserved",inv.getQuantityReserved());row.put("available",inv.getQuantityAvailable());row.put("updatedAt",inv.getUpdatedAt());return row;
+        }).toList());
         check.put("shipFromStock", shipFromStock);
         check.put("needToProduce", needToProduce);
         check.put("recommendedPlanQty", recommendedPlanQty);
@@ -1214,6 +1228,10 @@ public class MesPlannerAgentService {
     }
 
     public Map<String, Object> buildWorkshops3dSnapshot() {
+        return buildWorkshops3dSnapshot(mesRuntimeStore.load());
+    }
+
+    private Map<String, Object> buildWorkshops3dSnapshot(MesRuntimeState runtime) {
         List<Equipment> allEquipment = equipmentMapper.equipmentList();
         List<DispatchTask> dispatches = dispatchTaskMapper.dispatchList();
         Map<Long, WorkOrder> woById = workOrderMapper.workOrderList().stream()
@@ -1222,7 +1240,6 @@ public class MesPlannerAgentService {
                 .collect(Collectors.toMap(ProcessStep::getStepId, s -> s, (a, b) -> a));
         Map<Long, Equipment> equipmentById = allEquipment.stream()
                 .collect(Collectors.toMap(Equipment::getEquipmentId, e -> e, (a, b) -> a));
-        MesRuntimeState runtime = mesRuntimeStore.load();
         List<Map<String, Object>> workshops = new ArrayList<>();
 
         for (ProductionWorkshopCatalog.WorkshopDef ws : workshops()) {
@@ -1289,7 +1306,15 @@ public class MesPlannerAgentService {
      * 生产主管大屏总览：与智能排产共用车间/设备/产能模型，按产线聚合设备状态。
      */
     public Map<String, Object> buildProductionOverview() {
-        Map<String, Object> workshops3d = buildWorkshops3dSnapshot();
+        return buildProductionOverview(buildWorkshops3dSnapshot());
+    }
+
+    /** Read-only dashboard variant; neither seeds metrics nor persists legacy runtime repairs. */
+    public Map<String, Object> buildReadOnlyProductionOverview() {
+        return buildProductionOverview(buildWorkshops3dSnapshot(mesRuntimeStore.loadReadOnly()));
+    }
+
+    private Map<String, Object> buildProductionOverview(Map<String, Object> workshops3d) {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> workshops = new ArrayList<>((List<Map<String, Object>>) workshops3d.get("items"));
 

@@ -1,0 +1,144 @@
+{
+  "client_date": "2026-11-09",
+  "scope": "LOCAL_READONLY_PREVIEW",
+  "runs": [
+    {
+      "profile": "DELIVERY",
+      "order_pk": "100",
+      "workflow_run_id": "5f942636-4486-452a-9643-fb796dfdf519",
+      "status": "succeeded",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "executed_agents": [
+        "ORDER",
+        "SUPPLY",
+        "PRODUCTION"
+      ],
+      "registered_result_count": 3,
+      "elapsed_seconds": 30.81109131699486,
+      "quality_record_count": null,
+      "equipment_record_count": null,
+      "aftersales_case_count": null,
+      "trace_path_count_shown": 0
+    },
+    {
+      "profile": "ORDER",
+      "order_pk": "100",
+      "workflow_run_id": "10932368-a7a6-4548-8e67-a63273d1d21f",
+      "status": "succeeded",
+      "verdict": "EVIDENCE_READY",
+      "executed_agents": [
+        "ORDER"
+      ],
+      "registered_result_count": 1,
+      "elapsed_seconds": 12.8900677299971,
+      "quality_record_count": null,
+      "equipment_record_count": null,
+      "aftersales_case_count": null,
+      "trace_path_count_shown": 0
+    },
+    {
+      "profile": "SUPPLY",
+      "order_pk": "100",
+      "workflow_run_id": "3a66d0cc-e950-4340-bc70-7d50addef962",
+      "status": "succeeded",
+      "verdict": "EVIDENCE_READY",
+      "executed_agents": [
+        "ORDER",
+        "SUPPLY"
+      ],
+      "registered_result_count": 2,
+      "elapsed_seconds": 25.294375243000104,
+      "quality_record_count": null,
+      "equipment_record_count": null,
+      "aftersales_case_count": null,
+      "trace_path_count_shown": 0
+    },
+    {
+      "profile": "PRODUCTION",
+      "order_pk": "100",
+      "workflow_run_id": "bdc492c6-0a70-49e8-9225-a23444ec71c3",
+      "status": "succeeded",
+      "verdict": "EVIDENCE_READY",
+      "executed_agents": [
+        "ORDER",
+        "SUPPLY",
+        "PRODUCTION"
+      ],
+      "registered_result_count": 3,
+      "elapsed_seconds": 32.708220656000776,
+      "quality_record_count": null,
+      "equipment_record_count": null,
+      "aftersales_case_count": null,
+      "trace_path_count_shown": 0
+    },
+    {
+      "profile": "QUALITY",
+      "order_pk": "100",
+      "workflow_run_id": "3f712e78-d61b-429d-bf8a-c6ab10dd4901",
+      "status": "succeeded",
+      "verdict": "EVIDENCE_READY",
+      "executed_agents": [
+        "QUALITY"
+      ],
+      "registered_result_count": 1,
+      "elapsed_seconds": 13.311979530990357,
+      "quality_record_count": 1,
+      "equipment_record_count": null,
+      "aftersales_case_count": null,
+      "trace_path_count_shown": 0
+    },
+    {
+      "profile": "EQUIPMENT",
+      "order_pk": "100",
+      "workflow_run_id": "a58aa742-a6de-451a-bd7c-4f75b1b67046",
+      "status": "succeeded",
+      "verdict": "EVIDENCE_READY",
+      "executed_agents": [
+        "EQUIPMENT"
+      ],
+      "registered_result_count": 1,
+      "elapsed_seconds": 15.021230671001831,
+      "quality_record_count": null,
+      "equipment_record_count": 8,
+      "aftersales_case_count": null,
+      "trace_path_count_shown": 0
+    },
+    {
+      "profile": "AFTERSALES",
+      "order_pk": "100",
+      "workflow_run_id": "46d0a584-666c-4b60-8077-684d7fef08c0",
+      "status": "succeeded",
+      "verdict": "EVIDENCE_READY",
+      "executed_agents": [
+        "AFTERSALES"
+      ],
+      "registered_result_count": 1,
+      "elapsed_seconds": 12.981138047995046,
+      "quality_record_count": null,
+      "equipment_record_count": null,
+      "aftersales_case_count": 0,
+      "trace_path_count_shown": 17
+    },
+    {
+      "profile": "FULL_ASSESSMENT",
+      "order_pk": "100",
+      "workflow_run_id": "1fe2c0f2-28b6-4a26-9a7b-c816dab67325",
+      "status": "succeeded",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "executed_agents": [
+        "ORDER",
+        "SUPPLY",
+        "PRODUCTION",
+        "QUALITY",
+        "EQUIPMENT",
+        "AFTERSALES"
+      ],
+      "registered_result_count": 6,
+      "elapsed_seconds": 73.7329427920049,
+      "quality_record_count": 1,
+      "equipment_record_count": 8,
+      "aftersales_case_count": 0,
+      "trace_path_count_shown": 17
+    }
+  ]
+}

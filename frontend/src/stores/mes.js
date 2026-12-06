@@ -445,10 +445,10 @@ export const useMesStore = defineStore('mes', {
       }
       return { proposals: [], total: 0, feasibleCount: 0 }
     },
-    async generateSmartPlans(orderIds, operator, roleKey, autoPublish = true, proposals = null) {
+    async generateSmartPlans(orderIds, operator, roleKey, autoPublish = true, proposals = null, reviewVersion = null) {
       if (MES_LIVE_MODE) {
         const { postGenerateSmartPlans } = await import('@/api/mes')
-        const result = await postGenerateSmartPlans({ orderIds, operator, roleKey, autoPublish, proposals })
+        const result = await postGenerateSmartPlans({ orderIds, operator, roleKey, autoPublish, proposals, reviewVersion })
         await this.hydrateFromApi({ force: true })
         return result
       }
@@ -465,10 +465,10 @@ export const useMesStore = defineStore('mes', {
       }
       return { recommendations: [], plans: [] }
     },
-    async confirmSmartDispatch(planId, operator, roleKey, recommendations = null) {
+    async confirmSmartDispatch(planId, operator, roleKey, recommendations = null, reviewVersion = null) {
       if (MES_LIVE_MODE) {
         const { postConfirmSmartDispatch } = await import('@/api/mes')
-        const body = { planId, operator, roleKey }
+        const body = { planId, operator, roleKey, reviewVersion }
         if (recommendations?.length) body.recommendations = recommendations
         const result = await postConfirmSmartDispatch(body)
         await this.hydrateFromApi({ force: true })

@@ -11,6 +11,24 @@ import java.time.LocalDateTime;
 @Mapper
 public interface InventoryTransactionMapper {
 
+    @Select("SELECT EXISTS(SELECT 1 FROM inventory_transaction WHERE transaction_type='PRODUCT_IN' " +
+            "AND transaction_no=CONCAT('ITQI',#{inspectionId}))")
+    boolean hasInspectionInbound(Long inspectionId);
+
+    /** Call only after the source inspection row is locked: current read under MySQL RR. */
+    @Select("SELECT transaction_id FROM inventory_transaction WHERE transaction_no=CONCAT('ITQI',#{inspectionId}) AND transaction_type='PRODUCT_IN' LIMIT 1 FOR UPDATE")
+    @Options(useCache=false,flushCache=Options.FlushCachePolicy.TRUE)
+    Long lockInspectionInboundReceipt(Long inspectionId);
+
+    /** Old rows without a source identity are ambiguous, never proof that a new inspection is stocked. */
+    @Select("SELECT EXISTS(SELECT 1 FROM inventory_transaction WHERE transaction_type='PRODUCT_IN' " +
+            "AND related_work_order_id=#{workOrderId} AND material_id=#{materialId} AND batch_no=#{batchNo} " +
+            "AND transaction_no NOT LIKE 'ITQI%' AND quantity > 0 " +
+            "AND (#{createdAt} IS NULL OR handled_at IS NULL OR handled_at >= #{createdAt}))")
+    boolean hasUnattributedProductInbound(@Param("workOrderId") Long workOrderId,
+            @Param("materialId") Long materialId, @Param("batchNo") String batchNo,
+            @Param("createdAt") LocalDateTime createdAt);
+
     // 查询所有库存流水
     @Select("SELECT transaction_id, transaction_no, inventory_id, material_id, transaction_type, quantity, warehouse_code, location_code, batch_no, related_purchase_order_id, related_work_order_id, handled_by, handled_at, remark, created_at FROM inventory_transaction")
     public ArrayList<InventoryTransaction> transactionList();

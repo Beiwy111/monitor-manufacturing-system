@@ -1,0 +1,42 @@
+{
+  "checked_at": "2026-11-07T16:55:53.042880+08:00",
+  "scope": "Only planning bundle; no application tests, runtime APIs or database queries",
+  "tracked_files_compared": 708,
+  "tracked_file_differences": [],
+  "json_files_parsed": [
+    "project-source-register.json",
+    "sources.json",
+    "verification\\P01-download.json",
+    "verification\\P02-download.json",
+    "verification\\P03-download.json",
+    "verification\\pdf-checks.json",
+    "verification\\workspace-before.json"
+  ],
+  "missing_local_markdown_targets": [],
+  "pdf_checks": [
+    {
+      "id": "P01",
+      "pages_fitz": 21,
+      "pages_pypdf": 21,
+      "all_pages_have_text": true,
+      "sha256": "eb7e4098eb47ca2c59429a510953655f79c8569b298c5b8ed6c2ce65c2e5b023"
+    },
+    {
+      "id": "P02",
+      "pages_fitz": 18,
+      "pages_pypdf": 18,
+      "all_pages_have_text": true,
+      "sha256": "1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216"
+    },
+    {
+      "id": "P03",
+      "pages_fitz": 14,
+      "pages_pypdf": 14,
+      "all_pages_have_text": true,
+      "sha256": "d7c2e15e72fb99af3278379b5c46d103e8aa5fbbe526ff5e820c2ac45ed2283c"
+    }
+  ],
+  "planning_review": "verification/planning-review.md",
+  "business_code_changed_by_this_task": false,
+  "implementation_started": false
+}

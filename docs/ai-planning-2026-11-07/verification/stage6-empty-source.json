@@ -1,0 +1,9 @@
+{
+  "client_date": "2026-11-09",
+  "order_pk": "101",
+  "check": "REAL_QUERY_EMPTY_IS_NOT_UNSUPPORTED",
+  "task_status": "PARTIAL",
+  "data_status": "EMPTY_RECORDED",
+  "inspection_count": 0,
+  "run_cancelled_after_read": true
+}

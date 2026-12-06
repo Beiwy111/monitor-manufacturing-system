@@ -1,0 +1,224 @@
+{
+  "client_date": "2026-11-09",
+  "workflow_run_id": "1fe2c0f2-28b6-4a26-9a7b-c816dab67325",
+  "nodes": [
+    {
+      "node_id": "start_node",
+      "status": "succeeded",
+      "node_type": "start",
+      "output_keys": [
+        "run_ref",
+        "query"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "input_node",
+      "status": "succeeded",
+      "node_type": "code",
+      "output_keys": [
+        "run_ref",
+        "goal"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "context_http",
+      "status": "succeeded",
+      "node_type": "http-request",
+      "output_keys": [
+        "status_code",
+        "body",
+        "headers",
+        "files"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "context_node",
+      "status": "succeeded",
+      "node_type": "code",
+      "output_keys": [
+        "context"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "agent_node",
+      "status": "succeeded",
+      "node_type": "agent",
+      "output_keys": [
+        "text",
+        "usage",
+        "files",
+        "json"
+      ],
+      "tool_calls": [
+        {
+          "label": "CALL order_planning_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL supply_inventory_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL production_dispatch_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL quality_inspection_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL equipment_support_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL aftersales_trace_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": true
+        }
+      ],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "finalize_http",
+      "status": "succeeded",
+      "node_type": "http-request",
+      "output_keys": [
+        "status_code",
+        "body",
+        "headers",
+        "files"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "answer_node",
+      "status": "succeeded",
+      "node_type": "code",
+      "output_keys": [
+        "answer",
+        "decision"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    },
+    {
+      "node_id": "end_node",
+      "status": "succeeded",
+      "node_type": "end",
+      "output_keys": [
+        "answer",
+        "decision"
+      ],
+      "tool_calls": [],
+      "child_node_count": 0
+    }
+  ],
+  "linked_runs": [
+    {
+      "workflow_run_id": "9a3dc966-edaf-4939-95ba-dfe1adab2f55",
+      "app_id": "1cd78b75-ed86-4589-bf38-75b337104a15",
+      "status": "succeeded",
+      "tool_calls": []
+    },
+    {
+      "workflow_run_id": "1fe2c0f2-28b6-4a26-9a7b-c816dab67325",
+      "app_id": "82cda4ca-f087-48c6-9f1b-f8004e55fd4d",
+      "status": "succeeded",
+      "tool_calls": [
+        {
+          "label": "CALL order_planning_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL supply_inventory_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL production_dispatch_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL quality_inspection_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL equipment_support_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": false
+        },
+        {
+          "label": "CALL aftersales_trace_v1",
+          "status": "success",
+          "graph_assisted_present": false,
+          "graph_matches_present": true
+        }
+      ]
+    },
+    {
+      "workflow_run_id": "b016e6e3-cdc9-4bca-bfa1-2ddd47d12f95",
+      "app_id": "90aceeba-bed6-434a-9945-931bb809721a",
+      "status": "succeeded",
+      "tool_calls": []
+    },
+    {
+      "workflow_run_id": "61840451-3309-41ad-b284-48ea87cf8749",
+      "app_id": "b9f177c3-e232-4367-9401-36f7e237fdff",
+      "status": "succeeded",
+      "tool_calls": []
+    },
+    {
+      "workflow_run_id": "43f31cfe-5c51-4fc7-81e9-fa01eb2ec2b7",
+      "app_id": "728429ed-ad64-43fc-8433-018b74a66725",
+      "status": "succeeded",
+      "tool_calls": [
+        {
+          "label": "CALL public_display_knowledge",
+          "status": "success",
+          "graph_assisted_present": true,
+          "graph_matches_present": true
+        }
+      ]
+    },
+    {
+      "workflow_run_id": "bbf84caa-e86a-44c0-bce2-d7feeaf38b78",
+      "app_id": "a86a9204-d860-4116-b258-3fda12f92566",
+      "status": "succeeded",
+      "tool_calls": []
+    },
+    {
+      "workflow_run_id": "cc54da90-b669-471e-9b05-2d18c7eee7a4",
+      "app_id": "850e0f0d-3e72-4dbd-b23d-dd64319ef155",
+      "status": "succeeded",
+      "tool_calls": []
+    }
+  ]
+}

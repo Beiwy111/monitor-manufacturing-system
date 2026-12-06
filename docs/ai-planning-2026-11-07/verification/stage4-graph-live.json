@@ -1,0 +1,219 @@
+{
+  "checked_at": "2026-11-08T08:52:11.350476+00:00",
+  "scope": "Authored smoke questions, not a held-out accuracy benchmark. Business chain is explicitly synthetic.",
+  "checks": {
+    "database_read_only": true,
+    "graph_write_rejected": true,
+    "private_template_rejected": true,
+    "arbitrary_cypher_rejected": true,
+    "vector_contract_preserved": true,
+    "trace_reports_truncation": true,
+    "synthetic_order_chain": true
+  },
+  "results": [
+    {
+      "query": "Mura检测与分段伽马校正、APSO有什么关系？",
+      "expected_claim": "CL_PGC_APSO",
+      "found": true,
+      "all_evidence_verified": true,
+      "seconds": 0.384,
+      "mode_used": "graph_assisted",
+      "graph_status": "MATCHES",
+      "graph_paths": [
+        {
+          "claim_id": "CL_MURA_CNN",
+          "statement": "该Mura研究另用CNN进行缺陷分类；不是工厂批次检测结论。",
+          "relation": "CLASSIFIES",
+          "quote": "The proposed optimal CNN classification model achieves an average CAR of approximately 95.13%.",
+          "document_id": "P02",
+          "document_version": "1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216",
+          "page": 16,
+          "subject_id": "METHOD_CNN",
+          "subject_name": "CNN分类",
+          "object_id": "DEF_MURA",
+          "object_name": "Mura缺陷",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P02:e8d73f69e971c482f34609d94920427a"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        },
+        {
+          "claim_id": "CL_MURA_PGC",
+          "statement": "Mura研究使用分段伽马校正增强灰度对比，服务于缺陷检测。",
+          "relation": "DETECTS",
+          "quote": "this study proposes a PGC segmentation method to enhance the grayscale contrast in the images.",
+          "document_id": "P02",
+          "document_version": "1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216",
+          "page": 16,
+          "subject_id": "METHOD_PGC",
+          "subject_name": "分段伽马校正",
+          "object_id": "DEF_MURA",
+          "object_name": "Mura缺陷",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        },
+        {
+          "claim_id": "CL_PGC_APSO",
+          "statement": "研究使用APSO求取分段比例和伽马参数。",
+          "relation": "USES",
+          "quote": "The optimal segmentation proportions and associated gamma values are obtained through the APSO algorithm.",
+          "document_id": "P02",
+          "document_version": "1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216",
+          "page": 16,
+          "subject_id": "METHOD_PGC",
+          "subject_name": "分段伽马校正",
+          "object_id": "METHOD_APSO",
+          "object_name": "APSO参数优化",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "query": "串扰检测的显著颜色通道滤波使用什么技术？",
+      "expected_claim": "CL_CT_FILTER",
+      "found": true,
+      "all_evidence_verified": true,
+      "seconds": 0.233,
+      "mode_used": "graph_assisted",
+      "graph_status": "MATCHES",
+      "graph_paths": [
+        {
+          "claim_id": "CL_CT_FILTER",
+          "statement": "论文提出显著颜色通道频域滤波用于串扰缺陷检测。",
+          "relation": "DETECTS",
+          "quote": "We propose a crosstalk defect detection method based on salient color channel frequency domain filtering.",
+          "document_id": "P03",
+          "document_version": "d7c2e15e72fb99af3278379b5c46d103e8aa5fbbe526ff5e820c2ac45ed2283c",
+          "page": 1,
+          "subject_id": "METHOD_SCCFF",
+          "subject_name": "显著颜色通道频域滤波",
+          "object_id": "DEF_CROSSTALK",
+          "object_name": "串扰缺陷",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P03:eac3dcfb1e2d3f6b24b46f3124ffcf7d"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        },
+        {
+          "claim_id": "CL_CT_HFT",
+          "statement": "方法将颜色四元数矩阵经超复数傅里叶变换转换为频域对数谱。",
+          "relation": "USES",
+          "quote": "Secondly, the image color quaternion matrix is converted into the logarithmic spectrum in the frequency domain through the hyper‐complex Fourier transform.",
+          "document_id": "P03",
+          "document_version": "d7c2e15e72fb99af3278379b5c46d103e8aa5fbbe526ff5e820c2ac45ed2283c",
+          "page": 1,
+          "subject_id": "METHOD_SCCFF",
+          "subject_name": "显著颜色通道频域滤波",
+          "object_id": "METHOD_HFT",
+          "object_name": "超复数傅里叶变换",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P03:2643b3ab6631ef63c069b86ac0bbb8f1"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        },
+        {
+          "claim_id": "CL_CT_RGBY",
+          "statement": "方法通过最大相对熵准则选择RGBY显著颜色通道。",
+          "relation": "USES",
+          "quote": "Firstly, the salient color channel in RGBY is selected by the maximum relative entropy criterion",
+          "document_id": "P03",
+          "document_version": "d7c2e15e72fb99af3278379b5c46d103e8aa5fbbe526ff5e820c2ac45ed2283c",
+          "page": 1,
+          "subject_id": "METHOD_SCCFF",
+          "subject_name": "显著颜色通道频域滤波",
+          "object_id": "METHOD_RGBY",
+          "object_name": "最大相对熵通道选择",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P03:2643b3ab6631ef63c069b86ac0bbb8f1"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        }
+      ],
+      "complete": false
+    },
+    {
+      "query": "YOLO-DEI如何使用DCNv2检测LCD缺陷？",
+      "expected_claim": "CL_YOLO_DCN",
+      "found": true,
+      "all_evidence_verified": true,
+      "seconds": 0.229,
+      "mode_used": "graph_assisted",
+      "graph_status": "MATCHES",
+      "graph_paths": [
+        {
+          "claim_id": "CL_LCD_YOLO",
+          "statement": "论文提出YOLO-DEI用于LCD缺陷检测，实验适用范围以原文为准。",
+          "relation": "DETECTS",
+          "quote": "To address these challenges, this paper presents the YOLO-DEI (Deep Enhancement Information) model",
+          "document_id": "P01",
+          "document_version": "eb7e4098eb47ca2c59429a510953655f79c8569b298c5b8ed6c2ce65c2e5b023",
+          "page": 1,
+          "subject_id": "METHOD_YOLO_DEI",
+          "subject_name": "YOLO-DEI",
+          "object_id": "DEF_LCD",
+          "object_name": "LCD显示屏缺陷",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P01:5b8a438965d81b4a249c5a48ae6bf938"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        },
+        {
+          "claim_id": "CL_YOLO_DCN",
+          "statement": "YOLO-DEI在骨干网络引入DCNv2以增强几何变换下的特征提取。",
+          "relation": "USES",
+          "quote": "which integrates DCNv2 (Deformable convolution) into the backbone network to enhance feature extraction under geometric transformations.",
+          "document_id": "P01",
+          "document_version": "eb7e4098eb47ca2c59429a510953655f79c8569b298c5b8ed6c2ce65c2e5b023",
+          "page": 1,
+          "subject_id": "METHOD_YOLO_DEI",
+          "subject_name": "YOLO-DEI",
+          "object_id": "METHOD_DCN",
+          "object_name": "DCNv2",
+          "hops": 1,
+          "graph_release_id": "a7eb1afb84ba485584fd6a6e9d56f004",
+          "evidence_refs": [
+            "e50f2fcba0834b5b86c5970b5befddb3:P01:aa0ef67ba1b9ea83d53c43f24509f386"
+          ],
+          "authority_type": "PUBLIC_RESEARCH",
+          "scope": "RESEARCH_ONLY",
+          "review_status": "SOURCE_VERIFIED"
+        }
+      ],
+      "complete": false
+    }
+  ]
+}

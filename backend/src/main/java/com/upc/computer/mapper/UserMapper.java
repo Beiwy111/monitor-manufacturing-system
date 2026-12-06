@@ -8,6 +8,9 @@ import java.time.LocalDateTime;
 @Mapper
 public interface UserMapper {
 
+    @Select("SELECT * FROM `user` WHERE username=#{username} FOR UPDATE")
+    User lockByUsername(String username);
+
     // 查询所有用户
     @Select("SELECT user_id, role_id, username, password_hash, real_name, employee_no, phone, email, department, customer_name, shipping_address, status, last_login_at, created_at, updated_at FROM `user` ORDER BY created_at DESC, user_id DESC")
     public ArrayList<User> userList();

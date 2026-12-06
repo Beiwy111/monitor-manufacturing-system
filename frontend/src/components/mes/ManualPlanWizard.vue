@@ -24,6 +24,8 @@
         </el-form-item>
       </el-form>
       <el-alert v-if="estimatedDays" :title="`按标准工时预计工期约 ${estimatedDays} 天`" type="info" :closable="false" />
+      <el-alert v-if="inventoryReference" :title="`该产品库存参考：现存 ${inventoryReference.onHand} ${inventoryReference.unit}，可用 ${inventoryReference.available} ${inventoryReference.unit}（确认时仍核验实时库存）`" type="info" :closable="false" style="margin-top: 10px" />
+      <el-alert v-else-if="inventoryReferenceUnavailable" title="库存参考暂不可用，仍可编排计划；确认时系统会核验实时库存。" type="warning" :closable="false" style="margin-top: 10px" />
     </div>
 
     <div v-show="step === 1" class="wizard-panel">
@@ -122,11 +124,15 @@ const visible = computed({ get: () => props.modelValue, set: (v) => emit('update
 
 const step = ref(0)
 const saving = ref(false)
+const reviewVersion = ref(null)
 const workshops = ref([])
 const equipment = ref([])
 const schedules = ref([])
 const conflicts = ref([])
 const estimatedDays = ref(0)
+const inventoryReference = ref(null)
+const inventoryReferenceUnavailable = ref(false)
+let wizardLoadSequence = 0
 const hasDanger = ref(false)
 
 const today = new Date().toISOString().slice(0, 10)
@@ -161,12 +167,19 @@ function onEquipmentChange(row) {
 
 async function loadWizard() {
   if (!form.orderId) return
+  const sequence = ++wizardLoadSequence
+  inventoryReference.value = null
+  inventoryReferenceUnavailable.value = false
   try {
     const data = await postLoadManualPlanWizard({ orderId: form.orderId, plannedQty: form.plannedQty, operator: userStore.username })
+    if (sequence !== wizardLoadSequence) return
+    reviewVersion.value = data.reviewVersion
     schedules.value = (data.schedules || []).map((r) => ({ ...r }))
     workshops.value = data.workshops || []
     equipment.value = data.equipment || []
     estimatedDays.value = data.estimatedDays || 0
+    inventoryReference.value = data.inventoryReference || null
+    inventoryReferenceUnavailable.value = !!data.inventoryReferenceUnavailable
     if (data.plannedQty) form.plannedQty = data.plannedQty
     if (estimatedDays.value && form.planStart) {
       const d = new Date(form.planStart)
@@ -174,7 +187,7 @@ async function loadWizard() {
       form.planEnd = d.toISOString().slice(0, 10)
     }
   } catch {
-    ElMessage.error('加载工艺路线失败')
+    if (sequence === wizardLoadSequence) ElMessage.error('加载工艺路线失败')
   }
 }
 
@@ -219,6 +232,7 @@ async function save() {
   saving.value = true
   try {
     await postSaveProductionPlan({
+      reviewVersion: reviewVersion.value,
       orderId: form.orderId,
       plannedQty: form.plannedQty,
       planStart: form.planStart,

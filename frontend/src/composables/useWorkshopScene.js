@@ -134,6 +134,7 @@ function buildLabelCardHtml() {
     <div class="workshop-3d-card">
       <div class="workshop-3d-card__name"></div>
       <div class="workshop-3d-card__task"></div>
+      <div class="workshop-3d-card__dispatch"></div>
       <div class="workshop-3d-card__bar"><span></span></div>
       <div class="workshop-3d-card__meta"></div>
     </div>
@@ -145,6 +146,19 @@ function updateLabelCard(labelEl, data) {
   const pct = Math.min(100, Math.max(0, data.progress ?? 0))
   labelEl.querySelector('.workshop-3d-card__name').textContent = data.name || ''
   labelEl.querySelector('.workshop-3d-card__task').textContent = data.taskTitle || data.parentStepName || '当前工序'
+  const dispatchState = data.dispatchState || 'available'
+  const assignedNames = (data.pendingAssignments || data.activeAssignments || [])
+    .filter((item) => item.status === '已分配')
+    .map((item) => item.operatorName || item.operator)
+    .filter(Boolean)
+  labelEl.querySelector('.workshop-3d-card__dispatch').textContent = ({
+    available: '可派工',
+    assigned: assignedNames.length ? `待${assignedNames.join('、')}接收` : '已派工 · 待接收',
+    accepted: '已接受 · 生产中'
+  })[dispatchState] || '可派工'
+  labelEl.classList.toggle('is-dispatch-available', dispatchState === 'available')
+  labelEl.classList.toggle('is-dispatch-assigned', dispatchState === 'assigned')
+  labelEl.classList.toggle('is-dispatch-accepted', dispatchState === 'accepted')
   labelEl.querySelector('.workshop-3d-card__bar span').style.width = `${pct}%`
   labelEl.querySelector('.workshop-3d-card__meta').textContent =
     data.progressLabel || `已完成 ${data.completedQty ?? 0} / ${data.plannedQty ?? 0} 台 · ${pct}%`
@@ -532,9 +546,18 @@ function fillWorkshopContent(ws, data) {
   populateWorkshopOperators(ws, data)
 
   const zoneColor = STATUS_COLOR[ws.status] || STATUS_COLOR.pending
+  const dispatchState = data.dispatchState || 'available'
+  const dispatchColor = ({ available: 0x6f9faa, assigned: 0xd1a34f, accepted: 0x55957a })[dispatchState] || zoneColor
+  const floorColor = ({ available: 0xdfecef, assigned: 0xf1e7d0, accepted: 0xdce9e1 })[dispatchState] || 0xe2e8f0
+  if (ws.floor?.material) {
+    ws.floor.material.color.setHex(floorColor)
+    ws.floor.material.emissive.setHex(dispatchColor)
+    ws.floor.material.emissiveIntensity = dispatchState === 'available' ? 0.035 : 0.075
+  }
   if (ws.glowRing?.material) {
-    ws.glowRing.material.color.setHex(zoneColor)
-    ws.glowRing.material.emissive.setHex(zoneColor)
+    ws.glowRing.material.color.setHex(dispatchColor)
+    ws.glowRing.material.emissive.setHex(dispatchColor)
+    ws.glowRing.material.opacity = dispatchState === 'available' ? 0.18 : 0.36
   }
   if (ws.interiorLight) {
     ws.interiorLight.color.setHex(ws.layout.accent)
@@ -546,6 +569,15 @@ function findWorkshopKeyFromObject(obj) {
   let cur = obj
   while (cur) {
     if (cur.userData?.key) return cur.userData.key
+    cur = cur.parent
+  }
+  return null
+}
+
+function findOperatorFromObject(obj) {
+  let cur = obj
+  while (cur) {
+    if (cur.userData?.isOperator) return cur
     cur = cur.parent
   }
   return null
@@ -733,7 +765,8 @@ function buildWorkshopBuilding(layout) {
   labelEl.className = 'workshop-3d-label'
   labelEl.innerHTML = buildLabelCardHtml()
   const label = new CSS2DObject(labelEl)
-  label.position.set(0, h + 1.6, -d * 0.32)
+  // 名称牌靠近车间顶部，低机位沿产线运镜时也能完整进入画面。
+  label.position.set(0, h + 0.55, -d * 0.32)
   group.add(label)
 
   const glowRing = new THREE.Mesh(
@@ -745,10 +778,10 @@ function buildWorkshopBuilding(layout) {
   glowRing.userData.isGlow = true
   group.add(glowRing)
 
-  return { group, labelEl, machinesGroup, showcaseGroup, operatorsGroup, operators: [], layout, glowRing, interiorLight, status: 'pending', pulse: 0, data: null }
+  return { group, floor, labelEl, machinesGroup, showcaseGroup, operatorsGroup, operators: [], layout, glowRing, interiorLight, status: 'pending', pulse: 0, data: null }
 }
 
-export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorkshop }) {
+export function createWorkshopScene(container, { onSelectWorkshop, onSelectOperator, onHoverWorkshop, onIntroProgress }) {
   const width = container.clientWidth
   const height = container.clientHeight
 
@@ -769,15 +802,15 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
 
   const labelRenderer = new CSS2DRenderer()
   labelRenderer.setSize(width, height)
-  labelRenderer.domElement.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden'
+  labelRenderer.domElement.style.cssText = 'position:absolute;z-index:1;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden'
   container.appendChild(labelRenderer.domElement)
 
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
   controls.dampingFactor = 0.05
   controls.target.set(0, 2.2, 0)
-  controls.minDistance = 16
-  controls.maxDistance = 58
+  controls.minDistance = 8
+  controls.maxDistance = 92
   controls.maxPolarAngle = Math.PI / 2.15
   controls.minPolarAngle = 0.25
 
@@ -820,8 +853,7 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
     scene.add(divider)
   })
 
-  buildPipelineConnections(scene, WORKSHOP_LAYOUT)
-  buildSceneDecorations(scene, WORKSHOP_LAYOUT)
+  // 只保留车间、工艺设备和简洁工序分区；移除托盘、围栏、货架、叉车及交错连接件，避免抢占主体。
 
   const workshopMap = new Map()
   WORKSHOP_LAYOUT.forEach((layout) => {
@@ -835,6 +867,204 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
   let animId = null
   let t = 0
   let hoveredKey = ''
+  let activeWorkshopKey = ''
+  let cameraMode = 'intro'
+  let cameraTransition = null
+  let introStartedAt = performance.now()
+  let overviewOrbitEnableAt = 0
+  const sceneCenterX = (bounds.minX + bounds.maxX) * 0.5
+  const sceneCenterZ = (bounds.minZ + bounds.maxZ) * 0.5
+  const overviewTarget = new THREE.Vector3(sceneCenterX, 2.2, sceneCenterZ)
+  const overviewPosition = new THREE.Vector3()
+  const updateOverviewPose = () => {
+    const halfWidth = (bounds.maxX - bounds.minX) * 0.5 + 4
+    const horizontalFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5) * camera.aspect)
+    const fitDistance = halfWidth / Math.tan(horizontalFov * 0.5) * 1.08
+    const distance = THREE.MathUtils.clamp(fitDistance, 58, 72)
+    const direction = new THREE.Vector3(0, 0.41, 0.912).normalize()
+    overviewPosition.copy(overviewTarget).addScaledVector(direction, distance)
+  }
+  updateOverviewPose()
+  // 开场只按八类工序巡航。镜头与观察点都沿 X 轴直线运动，不再逐个经过 19 个车间。
+  const introStops = PRODUCTION_STAGES.map((stage, index) => ({
+    key: stage.stepKey,
+    name: stage.stepName,
+    stageName: `第 ${index + 1} 道工序`,
+    point: new THREE.Vector3(startX + index * stageGap, 1.7, sceneCenterZ)
+  }))
+  const introCameraStart = introStops[0].point.clone().add(new THREE.Vector3(-2.8, 7.7, 11.5))
+  const introCameraEnd = introStops[introStops.length - 1].point.clone().add(new THREE.Vector3(2.8, 7.7, 11.5))
+  const introTargetStart = introStops[0].point.clone()
+  const introTargetEnd = introStops[introStops.length - 1].point.clone()
+
+  const easeCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+
+  const beginCameraTransition = (position, target, duration = 1300, onDone = null) => {
+    // 清掉 OrbitControls 上一次拖拽/旋转留下的阻尼增量，防止拉近结束后再“弹一下”。
+    controls.autoRotate = false
+    controls.enableDamping = false
+    controls.update()
+    cameraTransition = {
+      fromPosition: camera.position.clone(),
+      fromTarget: controls.target.clone(),
+      toPosition: position.clone(),
+      toTarget: target.clone(),
+      startedAt: performance.now(),
+      duration,
+      onDone
+    }
+    cameraMode = 'transition'
+    controls.enabled = false
+  }
+
+  let introHighlightedStageKey = null
+  const updateIntroLabelHighlight = (activeStageKey = '') => {
+    if (introHighlightedStageKey === activeStageKey) return
+    introHighlightedStageKey = activeStageKey
+    workshopMap.forEach((ws) => {
+      const active = !!activeStageKey && ws.layout.parentStepKey === activeStageKey
+      // 巡航阶段只保留上方线性进度，不显示浮动卡片；进入总览后统一恢复。
+      ws.labelEl.style.opacity = activeStageKey ? '0' : ''
+      ws.labelEl.style.zIndex = active ? '20' : (activeStageKey ? '1' : '')
+      const card = ws.labelEl.querySelector('.workshop-3d-card')
+      if (card) {
+        card.style.borderColor = active ? '#5a9a7a' : ''
+        card.style.boxShadow = active ? '0 8px 24px rgba(31, 74, 64, .2)' : ''
+        card.style.background = active ? 'rgba(255, 255, 255, .98)' : ''
+      }
+    })
+  }
+
+  const startOverviewOrbit = () => {
+    updateIntroLabelHighlight('')
+    onIntroProgress?.({ active: false, progress: 1, stops: introStops })
+    cameraMode = 'overview'
+    workshopMap.forEach((ws) => {
+      ws.labelEl.classList.add('is-overview-card')
+      ws.labelEl.style.opacity = '0.86'
+      ws.labelEl.style.zIndex = '2'
+    })
+    controls.target.copy(overviewTarget)
+    camera.position.copy(overviewPosition)
+    controls.autoRotate = false
+    controls.update()
+    controls.enableDamping = true
+    controls.enabled = true
+    controls.autoRotate = false
+    controls.autoRotateSpeed = 0.34
+    overviewOrbitEnableAt = Infinity
+  }
+
+  const restoreOverview = () => {
+    activeWorkshopKey = ''
+    workshopMap.forEach((ws) => {
+      ws.group.scale.setScalar(1)
+      ws.labelEl.classList.add('is-overview-card')
+      ws.labelEl.style.opacity = '0.86'
+      ws.labelEl.style.zIndex = '2'
+    })
+    beginCameraTransition(overviewPosition, overviewTarget, 1500, startOverviewOrbit)
+  }
+
+  const focusWorkshop = (key) => {
+    const ws = workshopMap.get(key)
+    if (!ws) return
+    if (activeWorkshopKey === key && cameraMode === 'focused') return
+    activeWorkshopKey = key
+    const subject = new THREE.Vector3()
+    ws.group.getWorldPosition(subject)
+    subject.y = 1.8
+    workshopMap.forEach((item, workshopKey) => {
+      const selected = workshopKey === key
+      item.group.scale.setScalar(selected ? 1.08 : 0.97)
+      item.labelEl.classList.toggle('is-overview-card', !selected)
+      item.labelEl.style.opacity = selected ? '1' : '0'
+      item.labelEl.style.zIndex = selected ? '30' : '1'
+    })
+    // 与设备大屏保持一致：正对主体平滑拉近，车间稳定落在画面中心。
+    // 详情栏占据右侧区域：观察点向右偏移，使完整车间落在剩余可视区域的正中央。
+    // 右侧详情栏会占用约 300px：相机和观察点同步向右平移，
+    // 让车间投影到剩余可视区域的中央，而不是整块画布的中央。
+    const panelCompensationX = 3.8
+    const framedTarget = subject.clone().add(new THREE.Vector3(panelCompensationX, 0, 0))
+    const position = subject.clone().add(new THREE.Vector3(panelCompensationX, 6.2, 9.2))
+    beginCameraTransition(position, framedTarget, 1050, () => {
+      cameraMode = 'focused'
+      controls.autoRotate = false
+      controls.enableDamping = false
+      controls.target.copy(framedTarget)
+      camera.position.copy(position)
+      controls.update()
+      controls.enableDamping = false
+      controls.enabled = false
+    })
+  }
+
+  const updateCameraDirector = (now) => {
+    if (cameraMode === 'overview' && !controls.autoRotate && now >= overviewOrbitEnableAt) {
+      controls.autoRotate = true
+    }
+    if (cameraMode === 'intro') {
+      const progress = Math.min(1, (now - introStartedAt) / 8200)
+      const curveProgress = easeCubic(progress)
+      const segmentValue = curveProgress * Math.max(1, introStops.length - 1)
+      const currentIndex = Math.min(introStops.length - 1, Math.floor(segmentValue))
+      const nextIndex = Math.min(introStops.length - 1, currentIndex + 1)
+      const from = introStops[currentIndex]
+      const to = introStops[nextIndex]
+
+      updateIntroLabelHighlight(from?.key)
+      onIntroProgress?.({
+        active: true,
+        phase: 'touring',
+        progress: curveProgress,
+        segmentProgress: segmentValue - currentIndex,
+        currentIndex,
+        nextIndex,
+        from,
+        to,
+        stops: introStops
+      })
+
+      camera.position.lerpVectors(introCameraStart, introCameraEnd, curveProgress)
+      controls.target.lerpVectors(introTargetStart, introTargetEnd, curveProgress)
+      camera.lookAt(controls.target)
+      if (progress >= 1) {
+        onIntroProgress?.({
+          active: true,
+          phase: 'settling',
+          progress: 1,
+          currentIndex: introStops.length - 1,
+          nextIndex: introStops.length - 1,
+          from: introStops[introStops.length - 1],
+          to: { key: 'overview', name: '生产全景', stageName: '综合看板' },
+          stops: introStops
+        })
+        beginCameraTransition(overviewPosition, overviewTarget, 2100, startOverviewOrbit)
+      }
+      return true
+    }
+
+    if (cameraMode === 'transition' && cameraTransition) {
+      const progress = Math.min(1, (now - cameraTransition.startedAt) / cameraTransition.duration)
+      const eased = easeCubic(progress)
+      camera.position.lerpVectors(cameraTransition.fromPosition, cameraTransition.toPosition, eased)
+      controls.target.lerpVectors(cameraTransition.fromTarget, cameraTransition.toTarget, eased)
+      camera.lookAt(controls.target)
+      if (progress >= 1) {
+        camera.position.copy(cameraTransition.toPosition)
+        controls.target.copy(cameraTransition.toTarget)
+        camera.lookAt(controls.target)
+        controls.update()
+        const done = cameraTransition.onDone
+        cameraTransition = null
+        done?.()
+      }
+      return true
+    }
+
+    return false
+  }
 
   const pickWorkshopKey = () => {
     raycaster.setFromCamera(pointer, camera)
@@ -843,6 +1073,50 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
     const hits = raycaster.intersectObjects(roots, true)
     if (!hits.length) return null
     return findWorkshopKeyFromObject(hits[0].object)
+  }
+
+  const pickOperator = () => {
+    raycaster.setFromCamera(pointer, camera)
+    const roots = []
+    workshopMap.forEach(({ operatorsGroup }) => roots.push(operatorsGroup))
+    const hits = raycaster.intersectObjects(roots, true)
+    for (const hit of hits) {
+      const operator = findOperatorFromObject(hit.object)
+      if (operator) return operator
+    }
+    return null
+  }
+
+  const setPointerFromClient = (clientX, clientY) => {
+    const rect = container.getBoundingClientRect()
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1
+  }
+
+  const pickWorkshopLabelAt = (clientX, clientY) => {
+    for (const [key, ws] of workshopMap) {
+      const rect = ws.labelEl.getBoundingClientRect()
+      if (
+        rect.width > 0 && rect.height > 0 &&
+        clientX >= rect.left && clientX <= rect.right &&
+        clientY >= rect.top && clientY <= rect.bottom
+      ) return key
+    }
+    return null
+  }
+
+  const pickOperatorLabelAt = (clientX, clientY) => {
+    const ws = workshopMap.get(activeWorkshopKey)
+    if (!ws) return null
+    for (const agent of ws.operators || []) {
+      const rect = agent.mesh.userData.labelEl?.getBoundingClientRect()
+      if (
+        rect && rect.width > 0 && rect.height > 0 &&
+        clientX >= rect.left && clientX <= rect.right &&
+        clientY >= rect.top && clientY <= rect.bottom
+      ) return { ws, agent }
+    }
+    return null
   }
 
   const setHover = (key) => {
@@ -858,19 +1132,88 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
     onHoverWorkshop?.(hoveredKey ? workshopMap.get(hoveredKey)?.data : null)
   }
 
+  let dropTargetKey = ''
+  let dropTargetState = ''
+  let dispatchableWorkshopKeys = new Set()
+  const setDispatchableWorkshops = (keys = []) => {
+    dispatchableWorkshopKeys = new Set(keys)
+    const active = dispatchableWorkshopKeys.size > 0
+    workshopMap.forEach((ws, workshopKey) => {
+      const available = dispatchableWorkshopKeys.has(workshopKey)
+      const dispatchState = ws.data?.dispatchState || 'available'
+      const normalColor = ({ available: 0x6f9faa, assigned: 0xd1a34f, accepted: 0x55957a })[dispatchState] || 0x6f9faa
+      const highlightColor = available ? 0x2fbd79 : 0xe35d6a
+      ws.labelEl.classList.toggle('is-dispatch-option', active && available)
+      ws.labelEl.classList.toggle('is-dispatch-disabled', active && !available)
+      if (ws.floor?.material) {
+        ws.floor.material.emissive.setHex(active ? highlightColor : normalColor)
+        ws.floor.material.emissiveIntensity = active ? (available ? 0.42 : 0.34) : (dispatchState === 'available' ? 0.035 : 0.075)
+      }
+      if (ws.glowRing?.material) {
+        ws.glowRing.material.color.setHex(active ? highlightColor : normalColor)
+        ws.glowRing.material.emissive.setHex(active ? highlightColor : normalColor)
+        ws.glowRing.material.opacity = active ? (available ? 0.82 : 0.68) : (dispatchState === 'available' ? 0.18 : 0.36)
+      }
+    })
+  }
+  const setDropTarget = (key = '', state = '') => {
+    if (dropTargetKey === key && dropTargetState === state) return
+    dropTargetKey = key || ''
+    dropTargetState = state || ''
+    workshopMap.forEach((ws, workshopKey) => {
+      const targeted = workshopKey === dropTargetKey
+      ws.labelEl.classList.toggle('is-drop-target', targeted && state === 'valid')
+      ws.labelEl.classList.toggle('is-drop-invalid', targeted && state === 'invalid')
+      ws.labelEl.classList.toggle('is-drop-success', targeted && state === 'success')
+      ws.group.scale.setScalar(targeted ? 1.12 : (workshopKey === activeWorkshopKey ? 1.08 : (activeWorkshopKey ? 0.97 : 1)))
+    })
+  }
+
   const onClick = (e) => {
-    const rect = container.getBoundingClientRect()
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
+    if (cameraMode === 'intro' || cameraMode === 'transition') return
+    setPointerFromClient(e.clientX, e.clientY)
+    const operator = pickOperator()
+    if (operator) {
+      const workshopKey = findWorkshopKeyFromObject(operator)
+      if (workshopKey) {
+        if (activeWorkshopKey !== workshopKey) focusWorkshop(workshopKey)
+        onSelectOperator?.({
+          workshopKey,
+          username: operator.userData.username,
+          displayName: operator.userData.displayName,
+          workshop: workshopMap.get(workshopKey)?.data || null
+        })
+        return
+      }
+    }
+    const operatorLabel = pickOperatorLabelAt(e.clientX, e.clientY)
+    if (operatorLabel) {
+      const { ws, agent } = operatorLabel
+      if (activeWorkshopKey !== ws.layout.key) focusWorkshop(ws.layout.key)
+      onSelectOperator?.({
+        workshopKey: ws.layout.key,
+        username: agent.id,
+        displayName: agent.displayName,
+        workshop: ws.data || null
+      })
+      return
+    }
+    const labelKey = pickWorkshopLabelAt(e.clientX, e.clientY)
+    if (labelKey) {
+      if (activeWorkshopKey !== labelKey) focusWorkshop(labelKey)
+      onSelectWorkshop?.(labelKey, workshopMap.get(labelKey)?.data || null)
+      return
+    }
     const key = pickWorkshopKey()
-    if (key) onSelectWorkshop?.(key)
+    if (key) {
+      if (activeWorkshopKey !== key) focusWorkshop(key)
+      onSelectWorkshop?.(key, workshopMap.get(key)?.data || null)
+    }
   }
   container.addEventListener('click', onClick)
 
   const onMouseMove = (e) => {
-    const rect = container.getBoundingClientRect()
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
+    setPointerFromClient(e.clientX, e.clientY)
     setHover(pickWorkshopKey() || '')
   }
   container.addEventListener('mousemove', onMouseMove)
@@ -884,6 +1227,12 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
     if (!w || !h) return
     camera.aspect = w / h
     camera.updateProjectionMatrix()
+    updateOverviewPose()
+    if (cameraMode === 'overview') {
+      camera.position.copy(overviewPosition)
+      controls.target.copy(overviewTarget)
+      controls.update()
+    }
     renderer.setSize(w, h)
     labelRenderer.setSize(w, h)
   }
@@ -892,7 +1241,8 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
   const animate = () => {
     animId = requestAnimationFrame(animate)
     t += 0.016
-    controls.update()
+    const directed = updateCameraDirector(performance.now())
+    if (!directed) controls.update()
 
     workshopMap.forEach((ws) => {
       if (ws.status === 'running' || ws.status === 'warning') {
@@ -903,7 +1253,7 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
             obj.material.emissiveIntensity = intensity
           }
         })
-        if (ws.glowRing?.material) {
+        if (ws.glowRing?.material && dispatchableWorkshopKeys.size === 0) {
           ws.glowRing.material.opacity = 0.25 + Math.sin(ws.pulse) * 0.12
         }
       }
@@ -930,15 +1280,34 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
     renderer.render(scene, camera)
     labelRenderer.render(scene, camera)
   }
+  controls.enabled = false
+  camera.position.copy(introCameraStart)
+  controls.target.copy(introTargetStart)
   animate()
 
   const updateWorkshops = (workshops, selectedKey) => {
+    activeWorkshopKey = selectedKey || activeWorkshopKey
     mergeWorkshopData(workshops).forEach((data) => {
       const ws = workshopMap.get(data.key)
       if (!ws) return
       fillWorkshopContent(ws, data)
-      ws.group.scale.setScalar(selectedKey === data.key ? 1.05 : 1)
+      const selected = selectedKey === data.key
+      ws.group.scale.setScalar(selected ? 1.08 : (selectedKey ? 0.97 : 1))
+      if (selectedKey) {
+        ws.labelEl.classList.toggle('is-overview-card', !selected)
+        ws.labelEl.style.opacity = selected ? '1' : '0'
+        ws.labelEl.style.zIndex = selected ? '30' : '1'
+      } else if (cameraMode === 'overview') {
+        ws.labelEl.classList.add('is-overview-card')
+        ws.labelEl.style.opacity = '0.86'
+        ws.labelEl.style.zIndex = '2'
+      }
     })
+  }
+
+  const pickWorkshopAt = (clientX, clientY) => {
+    setPointerFromClient(clientX, clientY)
+    return pickWorkshopKey()
   }
 
   const dispose = () => {
@@ -960,5 +1329,14 @@ export function createWorkshopScene(container, { onSelectWorkshop, onHoverWorksh
     })
   }
 
-  return { updateWorkshops, resize: onResize, dispose }
+  return {
+    updateWorkshops,
+    pickWorkshopAt,
+    setDropTarget,
+    setDispatchableWorkshops,
+    focusWorkshop,
+    restoreOverview,
+    resize: onResize,
+    dispose
+  }
 }

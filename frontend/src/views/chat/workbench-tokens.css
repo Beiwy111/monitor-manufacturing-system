@@ -1,0 +1,50 @@
+@import '../../styles/workspace-fonts.css';
+@font-face {
+  font-family: 'MES Mono'; font-style: normal; font-weight: 100 800; font-display: swap;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+.agent-workbench {
+  --mes-bg-primary: #ffffff;
+  --mes-bg-sidebar: #f5f7fb;
+  --mes-bg-panel: #f8fafd;
+  --mes-bg-hover: #edf2ff;
+  --mes-bg-selected: #e7edff;
+  --mes-text-primary: #172033;
+  --mes-text-secondary: #657187;
+  --mes-text-muted: #5e6d84;
+  --mes-border-primary: #dfe5ef;
+  --mes-border-subtle: #e8edf5;
+  --mes-brand-deep: #142448;
+  --mes-orange: #f07845;
+  --mes-active-line: #9eb2ef;
+  --mes-on-brand: #fff;
+  --mes-accent: #2952e3;
+  --mes-accent-hover: #2042b9;
+  --mes-accent-soft: #eff3ff;
+  --mes-success: #28765a;
+  --mes-warning: #94621e;
+  --mes-danger: #b34248;
+  --mes-radius-sm: 6px;
+  --mes-radius-md: 10px;
+  --mes-radius-lg: 14px;
+  --mes-radius-xl: 16px;
+  --mes-motion-fast: 150ms;
+  --mes-motion-normal: 220ms;
+  --mes-ease: cubic-bezier(.2,.7,.2,1);
+  --mes-shadow-composer: 0 2px 8px rgb(20 36 72 / 3.5%), 0 8px 28px rgb(20 36 72 / 4%);
+  --mes-focus-halo: 0 0 0 3px #2952e30c;
+  --aw-bg: var(--mes-bg-primary); --aw-surface: var(--mes-bg-sidebar);
+  --aw-panel: var(--mes-bg-panel); --aw-hover: var(--mes-bg-hover);
+  --aw-border: var(--mes-border-primary); --aw-text: var(--mes-text-primary);
+  --aw-muted: var(--mes-text-secondary); --aw-subtle: var(--mes-text-muted);
+  --aw-success: var(--mes-success); --aw-warning: var(--mes-warning); --aw-danger: var(--mes-danger);
+  --aw-link: var(--mes-accent);
+  --aw-font-sans: var(--mes-workspace-font-sans);
+  --aw-font-mono: 'MES Mono', 'Noto Sans SC Variable', 'Microsoft YaHei UI', 'PingFang SC', monospace;
+  --aw-text-size: 15px; --aw-label-size: 14px; --aw-meta-size: 12px;
+  --aw-header-height: 60px; --aw-content-width: 860px; --aw-content-gutter: 36px;
+  /* Existing MES heading rules inherit only these workspace-scoped values. */
+  --layout-text-title: var(--aw-text); --layout-text-body: var(--aw-text);
+  --layout-text-caption: var(--aw-muted); --text-main: var(--aw-text); --heading-color: var(--aw-text);
+}

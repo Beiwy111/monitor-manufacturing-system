@@ -1,6 +1,7 @@
 package com.upc.computer.service;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -70,11 +71,17 @@ public final class MesStatusMapper {
             "REWORKED", "已返修"
     );
 
-    private static final Map<String, String> PURCHASE_ORDER_TO_CN = Map.of(
-            "RELEASED", "已下达",
-            "PARTIAL_ARRIVED", "部分到货",
-            "ARRIVED", "已到货",
-            "CANCELLED", "已取消"
+    private static final Map<String, String> PURCHASE_ORDER_TO_CN = Map.ofEntries(
+            Map.entry("DRAFT", "草稿"),
+            Map.entry("SUBMITTED", "已提交"),
+            Map.entry("APPROVED", "已审核"),
+            Map.entry("PART_RECEIVED", "部分到货"),
+            Map.entry("RECEIVED", "已到货"),
+            Map.entry("CANCELLED", "已取消"),
+            // 历史/错误别名兼容展示
+            Map.entry("RELEASED", "已审核"),
+            Map.entry("PARTIAL_ARRIVED", "部分到货"),
+            Map.entry("ARRIVED", "已到货")
     );
 
     private static final Map<String, String> PURCHASE_DEMAND_TO_CN = Map.of(
@@ -282,11 +289,11 @@ public final class MesStatusMapper {
         if (roleCode == null) {
             return "system";
         }
-        String key = ROLE_CODE_TO_KEY.get(roleCode.toUpperCase());
+        String key = ROLE_CODE_TO_KEY.get(roleCode.toUpperCase(Locale.ROOT));
         if (key != null) {
             return key;
         }
-        return roleCode.toLowerCase();
+        return roleCode.toLowerCase(Locale.ROOT);
     }
 
     public static String inspectionResultToDb(String result) {

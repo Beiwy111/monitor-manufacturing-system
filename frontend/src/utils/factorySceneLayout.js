@@ -28,10 +28,11 @@ const STAGE_ACCENT = {
 }
 
 const LAYOUT = {
+  sceneOffsetX: -2.4,
   stageGap: 5.8,
-  wsGap: 2.8,
-  eqSlotGap: 1.35,
-  postZoneX: 24.5
+  wsGap: 3.2,
+  eqSlotGap: 2.5,
+  postZoneX: 27
 }
 
 const CODE_TO_WORKSHOP_KEY = {
@@ -70,8 +71,8 @@ export function isSceneEquipment(eq) {
 
 /** 八道生产工序 + 后置区 */
 export function buildStageZones() {
-  const { stageGap } = LAYOUT
-  const startX = -((PRODUCTION_STAGES.length - 1) * stageGap) / 2
+  const { stageGap, sceneOffsetX } = LAYOUT
+  const startX = -((PRODUCTION_STAGES.length - 1) * stageGap) / 2 + sceneOffsetX
   const zones = PRODUCTION_STAGES.map((stage, idx) => {
     const count = stage.workshops.length
     const depth = Math.max(4.8, (count - 1) * LAYOUT.wsGap + 3.6)
@@ -91,9 +92,9 @@ export function buildStageZones() {
     key: 'post',
     name: '检测·老化·包装',
     order: 9,
-    x: LAYOUT.postZoneX,
+    x: LAYOUT.postZoneX + sceneOffsetX,
     z: 0,
-    halfW: 3.2,
+    halfW: 4,
     halfD: 4.2,
     color: STAGE_ACCENT.post,
     workshopCount: 1
@@ -103,8 +104,9 @@ export function buildStageZones() {
 
 /** 工位垫、缓存区、AGV 周转区、主输送线 */
 export function buildSceneInfrastructure() {
-  const { stageGap, postZoneX } = LAYOUT
-  const startX = -((PRODUCTION_STAGES.length - 1) * stageGap) / 2
+  const { stageGap, postZoneX, sceneOffsetX } = LAYOUT
+  const startX = -((PRODUCTION_STAGES.length - 1) * stageGap) / 2 + sceneOffsetX
+  const postX = postZoneX + sceneOffsetX
   const endX = startX + (PRODUCTION_STAGES.length - 1) * stageGap
 
   const conveyors = []
@@ -113,7 +115,7 @@ export function buildSceneInfrastructure() {
     const x2 = startX + (i + 1) * stageGap - 2.6
     conveyors.push({ x: (x1 + x2) / 2, z: -3.8, length: x2 - x1, axis: 'x' })
   }
-  conveyors.push({ x: (endX + postZoneX) / 2, z: -3.8, length: postZoneX - endX - 3, axis: 'x' })
+  conveyors.push({ x: (endX + postX) / 2, z: -3.8, length: postX - endX - 3, axis: 'x' })
 
   const buffers = PRODUCTION_STAGES.map((stage, idx) => ({
     key: `buf-${stage.stepKey}`,
@@ -147,25 +149,27 @@ export function buildSceneInfrastructure() {
     workstations,
     agvZone: { x: startX - 4.5, z: 5.5, w: 5.5, d: 3.2, label: 'AGV 周转区' },
     floorMarkings: [
-      { x1: startX - 3.5, z1: -5.2, x2: postZoneX + 3.5, z2: -5.2, color: 0xf9a825 },
-      { x1: startX - 3.5, z1: 5.2, x2: postZoneX + 3.5, z2: 5.2, color: 0xf9a825 },
+      { x1: startX - 3.5, z1: -5.2, x2: postX + 4.5, z2: -5.2, color: 0xf9a825 },
+      { x1: startX - 3.5, z1: 5.2, x2: postX + 4.5, z2: 5.2, color: 0xf9a825 },
       { x1: startX - 3.5, z1: -5.2, x2: startX - 3.5, z2: 5.2, color: 0xf9a825 },
-      { x1: postZoneX + 3.5, z1: -5.2, x2: postZoneX + 3.5, z2: 5.2, color: 0xf9a825 }
+      { x1: postX + 4.5, z1: -5.2, x2: postX + 4.5, z2: 5.2, color: 0xf9a825 }
     ],
     postSlots: [
-      { x: postZoneX - 1.8, z: -1.5, label: '老化' },
-      { x: postZoneX, z: -1.5, label: '调校' },
-      { x: postZoneX + 1.8, z: -1.5, label: '包装' },
-      { x: postZoneX - 0.9, z: 1.5, label: '老化B' },
-      { x: postZoneX + 0.9, z: 1.5, label: '包装B' }
+      { x: postX - 2.4, z: -1.8, label: '老化 A' },
+      { x: postX, z: -1.8, label: '调校 A' },
+      { x: postX + 2.4, z: -1.8, label: '包装 A' },
+      { x: postX - 2.4, z: 1.8, label: '老化 B' },
+      { x: postX, z: 1.8, label: '调校 B' },
+      { x: postX + 2.4, z: 1.8, label: '包装 B' }
     ]
   }
 }
 
 export function buildEquipmentPositions(equipmentList = []) {
   const positions = {}
-  const { stageGap, wsGap, eqSlotGap, postZoneX } = LAYOUT
-  const startX = -((PRODUCTION_STAGES.length - 1) * stageGap) / 2
+  const { stageGap, wsGap, eqSlotGap, postZoneX, sceneOffsetX } = LAYOUT
+  const startX = -((PRODUCTION_STAGES.length - 1) * stageGap) / 2 + sceneOffsetX
+  const postX = postZoneX + sceneOffsetX
 
   const production = (equipmentList || []).filter(isProductionEquipment)
   const byWorkshopKey = {}
@@ -207,7 +211,7 @@ export function buildEquipmentPositions(equipmentList = []) {
   postEqs.forEach((eq, i) => {
     const slot = postSlots[i % postSlots.length]
     positions[eq.equipmentCode] = {
-      x: slot?.x ?? postZoneX,
+      x: slot?.x ?? postX,
       z: slot?.z ?? 0,
       rotY: 0,
       stageKey: 'post',

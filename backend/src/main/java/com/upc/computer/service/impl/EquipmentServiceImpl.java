@@ -630,7 +630,7 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     private int simulateRunHours(String code) {
-        return 100 + (Math.abs(code.hashCode()) % 900);
+        return 100 + (int) (Math.abs((long) code.hashCode()) % 900);
     }
 
     private String genAdvice(int score, String code, long alarm7d, int daysSinceMaint, long faultCount30d) {

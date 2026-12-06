@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-07",
+  "sources": [
+    {
+      "source_path": "frontend/src/config/operatorProcessStations.js",
+      "sha256": "2eaee7d65b666d23b1ad11213af426480924998d8b9c9ab532ea39073dd76450",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "frontend/src/config/fpInspectionStations.js",
+      "sha256": "c384caf96e137971682e5f51f0736bfc2be753c379c4b1f128249a0d368c6980",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/service/ProductionWorkshopCatalog.java",
+      "sha256": "f6471ae26e41460cc48ffa3dce9635fe6f3c50b0fe5823163873d6e3cf3871e3",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/service/impl/QualityServiceImpl.java",
+      "sha256": "92b08ce2f57427ff3d872f663991e0f508ccec01416c9f400eb9c722f758974e",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/entity/QualityInspectionItem.java",
+      "sha256": "abd1f853ef5eaec2db9d745fb133830cdf6fbaad11d2b40edad88ed7752ad035",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/entity/Inventory.java",
+      "sha256": "849dd9b628bd87a9cbe0b19e6924898e840634079887fd69c263e7639177b377",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/controller/AssistantController.java",
+      "sha256": "f3c14596559046c611d2677f85c63c73bde6a6879398eae3e00a575f3cd9f8d8",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "frontend/src/api/assistant.js",
+      "sha256": "a82fab5468fc2b90d13342b9b375698f04d6ef7ddb3587e5739e91f85e05672b",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "frontend/src/stores/chat.js",
+      "sha256": "67e724aefe4f74578859dbf92e9264f22cc094cf99f231307bebfb5df3133ff6",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/service/MesWorkflowService.java",
+      "sha256": "f5da6777a00a100d07f1d97c20e54f2b570171720ffdcde0a106e21e7e20b7cf",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "backend/src/main/java/com/upc/computer/mapper/AfterSalesRcaMapper.java",
+      "sha256": "ea0a82e0d632e639245dd87749a0f832b58c83e0d7f1e8a0790ec58a1e56a859",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    },
+    {
+      "source_path": "sql/migrations/warehouse_barcode_schema.sql",
+      "sha256": "9d5bba535d6e6e87760eeea7903dc49cae8aa8354dfb8e8739d8baa53c5ccec0",
+      "source_type": "PROJECT_SOURCE_CODE",
+      "observed_on": "2026-11-07",
+      "runtime_database_verified": false
+    }
+  ],
+  "production_stages": [
+    "主板装配",
+    "电源板装配",
+    "接口板装配",
+    "显示屏加工",
+    "面板贴附",
+    "外壳装配",
+    "整机组装",
+    "支架底座装配"
+  ],
+  "finished_product_rule_template_expressions": [
+    {
+      "raw_source_expression": "\"FP-01\", \"老化测试\",    ds.agingStd(),             \"h\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-02\", \"坏点检测\",    ds.deadPixelStd(),         \"个\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-03\", \"亮度测试\",    ds.brightnessStd(),        \"cd/m²\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-04\", \"色域-sRGB\",   ds.srgbStd(),              \"%\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-05\", \"色域-DCI-P3\", ds.dcip3Std(),             \"%\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-06\", \"色准ΔE\",     ds.deltaEStd(),            \"ΔE\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-07\", \"刷新率\",      ds.refreshStd(),           \"Hz\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-08\", \"分辨率\",      ds.resolutionLabel(),      \"\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-09\", \"亮度均匀性\",  \"≥80%\",                    \"%\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-10\", \"响应时间\",    ds.isHighHz() ? \"≤5ms\" : \"≤8ms\", \"ms\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-11\", \"HDMI接口\",    \"正常输出\",                \"\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-12\", \"DP接口\",      \"正常输出\",                \"\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-13\", \"Type-C接口\", \"正常输出\",              \"\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-14\", \"HDR效果\",   \"峰值亮度≥600cd/m²\",    \"cd/m²\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    },
+    {
+      "raw_source_expression": "\"FP-\" + (defs.size() + 1), \"外观检测\", \"无划痕/边框平整\", \"\"",
+      "interpretation": "条件模板，须结合产品与检验单保存值；不是现场标准",
+      "review_status": "REVIEW_REQUIRED"
+    }
+  ],
+  "scope": "源码与配置快照索引；未读取数据库；未作为已发布知识入库"
+}

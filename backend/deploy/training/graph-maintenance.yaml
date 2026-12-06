@@ -1,0 +1,5 @@
+# Only the named training graph changes access mode; original graph is never targeted.
+services:
+  neo4j:
+    environment:
+      NEO4J_server_databases_default__to__read__only: "false"

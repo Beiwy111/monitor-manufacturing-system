@@ -19,6 +19,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class MesDashboardSeedServiceImpl implements MesDashboardSeedService {
 
+    @org.springframework.beans.factory.annotation.Value("${mes.demo.enabled:false}")
+    private boolean demoEnabled;
+
     private static final String[] STATION_CODES = {
             "MATERIAL_IN", "PANEL_QC", "MB_ASSEMBLY", "UNIT_ASSEMBLY", "AGING_TEST", "QC", "PACK_IN"
     };
@@ -45,6 +48,7 @@ public class MesDashboardSeedServiceImpl implements MesDashboardSeedService {
     @Override
     @Transactional
     public void seedIfEmpty() {
+        if (!demoEnabled) return;
         if (stationMapper.countAll() == 0) {
             seedStations();
         }

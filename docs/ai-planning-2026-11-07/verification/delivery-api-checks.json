@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-11-07T17:32:13.844315+08:00",
+  "trackedFilesCompared": 708,
+  "trackedFileDifferences": [],
+  "missingLocalMarkdownLinks": [],
+  "specSha256": "23b28b7fbc9e4dded397950600e7ecbb4630d26ebd37d3da5f275a11c3c0a1f9",
+  "specCharacters": 20404,
+  "runtimeDatabaseAccessed": false,
+  "businessApisCalled": false,
+  "productImplementationStarted": false,
+  "testsRun": false,
+  "reason": "Design-only documents; formulas reviewed, no product changes"
+}

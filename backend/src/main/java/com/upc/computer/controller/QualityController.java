@@ -10,6 +10,7 @@ import com.upc.computer.service.QualityService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -121,15 +122,18 @@ public class QualityController {
     }
 
     @PostMapping("/inspection/fail")
+    @Transactional
     public Result<QualityInspection> fail(@RequestBody QualityActionRequest req) {
         validate(req.getInspectionId(), "inspectionId");
         if (req.getSampleQuantity() != null && req.getSampleQuantity() > 0) {
             qualityService.updateSampling(req.getInspectionId(),
                     req.getSampleQuantity(),
                     req.getQualifiedQuantity() != null ? req.getQualifiedQuantity() : 0,
-                    req.getUnqualifiedQuantity() != null ? req.getUnqualifiedQuantity() : 0);
+                    req.getUnqualifiedQuantity() != null ? req.getUnqualifiedQuantity() : 0,
+                    req.getOperator());
         }
-        BigDecimal qty = req.getDefectQuantity() != null ? req.getDefectQuantity() : BigDecimal.ONE;
+        BigDecimal qty = req.getDefectQuantity() != null ? req.getDefectQuantity()
+                : (req.getUnqualifiedQuantity() != null ? BigDecimal.valueOf(req.getUnqualifiedQuantity()) : BigDecimal.ONE);
         return Result.success("质检不通过，已生成不良品记录", qualityService.failInspection(
                 req.getInspectionId(), req.getDefectType(), req.getDefectReason(),
                 qty, req.getSeverity(), req.getRemark(), req.getOperator()));
@@ -170,9 +174,11 @@ public class QualityController {
         validate(req.getNonconformingId(), "nonconformingId");
         if (req.getHandleMethod() == null || req.getHandleMethod().isBlank())
             throw new BusinessException("处置方式不能为空");
-        return Result.success("处置完成", qualityService.handleNonconforming(
+        NonconformingProduct nc = qualityService.handleNonconforming(
                 req.getNonconformingId(), req.getHandleMethod(),
-                req.getRemark(), req.getOperator()));
+                req.getRemark(), req.getOperator());
+        String msg = "RECHECK".equalsIgnoreCase(req.getHandleMethod()) ? "已转入复检处理" : "处置完成";
+        return Result.success(msg, nc);
     }
 
     @PostMapping("/inspection/createIncoming")
@@ -194,7 +200,8 @@ public class QualityController {
         int sample = body.get("sampleQuantity") instanceof Number n ? n.intValue() : 0;
         int qualified = body.get("qualifiedQuantity") instanceof Number n ? n.intValue() : 0;
         int unqualified = body.get("unqualifiedQuantity") instanceof Number n ? n.intValue() : 0;
-        return Result.success(qualityService.updateSampling(id, sample, qualified, unqualified));
+        String operator = body.get("operator") != null ? body.get("operator").toString() : "quality";
+        return Result.success(qualityService.updateSampling(id, sample, qualified, unqualified, operator));
     }
 
     // ── 原始 CRUD 兼容 ────────────────────────────────────────
@@ -211,20 +218,17 @@ public class QualityController {
 
     @RequestMapping("/inspection/insert")
     public Result<Void> insertInspection(@RequestBody QualityInspection inspection) {
-        qualityService.insertInspection(inspection);
-        return Result.success();
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/inspection/update")
     public Result<Void> updateInspection(@RequestBody QualityInspection inspection) {
-        qualityService.updateInspection(inspection);
-        return Result.success();
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/inspection/delete")
     public Result<Void> deleteInspection(Long inspectionId) {
-        qualityService.deleteInspection(inspectionId);
-        return Result.success();
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/nonconforming/list")
@@ -239,20 +243,17 @@ public class QualityController {
 
     @RequestMapping("/nonconforming/insert")
     public Result<Void> insertNonconforming(@RequestBody NonconformingProduct nonconforming) {
-        qualityService.insertNonconforming(nonconforming);
-        return Result.success();
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/nonconforming/update")
     public Result<Void> updateNonconforming(@RequestBody NonconformingProduct nonconforming) {
-        qualityService.updateNonconforming(nonconforming);
-        return Result.success();
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/nonconforming/delete")
     public Result<Void> deleteNonconforming(Long nonconformingId) {
-        qualityService.deleteNonconforming(nonconformingId);
-        return Result.success();
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // ── 工具 ──────────────────────────────────────────────────

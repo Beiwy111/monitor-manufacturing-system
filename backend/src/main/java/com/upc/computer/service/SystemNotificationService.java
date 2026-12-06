@@ -13,6 +13,10 @@ import java.util.Map;
 /** 持久化业务消息，并按登录角色提供消息中心收件箱。 */
 @Service
 public class SystemNotificationService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.upc.computer.training.events.TrainingEvents trainingEvents;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.upc.computer.training.events.TrainingNotificationClient trainingNotifications;
 
     private final SystemNotificationMapper mapper;
 
@@ -47,7 +51,11 @@ public class SystemNotificationService {
         row.put("targetPath", target.path());
         row.put("senderUserId", senderUserId);
         row.put("senderUsername", limited(senderUsername, 80));
-        mapper.insert(row);
+        if(trainingEvents==null)mapper.insert(row);
+        else {
+            trainingEvents.notice("system.notification",businessId,target.roleCode(),"",title,limited(content,1000),target.path(),"system",Map.of("level",row.get("level"),"businessType",row.get("businessType"),"businessId",businessId));
+            row.put("notificationId","EVENT-"+businessId);
+        }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("notificationId", row.get("notificationId"));
@@ -61,7 +69,43 @@ public class SystemNotificationService {
     public List<Map<String, Object>> listForRole(String roleCode) {
         String normalized = limited(roleCode, 30).toUpperCase(Locale.ROOT);
         if (normalized.isBlank()) throw new BusinessException(401, "登录角色无效");
-        return mapper.listForRole(normalized, 200);
+        var rows=new java.util.ArrayList<>(mapper.listForRole(normalized, 200));
+        if(trainingNotifications!=null)rows.addAll(trainingNotifications.currentInbox().stream().filter(n->String.valueOf(n.getOrDefault("targetUsername","")).isBlank()).toList());
+        return rows;
+    }
+
+    /**
+     * 向指定角色投递持久化业务消息（消息中心 / 工作台轮询可见）。
+     */
+    @Transactional
+    public void notifyRole(String roleCode, String title, String content,
+                           String businessType, String businessId, String targetPath) {
+        if (roleCode == null || roleCode.isBlank()) {
+            return;
+        }
+        if(trainingEvents!=null){
+            trainingEvents.notice("system.notification",limited(businessId,100),roleCode.trim().toUpperCase(Locale.ROOT),"",limited(title,200),limited(content,1000),targetPath,"system",Map.of("businessType",limited(businessType!=null?businessType:"BUSINESS",50),"businessId",limited(businessId,80),"level","MEDIUM"));
+            return;
+        }
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("receiverRole", roleCode.trim().toUpperCase(Locale.ROOT));
+        row.put("title", limited(title, 200));
+        row.put("content", limited(content, 1000));
+        row.put("level", "MEDIUM");
+        row.put("businessType", limited(businessType != null ? businessType : "BUSINESS", 50));
+        row.put("businessId", limited(businessId, 80));
+        row.put("targetPath", limited(targetPath, 200));
+        try {
+            mapper.insert(row);
+        } catch (Exception first) {
+            // 演示库可能未执行 aftersale_rca 脚本，表不存在时自动建表再写一次
+            try {
+                mapper.ensureTable();
+                mapper.insert(row);
+            } catch (Exception ignored) {
+                throw first instanceof RuntimeException re ? re : new BusinessException("写入系统通知失败");
+            }
+        }
     }
 
     private Target resolveTarget(String department) {

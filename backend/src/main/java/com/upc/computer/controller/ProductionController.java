@@ -36,19 +36,19 @@ public class ProductionController {
     // 新增生产计划
     @RequestMapping("/plan/insert")
     public void insertPlan(ProductionPlan plan) {
-        productionService.insertPlan(plan);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 修改生产计划
     @RequestMapping("/plan/update")
     public void updatePlan(ProductionPlan plan) {
-        productionService.updatePlan(plan);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 删除生产计划
     @RequestMapping("/plan/delete")
     public void deletePlan(Long planId) {
-        productionService.deletePlan(planId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 查询计划明细列表
@@ -66,19 +66,19 @@ public class ProductionController {
     // 新增计划明细
     @RequestMapping("/planItem/insert")
     public void insertPlanItem(ProductionPlanItem planItem) {
-        productionService.insertPlanItem(planItem);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 修改计划明细
     @RequestMapping("/planItem/update")
     public void updatePlanItem(ProductionPlanItem planItem) {
-        productionService.updatePlanItem(planItem);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 删除计划明细
     @RequestMapping("/planItem/delete")
     public void deletePlanItem(Long planItemId) {
-        productionService.deletePlanItem(planItemId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 查询工艺路线列表
@@ -156,19 +156,19 @@ public class ProductionController {
     // 新增工单
     @RequestMapping("/workOrder/insert")
     public void insertWorkOrder(WorkOrder workOrder) {
-        productionService.insertWorkOrder(workOrder);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 修改工单
     @RequestMapping("/workOrder/update")
     public void updateWorkOrder(WorkOrder workOrder) {
-        productionService.updateWorkOrder(workOrder);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 删除工单
     @RequestMapping("/workOrder/delete")
     public void deleteWorkOrder(Long workOrderId) {
-        productionService.deleteWorkOrder(workOrderId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 查询派工任务列表
@@ -186,19 +186,19 @@ public class ProductionController {
     // 新增派工任务
     @RequestMapping("/dispatch/insert")
     public void insertDispatch(DispatchTask dispatch) {
-        productionService.insertDispatch(dispatch);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 修改派工任务
     @RequestMapping("/dispatch/update")
     public void updateDispatch(DispatchTask dispatch) {
-        productionService.updateDispatch(dispatch);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 删除派工任务
     @RequestMapping("/dispatch/delete")
     public void deleteDispatch(Long dispatchId) {
-        productionService.deleteDispatch(dispatchId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 查询报工列表
@@ -216,19 +216,19 @@ public class ProductionController {
     // 新增报工
     @RequestMapping("/report/insert")
     public void insertReport(WorkReport report) {
-        productionService.insertReport(report);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 修改报工
     @RequestMapping("/report/update")
     public void updateReport(WorkReport report) {
-        productionService.updateReport(report);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 删除报工
     @RequestMapping("/report/delete")
     public void deleteReport(Long reportId) {
-        productionService.deleteReport(reportId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 查询生产进度列表
@@ -246,19 +246,19 @@ public class ProductionController {
     // 新增生产进度
     @RequestMapping("/progress/insert")
     public void insertProgress(WorkProgress progress) {
-        productionService.insertProgress(progress);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 修改生产进度
     @RequestMapping("/progress/update")
     public void updateProgress(WorkProgress progress) {
-        productionService.updateProgress(progress);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     // 删除生产进度
     @RequestMapping("/progress/delete")
     public void deleteProgress(Long progressId) {
-        productionService.deleteProgress(progressId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
 }

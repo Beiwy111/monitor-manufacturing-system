@@ -1,0 +1,35 @@
+# Explicit demo profile; never uses display_manufacturing or the original Redis DB.
+server:
+  port: ${DEMO_SERVER_PORT:28086}
+spring:
+  datasource:
+    url: ${DEMO_MYSQL_URL:jdbc:mysql://127.0.0.1:3306/mes_demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DEMO_MYSQL_USER:root}
+    password: ${DEMO_MYSQL_PASSWORD:}
+  data:
+    redis:
+      host: ${DEMO_REDIS_HOST:127.0.0.1}
+      port: ${DEMO_REDIS_PORT:6379}
+      database: ${DEMO_REDIS_DATABASE:15}
+auth:
+  jwt-secret: ${MES_JWT_SECRET}
+mes:
+  demo:
+    enabled: false
+  runtime:
+    persistence-enabled: true
+  face:
+    enabled: false
+  training:
+    enabled: false
+yolo:
+  enabled: false
+deepseek-finance:
+  enabled: false
+qwen:
+  enabled: false
+assistant:
+  workbench-url: ${DEMO_ASSISTANT_URL:http://127.0.0.1:38083}
+file:
+  upload:
+    path: ${DEMO_UPLOAD_DIR:./uploads-demo/}

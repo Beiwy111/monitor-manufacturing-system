@@ -18,6 +18,8 @@
 
     <div class="ruoyi-toolbar">
       <span class="ruoyi-toolbar__title">不合格品处置</span>
+      <el-tag v-if="routeCategory === 'FINISHED_PRODUCT'" type="success" size="small" effect="plain">成品质检</el-tag>
+      <el-tag v-else-if="routeCategory === 'RAW_MATERIAL'" size="small" effect="plain">物料质检</el-tag>
       <el-input v-model="keyword" placeholder="不良品单号/缺陷类型/工单" clearable size="small" style="width:230px" />
       <el-select v-model="filterStatus" clearable placeholder="状态" size="small" style="width:100px">
         <el-option label="待处置" value="PENDING" />
@@ -78,31 +80,58 @@
           </el-descriptions>
         </div>
 
-        <div v-if="normHandleStatus(selected.handleStatus) !== 'DONE'" class="qc-section">
-          <div class="qc-section__title">处置操作</div>
-          <el-form label-width="80px" size="small">
-            <el-form-item label="处置方式" required>
-              <el-select v-model="handleForm.method" style="width:100%">
-                <el-option label="报废处理" value="SCRAP" />
-                <el-option label="返工修复" value="REWORK" />
-                <el-option label="让步接收" value="CONCESSION" />
-                <el-option label="退货供应商" value="RETURN" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="处置说明">
-              <el-input v-model="handleForm.remark" type="textarea" rows="2"
-                placeholder="可选，说明处置原因" />
-            </el-form-item>
-          </el-form>
-          <div class="action-row">
-            <el-button type="danger" :loading="acting" @click="doHandle">确认处置</el-button>
-          </div>
-        </div>
-        <div v-else class="qc-section">
+        <DefectSampleEvidence v-if="selected.inspectionId" :key="selected.nonconformingId" :defect-id="selected.nonconformingId" />
+
+        <div v-if="normHandleStatus(selected.handleStatus) === 'DONE'" class="qc-section">
           <el-tag type="success">已处置完毕</el-tag>
           <div v-if="selected.handleMethod" style="margin-top:8px;font-size:13px;color:#606266">
             处置方式：{{ methodCn(selected.handleMethod) }}
           </div>
+        </div>
+        <div v-else-if="selected.handleMethod === 'RECHECK' && normHandleStatus(selected.handleStatus) === 'PROCESSING'" class="qc-section">
+          <el-tag type="warning">复检处理中</el-tag>
+          <p class="defect-action-hint">该不良品已转入复检流程，请前往「复检处理」完成复检判定。</p>
+          <el-button type="primary" plain size="small" @click="goReinspect">前往复检处理</el-button>
+        </div>
+        <div v-else class="qc-section">
+          <div class="qc-section__title">处理方式</div>
+          <el-radio-group v-model="actionMode" class="defect-action-mode">
+            <el-radio-button label="DISPOSE">直接处置</el-radio-button>
+            <el-radio-button label="RECHECK">发起复检</el-radio-button>
+          </el-radio-group>
+
+          <template v-if="actionMode === 'RECHECK'">
+            <p class="defect-action-hint">将关联质检单转入「复检处理」，由质检员重新检测判定。</p>
+            <el-form label-width="80px" size="small" style="margin-top:12px">
+              <el-form-item label="复检说明">
+                <el-input v-model="recheckForm.remark" type="textarea" rows="2"
+                  placeholder="可选，说明复检原因或关注点" />
+              </el-form-item>
+            </el-form>
+            <div class="action-row">
+              <el-button type="warning" :loading="acting" @click="doRecheck">确认发起复检</el-button>
+            </div>
+          </template>
+
+          <template v-else>
+            <el-form label-width="80px" size="small" style="margin-top:12px">
+              <el-form-item label="处置方式" required>
+                <el-select v-model="handleForm.method" style="width:100%">
+                  <el-option label="报废处理" value="SCRAP" />
+                  <el-option label="返工修复" value="REWORK" />
+                  <el-option label="让步接收" value="CONCESSION" />
+                  <el-option label="退货供应商" value="RETURN" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="处置说明">
+                <el-input v-model="handleForm.remark" type="textarea" rows="2"
+                  placeholder="可选，说明处置原因" />
+              </el-form-item>
+            </el-form>
+            <div class="action-row">
+              <el-button type="danger" :loading="acting" @click="doHandle">确认处置</el-button>
+            </div>
+          </template>
         </div>
         </template>
         <div v-else class="ruoyi-detail__empty" style="padding: 48px 16px; text-align: center;">
@@ -114,14 +143,16 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, watch, onActivated } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { fetchNonconformingViews, handleNonconforming } from '@/api/quality'
 import { normHandleStatus } from '@/composables/useQualityDashboard'
+import DefectSampleEvidence from '@/components/quality/DefectSampleEvidence.vue'
 
 const route = useRoute()
+const router = useRouter()
 const userStore   = useUserStore()
 const list        = ref([])
 const loading     = ref(false)
@@ -135,6 +166,8 @@ const routeCategory = computed(() => route.meta?.category || '')
 const categoryFilter = ref(routeCategory.value)
 
 const handleForm  = reactive({ method: 'SCRAP', remark: '' })
+const recheckForm = reactive({ remark: '' })
+const actionMode  = ref('DISPOSE')
 
 const pending    = computed(() => list.value.filter(r => normHandleStatus(r.handleStatus) === 'PENDING').length)
 const processing = computed(() => list.value.filter(r => normHandleStatus(r.handleStatus) === 'PROCESSING').length)
@@ -149,7 +182,11 @@ const kpiCards = computed(() => [
 
 const filtered = computed(() => {
   let data = list.value
-  if (categoryFilter.value) data = data.filter(r => r.inspectionCategory === categoryFilter.value)
+  if (categoryFilter.value) {
+    data = data.filter((r) =>
+      r.inspectionCategory === categoryFilter.value || !r.inspectionCategory
+    )
+  }
   if (filterStatus.value) data = data.filter(r => normHandleStatus(r.handleStatus) === filterStatus.value)
   if (keyword.value) {
     const kw = keyword.value.toLowerCase()
@@ -169,13 +206,30 @@ function handleStatusType(s) {
   return { PENDING: 'danger', PROCESSING: 'warning', DONE: 'success', COMPLETED: 'success' }[normHandleStatus(s)] || 'info'
 }
 function methodCn(s) {
-  return { SCRAP: '报废处理', REWORK: '返工修复', CONCESSION: '让步接收', RETURN: '退货供应商' }[s] || s
+  return {
+    SCRAP: '报废处理',
+    REWORK: '返工修复',
+    CONCESSION: '让步接收',
+    RETURN: '退货供应商',
+    RECHECK: '复检'
+  }[s] || s
+}
+
+function reinspectPath(category) {
+  return category === 'FINISHED_PRODUCT' ? '/quality/fp/reinspect' : '/quality/material/reinspect'
+}
+
+function goReinspect(row = selected.value) {
+  const cat = row?.inspectionCategory || routeCategory.value
+  router.push(reinspectPath(cat))
 }
 
 function onSelect(row) {
   selected.value = row
   handleForm.method = 'SCRAP'
   handleForm.remark = ''
+  recheckForm.remark = ''
+  actionMode.value = row?.handleMethod === 'RECHECK' ? 'RECHECK' : 'DISPOSE'
 }
 
 async function load() {
@@ -211,7 +265,37 @@ async function doHandle() {
   }
 }
 
+async function doRecheck() {
+  if (!selected.value?.inspectionId) {
+    ElMessage.warning('该记录未关联质检单，无法发起复检')
+    return
+  }
+  await ElMessageBox.confirm(
+    `确认将 ${selected.value.nonconformingNo} 转入复检处理？`,
+    '发起复检', { type: 'warning' }
+  )
+  acting.value = true
+  try {
+    await handleNonconforming({
+      nonconformingId: selected.value.nonconformingId,
+      handleMethod: 'RECHECK',
+      remark: recheckForm.remark,
+      operator: userStore.userInfo?.username
+    })
+    ElMessage.success('已转入复检处理')
+    const cat = selected.value.inspectionCategory || routeCategory.value
+    await load()
+    selected.value = null
+    router.push(reinspectPath(cat))
+  } catch (e) {
+    ElMessage.error(e?.response?.data?.message || e?.message || '操作失败')
+  } finally {
+    acting.value = false
+  }
+}
+
 onMounted(load)
+onActivated(load)
 
 watch(routeCategory, (val) => {
   categoryFilter.value = val
@@ -222,4 +306,11 @@ watch(routeCategory, (val) => {
 
 <style scoped>
 .action-row { display: flex; gap: 8px; }
+.defect-action-mode { margin-bottom: 4px; }
+.defect-action-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.6;
+}
 </style>

@@ -1,0 +1,51 @@
+{
+  "client_date": "2026-11-09",
+  "order_pk": "101",
+  "checks": [
+    {
+      "check": "create_allowlisted_order",
+      "passed": true,
+      "observed": 201
+    },
+    {
+      "check": "wrong_role_context",
+      "passed": true,
+      "observed": 403
+    },
+    {
+      "check": "outside_order_allowlist",
+      "passed": true,
+      "observed": 403
+    },
+    {
+      "check": "supply_before_order",
+      "passed": true,
+      "observed": 409
+    },
+    {
+      "check": "incomplete_finalization",
+      "passed": true,
+      "observed": "INCOMPLETE"
+    },
+    {
+      "check": "begin_idempotent",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "check": "unsupported_quality_explicit",
+      "passed": true,
+      "observed": "UNSUPPORTED_BUSINESS_SOURCE"
+    },
+    {
+      "check": "cancel",
+      "passed": true,
+      "observed": 200
+    },
+    {
+      "check": "cancelled_run_rejected",
+      "passed": true,
+      "observed": 410
+    }
+  ]
+}

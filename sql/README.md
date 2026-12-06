@@ -2,6 +2,8 @@
 
 MySQL 库名：`display_manufacturing`
 
+**当前版本完整演示数据：** 新电脑优先使用 [demo/README.md](demo/README.md) 的脱敏快照，按 [带数据启动说明](../docs/DEPLOY-WITH-DEMO-DATA.md) 导入新建的 `mes_demo`，不要覆盖现有 `display_manufacturing`。下方旧初始化脚本保留历史用途，不需要叠加执行到新快照。
+
 ## 目录说明
 
 | 目录 | 说明 |

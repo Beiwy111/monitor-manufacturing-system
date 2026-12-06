@@ -1,0 +1,112 @@
+[
+  {
+    "path": "backend/pom.xml",
+    "sha256": "2d368d92161ee1b60854b6a48ddfb5d3713b984422d529812a135a3af46dd895",
+    "lines": 317
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/controller/AssistantController.java",
+    "sha256": "f3c14596559046c611d2677f85c63c73bde6a6879398eae3e00a575f3cd9f8d8",
+    "lines": 219
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/assistant/AssistantService.java",
+    "sha256": "3d48b4f049b5fb38dcfddbd611d6e6d3d8c17c2c7568fa5ea2fef30e184df8b1",
+    "lines": 1841
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/ai/service/AgentService.java",
+    "sha256": "d372f91bb79de427b8d1c2bb4aeef9d66780b151b7d4e844c6f22b19db9e71ac",
+    "lines": 141
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/ai/tool/AgentToolRegistry.java",
+    "sha256": "04e62645e27263258fc200433a5a71de4a57b47e9c67ab25031e3268f27db859",
+    "lines": 121
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/service/MesRuntimeStore.java",
+    "sha256": "72501e1c4fffb2df7c5be988fe9f7d8c70dcd19781c59858a757670d3b8e507e",
+    "lines": 184
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/service/MesSnapshotService.java",
+    "sha256": "113d4e616f3fa080beafa1451ab715a5fac9f006b2e13fa2ad3ac0841474849b",
+    "lines": 1257
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/service/WorkOrderProgressService.java",
+    "sha256": "525319c0cf640380a2bf05ab540c622d743a3711d16d0c2ae75a26dae9c2e4f3",
+    "lines": 59
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/service/impl/PurchaseServiceImpl.java",
+    "sha256": "a50ec6f1ba1bb34c8c0e6b3c9be17b894d6c29581e79e519a1a9102e22ae3d9c",
+    "lines": 1265
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/service/impl/AfterSalesServiceImpl.java",
+    "sha256": "88f76795d586f4d89bdb11fa61238a314bc2cfdd6672243c8d25331ae042449d",
+    "lines": 779
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/service/impl/CustomerPortalServiceImpl.java",
+    "sha256": "6dde40f870ace6298cf181af1755d3dd3b64be1494629a1c48cc694f0d624027",
+    "lines": 592
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/mapper/CustomerPortalMapper.java",
+    "sha256": "fad972f86df7256bae1eb5167315b2032c656aa620c0fd3cde8acf4bb538a226",
+    "lines": 165
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/mapper/InventoryMapper.java",
+    "sha256": "eab1d8b2d47ee66609892c5a214ca53bbe46e0ee14a23b2fb1c3af35898e828f",
+    "lines": 117
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/mapper/DeliveryOrderMapper.java",
+    "sha256": "747591ea99ecf10403082c080546c8663cb9570666f602519df66432451888ad",
+    "lines": 34
+  },
+  {
+    "path": "backend/src/main/java/com/upc/computer/mapper/AfterSalesRcaMapper.java",
+    "sha256": "ea0a82e0d632e639245dd87749a0f832b58c83e0d7f1e8a0790ec58a1e56a859",
+    "lines": 238
+  },
+  {
+    "path": "frontend/src/api/assistant.js",
+    "sha256": "a82fab5468fc2b90d13342b9b375698f04d6ef7ddb3587e5739e91f85e05672b",
+    "lines": 82
+  },
+  {
+    "path": "frontend/src/stores/chat.js",
+    "sha256": "67e724aefe4f74578859dbf92e9264f22cc094cf99f231307bebfb5df3133ff6",
+    "lines": 94
+  },
+  {
+    "path": "frontend/src/views/chat/ChatHomeView.vue",
+    "sha256": "de1da199f13ad3b39bc912b26c9cce1af79154f36b77b9e5b8e9eadd89b02b39",
+    "lines": 547
+  },
+  {
+    "path": "frontend/src/components/assistant/AssistantWidget.vue",
+    "sha256": "636e7892e3f141672863b3c4ac9d166878e7bf0be8375c927d587460eb1cfd50",
+    "lines": 368
+  },
+  {
+    "path": "frontend/src/components/chat/ChatBubble.vue",
+    "sha256": "117fe580357107bfbf4ee508092a45365a5240d28e1e5e869c2b6c7beec9fa83",
+    "lines": 213
+  },
+  {
+    "path": "frontend/package.json",
+    "sha256": "36f0de7b01279e991191c3af2bbec57e3ad76ba6f7b62a7b7b4da05c0ebe0462",
+    "lines": 29
+  },
+  {
+    "path": "frontend/vite.config.js",
+    "sha256": "c5f299904d3b17c0270639a5ee180b3897cfafd43390f3b0deff30b72115b9b7",
+    "lines": 23
+  }
+]

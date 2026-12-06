@@ -32,6 +32,7 @@ export function createOperatorFigure({ username, displayName }) {
   const root = new THREE.Group()
   root.userData.isOperator = true
   root.userData.username = username
+  root.userData.displayName = displayName
 
   const body = new THREE.Group()
   root.add(body)
@@ -92,22 +93,52 @@ export function createOperatorFigure({ username, displayName }) {
 }
 
 function buildWaypoints(w, d) {
+  // 人员只沿设备区外围的矩形安全通道巡检，四周留出人体宽度。
+  const x = Math.max(2.1, w * 0.43)
+  const z = Math.max(1.9, d * 0.42)
   return [
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(w * 0.22, 0, -d * 0.18),
-    new THREE.Vector3(-w * 0.2, 0, d * 0.16),
-    new THREE.Vector3(w * 0.12, 0, d * 0.22),
-    new THREE.Vector3(-w * 0.14, 0, -d * 0.2),
-    new THREE.Vector3(0, 0, d * 0.08)
+    new THREE.Vector3(-x, 0, -z),
+    new THREE.Vector3(0, 0, -z),
+    new THREE.Vector3(x, 0, -z),
+    new THREE.Vector3(x, 0, 0),
+    new THREE.Vector3(x, 0, z),
+    new THREE.Vector3(0, 0, z),
+    new THREE.Vector3(-x, 0, z),
+    new THREE.Vector3(-x, 0, 0)
   ]
 }
 
-function getMachineWorkSlot(machineMesh, side = 1) {
+function getMachineWorkSlot(ws, machineMesh, side = 1) {
+  ws.group.updateWorldMatrix(true, true)
+  machineMesh.updateWorldMatrix(true, true)
+  const bounds = new THREE.Box3().setFromObject(machineMesh)
+  const worldSlot = new THREE.Vector3(
+    (bounds.min.x + bounds.max.x) * 0.5 + side * 0.28,
+    bounds.min.y,
+    bounds.max.z + 0.52
+  )
+  const localSlot = ws.group.worldToLocal(worldSlot)
   return {
-    x: machineMesh.position.x + side * 0.85,
-    z: machineMesh.position.z + 0.25,
-    rotY: side > 0 ? -Math.PI / 2 : Math.PI / 2
+    // 按设备真实包围盒放到正前方，不再依赖不同设备模型的中心坐标。
+    x: localSlot.x,
+    z: localSlot.z,
+    rotY: Math.PI
   }
+}
+
+function findSafeEntryIndex(waypoints, workSlot) {
+  let bestIdx = 0
+  let bestScore = Infinity
+  waypoints.forEach((point, idx) => {
+    // 工位统一位于设备前方，因此只从巡检环线前侧进入，禁止横穿设备。
+    if (point.z <= 0) return
+    const score = Math.abs(point.x - workSlot.x) + Math.abs(point.z - workSlot.z) * 0.35
+    if (score < bestScore) {
+      bestScore = score
+      bestIdx = idx
+    }
+  })
+  return bestIdx
 }
 
 function setBodyFacing(agent, rotY) {
@@ -126,8 +157,8 @@ function updateLabelVisibility(agent, camera) {
   worldPos.y += 1.38
   const dist = camera.position.distanceTo(worldPos)
   const near = dist < LABEL_SHOW_DIST
-  const showName = near || agent.state === 'working' || agent.state === 'chatting'
-  nameLabel.visible = showName
+  // 姓名始终挂在人物 root 上；远景隐藏，拉近车间或跟随人物时再显示，避免全景漂浮重叠。
+  nameLabel.visible = near
   if (chatLabel) {
     chatLabel.visible = agent.state === 'chatting' && near
   }
@@ -135,11 +166,14 @@ function updateLabelVisibility(agent, camera) {
 
 /** 根据车间数据布置操作员 */
 export function populateWorkshopOperators(ws, data) {
+  // Group.clear() 只移除 Three.js 对象，CSS2DRenderer 创建的 DOM 需要显式清理，
+  // 否则每次数据同步都会残留一批姓名标签。
+  ws.operators?.forEach((agent) => {
+    agent.mesh?.userData?.labelEl?.remove()
+    agent.mesh?.userData?.chatEl?.remove()
+  })
   ws.operatorsGroup.clear()
   ws.operators = []
-
-  const opDefs = operatorsForWorkshop(ws.layout.key)
-  if (!opDefs.length) return
 
   const machines = ws.machinesGroup.children
   const runningSlots = []
@@ -150,9 +184,19 @@ export function populateWorkshopOperators(ws, data) {
     if (!isRunning && !mData && data.status === 'running' && idx === 0) isRunning = true
     if (!isRunning && mData?.status == null && idx < runningCount) isRunning = true
     if (isRunning) {
-      runningSlots.push(getMachineWorkSlot(mesh, idx % 2 === 0 ? 1 : -1))
+      runningSlots.push(getMachineWorkSlot(ws, mesh, idx % 2 === 0 ? 1 : -1))
     }
   })
+
+  // 停产车间和无运行设备的车间不创建人物，避免“空转设备旁仍有人”。
+  const producing = data.status === 'running' && (runningSlots.length > 0 || runningCount > 0)
+  if (!producing) return
+
+  const assigned = Array.isArray(data.productionOperators)
+    ? data.productionOperators
+    : (Array.isArray(data.operators) && data.operators.length ? data.operators : operatorsForWorkshop(ws.layout.key))
+  const opDefs = assigned.slice(0, Math.max(1, runningSlots.length || runningCount))
+  if (!opDefs.length) return
 
   const w = ws.layout.w
   const d = ws.layout.d
@@ -171,14 +215,21 @@ export function populateWorkshopOperators(ws, data) {
       chatUntil: 0,
       chatCooldown: 0,
       chatPartner: null,
-      workSlot: null
+      workSlot: null,
+      entryWaypointIdx: null,
+      patrolSteps: 0,
+      nextStateAt: 7 + Math.random() * 6
     }
 
     if (idx < runningSlots.length) {
       agent.state = 'working'
       agent.workSlot = runningSlots[idx]
-      mesh.position.set(agent.workSlot.x, 0, agent.workSlot.z)
-      setBodyFacing(agent, agent.workSlot.rotY)
+      agent.entryWaypointIdx = findSafeEntryIndex(waypoints, agent.workSlot)
+      agent.waypointIdx = agent.entryWaypointIdx
+      const safeWorkPoint = waypoints[agent.entryWaypointIdx]
+      // 人物在设备外围安全通道作业；离开和返回都经过同一个闭环节点，不再从设备旁直线穿模。
+      mesh.position.set(safeWorkPoint.x, 0, safeWorkPoint.z)
+      setBodyFacing(agent, Math.atan2(agent.workSlot.x - safeWorkPoint.x, agent.workSlot.z - safeWorkPoint.z))
       mesh.userData.labelEl.classList.add('is-working')
     } else {
       const wp = waypoints[agent.waypointIdx]
@@ -235,7 +286,8 @@ export function updateWorkshopOperators(ws, t, dt = 0.016, camera = null) {
 
     if (agent.state === 'chatting') {
       if (t >= agent.chatUntil) {
-        agent.state = agent.workSlot ? 'working' : 'walking'
+        agent.state = agent.stateBeforeChat || 'walking'
+        agent.stateBeforeChat = null
         agent.chatPartner = null
         if (chatEl) chatEl.style.display = 'none'
         mesh.userData.labelEl?.classList.remove('is-chatting')
@@ -247,9 +299,16 @@ export function updateWorkshopOperators(ws, t, dt = 0.016, camera = null) {
     }
 
     if (agent.state === 'working') {
-      animateLimbs(agent, t, 'work')
-      updateLabelVisibility(agent, camera)
-      return
+      if (agent.workSlot && t >= agent.nextStateAt) {
+        agent.state = 'walking'
+        agent.patrolSteps = 0
+        agent.nextStateAt = Infinity
+        mesh.userData.labelEl?.classList.remove('is-working')
+      } else {
+        animateLimbs(agent, t, 'work')
+        updateLabelVisibility(agent, camera)
+        return
+      }
     }
 
     agent.walkPhase += dt * 6
@@ -261,6 +320,21 @@ export function updateWorkshopOperators(ws, t, dt = 0.016, camera = null) {
 
     if (arrived) {
       agent.waypointIdx = nextIdx
+      agent.patrolSteps += 1
+      if (
+        agent.workSlot &&
+        agent.patrolSteps >= agent.waypoints.length &&
+        agent.waypointIdx === agent.entryWaypointIdx
+      ) {
+        // 完整走完矩形闭环后原地进入作业状态，下一轮仍从该点连续出发。
+        agent.state = 'working'
+        agent.nextStateAt = t + 8 + Math.random() * 7
+        setBodyFacing(agent, Math.atan2(
+          agent.workSlot.x - mesh.position.x,
+          agent.workSlot.z - mesh.position.z
+        ))
+        mesh.userData.labelEl?.classList.add('is-working')
+      }
     }
     updateLabelVisibility(agent, camera)
   })
@@ -284,6 +358,8 @@ export function updateWorkshopOperators(ws, t, dt = 0.016, camera = null) {
 }
 
 function startChat(a, b, t) {
+  a.stateBeforeChat = a.state
+  b.stateBeforeChat = b.state
   a.state = 'chatting'
   b.state = 'chatting'
   a.chatPartner = b.id

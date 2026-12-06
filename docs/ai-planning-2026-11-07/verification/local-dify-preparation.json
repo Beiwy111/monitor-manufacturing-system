@@ -1,0 +1,161 @@
+{
+  "checked_at": "2026-11-08T11:22:50.966855+08:00",
+  "docker_installed": true,
+  "engine_running_at_check": true,
+  "dify_release": "1.19.0",
+  "directory": "D:/soft/dify-1.19.0",
+  "url": "http://127.0.0.1:18080",
+  "compose_project": "mes-dify-local",
+  "deployment_executed": true,
+  "powershell_syntax_check": "passed",
+  "admin_initialized": true,
+  "deepseek_plugin": "0.0.26",
+  "model": "deepseek-flash",
+  "real_model_configured": true,
+  "workflow_id": "2083cf59-f871-4d49-a02b-042d0e7a7818",
+  "workflow_imported": true,
+  "workflow_published": true,
+  "workflow_draft_tests": [
+    {
+      "case": "capability question",
+      "status": "succeeded",
+      "elapsed_seconds": 1.6872
+    },
+    {
+      "case": "actual inventory unavailable boundary",
+      "status": "succeeded",
+      "elapsed_seconds": 1.3585
+    }
+  ],
+  "java_assistant_enabled": false,
+  "mes_restarted": false,
+  "java_live_end_to_end_verified": false,
+  "http": {
+    "/apps": 200,
+    "/console/api/setup": 200,
+    "/socket.io/?EIO=4&transport=polling": 200
+  },
+  "services": [
+    {
+      "service": "api",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "web",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "init_plugin_permissions",
+      "status": "exited",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "agent_backend",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "api_websocket",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "nginx",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "worker",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "plugin_daemon",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "ssrf_proxy",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "agent_ssrf_proxy",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "sandbox",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "worker_beat",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "db_postgres",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "weaviate",
+      "status": "running",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "init_permissions",
+      "status": "exited",
+      "health": null,
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "redis",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "exit_code": 0
+    },
+    {
+      "service": "local_sandbox",
+      "status": "running",
+      "health": "healthy",
+      "restarts": 0,
+      "exit_code": 0
+    }
+  ],
+  "java_isolated_live_integration_verified": true,
+  "java_isolated_live_integration_tests": 5
+}

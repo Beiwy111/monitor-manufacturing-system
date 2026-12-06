@@ -510,10 +510,12 @@ export function useDashboardMonitor() {
   onMounted(() => {
     refreshDashboardData()
     refreshTimer = setInterval(refreshDashboardData, 10000)
+    window.addEventListener('mes:production-changed', refreshDashboardData)
   })
 
   onUnmounted(() => {
     if (refreshTimer) clearInterval(refreshTimer)
+    window.removeEventListener('mes:production-changed', refreshDashboardData)
     if (wsPlaceholder?.close) wsPlaceholder.close()
   })
 

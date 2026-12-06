@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class DashboardInitRunner {
 
+    @org.springframework.beans.factory.annotation.Value("${mes.demo.enabled:false}")
+    private boolean demoEnabled;
+
     @Autowired
     private MesDashboardSeedService seedService;
     @Autowired
@@ -20,6 +23,7 @@ public class DashboardInitRunner {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onReady() {
+        if (!demoEnabled) return;
         try {
             seedService.seedIfEmpty();
             dispatchProgressRepairTask.repairFromWorkReports();

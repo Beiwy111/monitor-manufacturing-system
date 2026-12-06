@@ -83,36 +83,49 @@ public class MesSnapshotService {
     private MesRuntimeStore mesRuntimeStore;
     @Autowired
     private OrderOcrService orderOcrService;
+    @Autowired
+    @org.springframework.context.annotation.Lazy
+    private MesWorkflowService mesWorkflowService;
 
     /** 快照短缓存：避免路由切换/多页面并发重复查全库 */
-    private volatile Map<String, Object> snapshotCache;
-    private volatile long snapshotCacheAt;
+    private record CachedSnapshot(Map<String,Object> data,long version,long createdAt) {}
+    private volatile CachedSnapshot snapshotCache;
+    @Autowired(required=false) private com.upc.computer.training.cache.TrainingSnapshotFence trainingFence;
     private static final long SNAPSHOT_CACHE_MS = 30_000;
 
     public void invalidateSnapshotCache() {
         snapshotCache = null;
-        snapshotCacheAt = 0;
     }
 
     public Map<String, Object> buildSnapshot() {
+        if(trainingFence!=null&&trainingFence.bypass())return doBuildSnapshot();
+        long revision=trainingFence==null?0:trainingFence.current();
         long now = System.currentTimeMillis();
-        Map<String, Object> hit = snapshotCache;
-        if (hit != null && now - snapshotCacheAt < SNAPSHOT_CACHE_MS) {
-            return hit;
+        CachedSnapshot hit = snapshotCache;
+        if (hit != null && now - hit.createdAt() < SNAPSHOT_CACHE_MS && (trainingFence==null||hit.version()==revision)) {
+            return hit.data();
         }
         synchronized (this) {
             now = System.currentTimeMillis();
-            if (snapshotCache != null && now - snapshotCacheAt < SNAPSHOT_CACHE_MS) {
-                return snapshotCache;
+            revision=trainingFence==null?0:trainingFence.current();
+            hit=snapshotCache;
+            if (hit != null && now - hit.createdAt() < SNAPSHOT_CACHE_MS && (trainingFence==null||hit.version()==revision)) {
+                return hit.data();
             }
             Map<String, Object> built = doBuildSnapshot();
-            snapshotCache = built;
-            snapshotCacheAt = System.currentTimeMillis();
+            if(trainingFence==null||trainingFence.current()==revision){snapshotCache=new CachedSnapshot(built,revision,System.currentTimeMillis());}
+            else invalidateSnapshotCache();
             return built;
         }
     }
 
-    private Map<String, Object> doBuildSnapshot() {
+    protected Map<String, Object> doBuildSnapshot() {
+        // 补齐「质检已通过但尚未生成待入库」的成品任务，保证仓储快照始终可见
+        try {
+            mesWorkflowService.syncInboundTasksFromPassedInspections();
+        } catch (Exception ignored) {
+            // 快照主流程不受补齐失败影响
+        }
         List<User> users = userMapper.userList();
         List<Role> roles = roleMapper.roleList();
         List<CustomerOrder> orders = customerOrderMapper.customerOrderList();

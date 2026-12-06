@@ -40,5 +40,51 @@ Mobile-Phone-Defect/
 
 /miniprogram/
 /doc-work/
-/docs/
 /deliverables/
+# Local execution evidence / runtime artifacts
+*.log
+*.err
+.env
+.env.*
+!.env.example
+!.env.*.example
+__pycache__/
+.pytest_cache/
+.playwright-mcp/
+course-report/
+frontend/.order-verification-dist/
+project.private.config.json
+
+# CompreFace local credentials, database exports and face test inputs
+/backend/deploy/compreface/face-env.ps1
+/backend/src/main/resources/application-face-local.y*ml
+/face/compreface/postgres-data/
+/face/compreface/backups/
+**/compreface/test-data/
+/frontend/tests/face/test-data/
+**/compreface/**/*.[jJ][pP][gG]
+**/compreface/**/*.[jJ][pP][eE][gG]
+**/compreface/**/*.[pP][nN][gG]
+/frontend/tests/face/**/*.[jJ][pP][gG]
+/frontend/tests/face/**/*.[jJ][pP][eE][gG]
+/frontend/tests/face/**/*.[pP][nN][gG]
+
+# Consolidated face runtime, local evidence and private performance inputs
+/face/face-antispoof/.runtime/
+/face/face-antispoof/.venv/
+/face/face-antispoof/.upstream/
+/face/compreface/.env
+/tools/performance/**/accounts.local.csv
+/tools/performance/**/db.local.properties
+/tools/performance/**/latest-result.local.properties
+/tools/performance/**/results/
+/tools/performance/**/course-report/
+/tmp/
+/output/
+
+# Machine-specific bindings and private/generated verification captures stay local.
+*.local.json
+*.private.json
+/docs/audit/evidence/
+/docs/screenshots/
+/backend/uploads-demo/

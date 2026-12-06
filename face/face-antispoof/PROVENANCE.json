@@ -1,0 +1,47 @@
+{
+  "upstream": "https://github.com/minivision-ai/Silent-Face-Anti-Spoofing",
+  "commit": "b6d5f04ad78778917853b25c778acef6d5626d15",
+  "license": "Apache-2.0",
+  "files": [
+    {
+      "path": "vendor/MiniFASNet.py",
+      "upstreamPath": "src/model_lib/MiniFASNet.py",
+      "sha256": "6c3159a459838b079c34e3656762549b7375444d994611fac92688259dbe313f"
+    },
+    {
+      "path": "vendor/generate_patches.py",
+      "upstreamPath": "src/generate_patches.py",
+      "sha256": "9fc03bc0da6b22455f93c589be77128b7dd592fed87aa5f843cfa06c6a02ee3c"
+    },
+    {
+      "path": "vendor/LICENSE",
+      "upstreamPath": "LICENSE",
+      "sha256": "0d39db56795a38b7b8ab28ac4d9354bb786f4f3db639849b33b95e50b2aee549"
+    },
+    {
+      "path": "models/2.7_80x80_MiniFASNetV2.pth",
+      "upstreamPath": "resources/anti_spoof_models/2.7_80x80_MiniFASNetV2.pth",
+      "sha256": "a5eb02e1843f19b5386b953cc4c9f011c3f985d0ee2bb9819eea9a142099bec0"
+    },
+    {
+      "path": "models/4_0_0_80x80_MiniFASNetV1SE.pth",
+      "upstreamPath": "resources/anti_spoof_models/4_0_0_80x80_MiniFASNetV1SE.pth",
+      "sha256": "84ee1d37d96894d5e82de5a57df044ef80a58be2b218b5ed7cdfd875ec2f5990"
+    },
+    {
+      "path": "tests/fixtures/image_F1.jpg",
+      "upstreamPath": "images/sample/image_F1.jpg",
+      "sha256": "4b11b5d7a8a8e4a88f5f16a5426a0a7692e39e5bb45bb03b4ebe5e1606336860"
+    },
+    {
+      "path": "tests/fixtures/image_F2.jpg",
+      "upstreamPath": "images/sample/image_F2.jpg",
+      "sha256": "fbbea73450ae9d9bb555c8ccac77bf39d234261fe3be4190e3ed2999690c485f"
+    },
+    {
+      "path": "tests/fixtures/image_T1.jpg",
+      "upstreamPath": "images/sample/image_T1.jpg",
+      "sha256": "f4455149f488f76205fdee5499ec5261d08ef6279a1cff7b778ea85405331e94"
+    }
+  ]
+}

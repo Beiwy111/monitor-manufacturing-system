@@ -97,17 +97,17 @@ public class MaterialController {
 
     @RequestMapping("/inventory/insert")
     public void insertInventory(Inventory inventory) {
-        materialService.insertInventory(inventory);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/inventory/update")
     public void updateInventory(Inventory inventory) {
-        materialService.updateInventory(inventory);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/inventory/delete")
     public void deleteInventory(Long inventoryId) {
-        materialService.deleteInventory(inventoryId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/transaction/list")
@@ -122,16 +122,16 @@ public class MaterialController {
 
     @RequestMapping("/transaction/insert")
     public void insertTransaction(InventoryTransaction transaction) {
-        materialService.insertTransaction(transaction);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/transaction/update")
     public void updateTransaction(InventoryTransaction transaction) {
-        materialService.updateTransaction(transaction);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 
     @RequestMapping("/transaction/delete")
     public void deleteTransaction(Long transactionId) {
-        materialService.deleteTransaction(transactionId);
+        throw com.upc.computer.service.LegacyCoreWrite.rejected();
     }
 }

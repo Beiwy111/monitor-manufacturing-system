@@ -52,8 +52,8 @@ export function useManagerDashboard() {
     }
   }
 
-  onMounted(startPolling)
-  onUnmounted(stopPolling)
+  onMounted(() => { startPolling(); window.addEventListener('mes:production-changed', loadDashboard) })
+  onUnmounted(() => { stopPolling(); window.removeEventListener('mes:production-changed', loadDashboard) })
 
   return {
     loading,

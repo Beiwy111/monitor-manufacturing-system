@@ -282,9 +282,10 @@ const inputRows = computed(() => {
     { id: 'orderQty', revealId: 'inputOrder', label: '订单需求量', numeric: inputs.orderQty, suffix: ' 台' },
     { id: 'fgStock', revealId: 'inputStock', label: '成品库存', numeric: inputs.fgStock, suffix: ' 台' },
     { id: 'needProduce', revealId: 'calcGap', label: '生产缺口', numeric: inputs.needProduce, suffix: ' 台' },
-    { id: 'materialLimit', revealId: 'inputMaterial', label: '物料上限', numeric: inputs.materialLimit, suffix: ' 台' },
-    { id: 'equipmentLimit', revealId: 'inputEquipment', label: '设备上限', numeric: inputs.equipmentLimit, suffix: ' 台' },
-    { id: 'operatorLimit', revealId: 'inputOperator', label: '人员上限', numeric: inputs.operatorLimit, suffix: ' 台' },
+    { id: 'materialLimit', revealId: 'inputMaterial', label: '物料可产', numeric: inputs.materialLimit, suffix: ' 台' },
+    { id: 'equipmentLimit', revealId: 'inputEquipment', label: '设备可产', numeric: inputs.equipmentLimit, suffix: ' 台' },
+    { id: 'availableOperators', revealId: 'inputOperator', label: '在岗人员', numeric: inputs.availableOperators, suffix: ' 人' },
+    { id: 'operatorLimit', revealId: 'inputOperator', label: '人员可行产量', numeric: inputs.operatorLimit, suffix: ' 台' },
     { id: 'cycle', revealId: 'inputCycle', label: '计划周期', text: cycleText }
   ]
 })

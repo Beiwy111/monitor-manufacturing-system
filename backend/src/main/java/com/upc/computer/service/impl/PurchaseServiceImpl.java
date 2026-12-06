@@ -87,7 +87,42 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Override
     public void insertPurchaseOrder(PurchaseOrder purchaseOrder) {
+        // 防止智能对话/CRUD 写入非法状态触发 chk_purchase_order_status
+        String status = purchaseOrder.getStatus();
+        if (status == null || status.isBlank()
+                || !java.util.Set.of("DRAFT", "SUBMITTED", "APPROVED", "PART_RECEIVED", "RECEIVED", "CANCELLED")
+                .contains(status)) {
+            purchaseOrder.setStatus(PO_DRAFT);
+        }
+        if (purchaseOrder.getCreatedAt() == null) {
+            purchaseOrder.setCreatedAt(LocalDateTime.now());
+        }
+        if (purchaseOrder.getUpdatedAt() == null) {
+            purchaseOrder.setUpdatedAt(LocalDateTime.now());
+        }
         purchaseOrderMapper.insertPurchaseOrder(purchaseOrder);
+    }
+
+    @Override
+    public void insertPurchaseOrderItem(PurchaseOrderItem purchaseOrderItem) {
+        String itemStatus = purchaseOrderItem.getItemStatus();
+        if (itemStatus == null || itemStatus.isBlank()
+                || !java.util.Set.of("PENDING", "PART_RECEIVED", "RECEIVED", "CANCELLED").contains(itemStatus)) {
+            purchaseOrderItem.setItemStatus(ITEM_PENDING);
+        }
+        if (purchaseOrderItem.getUnit() == null || purchaseOrderItem.getUnit().isBlank()) {
+            purchaseOrderItem.setUnit("件");
+        }
+        if (purchaseOrderItem.getReceivedQuantity() == null) {
+            purchaseOrderItem.setReceivedQuantity(BigDecimal.ZERO);
+        }
+        if (purchaseOrderItem.getCreatedAt() == null) {
+            purchaseOrderItem.setCreatedAt(LocalDateTime.now());
+        }
+        if (purchaseOrderItem.getUpdatedAt() == null) {
+            purchaseOrderItem.setUpdatedAt(LocalDateTime.now());
+        }
+        purchaseOrderItemMapper.insertPurchaseOrderItem(purchaseOrderItem);
     }
 
     @Override
@@ -108,11 +143,6 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     public PurchaseOrderItem getPurchaseOrderItemById(Long purchaseOrderItemId) {
         return purchaseOrderItemMapper.getPurchaseOrderItemById(purchaseOrderItemId);
-    }
-
-    @Override
-    public void insertPurchaseOrderItem(PurchaseOrderItem purchaseOrderItem) {
-        purchaseOrderItemMapper.insertPurchaseOrderItem(purchaseOrderItem);
     }
 
     @Override

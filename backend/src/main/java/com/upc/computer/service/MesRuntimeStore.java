@@ -21,9 +21,21 @@ public class MesRuntimeStore {
     @Autowired
     private RedisUtil redisUtil;
 
+    @Autowired(required=false)
+    private MesDurableRuntimeRepository durableRepository;
+
     public MesRuntimeState load() {
-        MesRuntimeState state = redisUtil.getJson(REDIS_KEY, new TypeReference<MesRuntimeState>() {
-        });
+        return load(true);
+    }
+
+    /** Dashboard reads normalize a local copy without performing legacy migrations. */
+    public MesRuntimeState loadReadOnly() {
+        return load(false);
+    }
+
+    private MesRuntimeState load(boolean persistMigrations) {
+        MesRuntimeState state = durableRepository != null ? durableRepository.load()
+                : redisUtil.getJson(REDIS_KEY, new TypeReference<MesRuntimeState>() {});
         if (state == null) {
             state = new MesRuntimeState();
         }
@@ -48,11 +60,11 @@ public class MesRuntimeStore {
         if (state.extras == null) {
             state.extras = new HashMap<>();
         }
-        normalizeLegacyIssueTasks(state);
+        normalizeLegacyIssueTasks(state, persistMigrations);
         return state;
     }
 
-    private void normalizeLegacyIssueTasks(MesRuntimeState state) {
+    private void normalizeLegacyIssueTasks(MesRuntimeState state, boolean persistMigrations) {
         boolean changed = false;
         for (Map<String, Object> task : state.issueTasks) {
             String code = String.valueOf(task.getOrDefault("materialCode", ""));
@@ -61,13 +73,17 @@ public class MesRuntimeStore {
                 changed = true;
             }
         }
-        if (changed) {
+        if (changed && persistMigrations) {
             save(state);
         }
     }
 
     public void save(MesRuntimeState state) {
-        redisUtil.setJson(REDIS_KEY, state);
+        if (durableRepository != null) {
+            durableRepository.save(state);
+        } else {
+            redisUtil.setJson(REDIS_KEY, state);
+        }
     }
 
     public void mergeIntoSnapshot(Map<String, Object> snapshot, MesRuntimeState state) {
@@ -106,6 +122,9 @@ public class MesRuntimeStore {
     }
 
     public static class MesRuntimeState {
+        /** Database CAS metadata is never part of the compatible JSON payload. */
+        @com.fasterxml.jackson.annotation.JsonIgnore
+        long persistedVersion = -1;
         private List<Map<String, Object>> inboundTasks = new ArrayList<>();
         private List<Map<String, Object>> issueTasks = new ArrayList<>();
         private List<Map<String, Object>> stockFlows = new ArrayList<>();

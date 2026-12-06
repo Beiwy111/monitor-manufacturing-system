@@ -1,0 +1,34 @@
+"""Parse real POI downloads, compare saved SQL fields, enforce roles and click the native UI."""
+import argparse,csv,datetime,io,json,uuid
+from pathlib import Path
+from decimal import Decimal
+import requests,pymysql,openpyxl
+from playwright.sync_api import sync_playwright
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--stage',type=Path,required=True);p.add_argument('--accounts',type=Path,required=True);a=p.parse_args();c=json.loads((a.stage/'stack-private.json').read_text());assert c['project']=='mes-training-20261130';password=next(r['password'] for r in csv.DictReader(a.accounts.open(encoding='utf-8-sig')) if r['username']=='admin');tokens={};report={'cases':[]}
+    def get(user,id):return requests.get('http://127.0.0.1:28090/api/training/quality/export',params={'inspectionId':id},headers={'Authorization':'Bearer '+tokens[user]} if user in tokens else {},timeout=12)
+    db=pymysql.connect(host='127.0.0.1',port=23306,user='mes_training_app',password=c['appPassword'],database='mes_training',autocommit=True,cursorclass=pymysql.cursors.DictCursor);q=db.cursor()
+    try:
+        for user in ['admin','li_manager','li_operator','chen_qc','zhou_warehouse']:
+            r=requests.post('http://127.0.0.1:28088/auth/login',json={'username':user,'password':password},timeout=10).json();assert r['code']==200;tokens[user]=r['data']['token']
+        q.execute('SELECT qi.inspection_id FROM quality_inspection qi JOIN quality_inspection_item i ON i.inspection_id=qi.inspection_id JOIN work_order wo ON wo.work_order_id=qi.work_order_id JOIN production_plan pp ON pp.plan_id=wo.plan_id WHERE EXISTS(SELECT 1 FROM quality_inspection_round r WHERE r.inspection_id=qi.inspection_id) GROUP BY qi.inspection_id ORDER BY COUNT(*) DESC,qi.inspection_id DESC LIMIT 1');selected=q.fetchone();assert selected,'No persisted measured inspection fixture'
+        q.execute('SELECT qi.*,wo.work_order_no,pp.plan_no FROM quality_inspection qi LEFT JOIN work_order wo ON wo.work_order_id=qi.work_order_id LEFT JOIN production_plan pp ON pp.plan_id=wo.plan_id WHERE qi.inspection_id=%s',(selected['inspection_id'],));source=q.fetchone();id=source['inspection_id'];r=get('chen_qc',id);assert r.status_code==200 and 'spreadsheetml' in r.headers['Content-Type'];assert 'attachment' in r.headers['Content-Disposition'];file=a.stage/'checks/task11-quality.xlsx';file.write_bytes(r.content);book=openpyxl.load_workbook(io.BytesIO(r.content));summary={row[0]:row[1] for row in book.worksheets[0].iter_rows(min_row=2,values_only=True)}
+        assert summary['检验单']==source['inspection_no'] and summary['生产工单']==source['work_order_no'] and summary['生产计划']==source['plan_no'] and summary['批次']==source['batch_no'];assert Decimal(str(summary['抽检数量']))==source['sample_quantity'];assert Decimal(str(summary['合格数量']))==source['qualified_quantity'];assert datetime.datetime.fromisoformat(summary['记录更新时间'])==source['updated_at']
+        q.execute('SELECT MAX(round_id) revision,COUNT(*) n FROM quality_inspection_round WHERE inspection_id=%s',(id,));history=q.fetchone();assert summary['记录版本（流水ID）']==history['revision'];assert book.worksheets[2].max_row==history['n']+1
+        q.execute('SELECT item_code,item_name,standard_value,measured_value,unit,result,defect_level,remark FROM quality_inspection_item WHERE inspection_id=%s ORDER BY sort_order,inspection_item_id',(id,));items=q.fetchall();actual=list(book.worksheets[1].values)[1:];assert len(actual)==len(items)
+        for row,expected in zip(actual,items):assert tuple('' if v is None else str(v) for v in row)==tuple('' if v is None else str(v) for v in expected.values())
+        report['cases'].append({'case':'actual workbook QI/WO/plan/batch/revision/dates/quantities and every item equal SQL','items':len(items),'historyRows':history['n'],'passed':True})
+        assert get('anonymous',id).json()['code']==401
+        for user in ['li_operator','zhou_warehouse']:assert get(user,id).json()['code']==403
+        assert 'spreadsheetml' in get('li_manager',id).headers['Content-Type'];assert get('chen_qc',0).json()['code']==400;assert get('chen_qc',9223372036854775806).json()['code']==404;report['cases'].append({'case':'QC/manager allowed, anonymous401/otherroles403, invalid400/missing404','passed':True})
+        q.execute('SELECT * FROM quality_inspection WHERE inspection_id=%s',(id,));empty=q.fetchone();empty.pop('inspection_id');empty.update(inspection_no='QI-TRAIN-EMPTY-'+uuid.uuid4().hex[:8].upper(),work_order_id=None,work_report_id=None,inspection_status='PENDING',inspection_result='PENDING',inspected_at=datetime.datetime.now(),qualified_quantity=0,unqualified_quantity=0,created_at=datetime.datetime.now(),updated_at=datetime.datetime.now())
+        q.execute('INSERT INTO quality_inspection ('+','.join('`'+k+'`' for k in empty)+') VALUES ('+','.join(['%s']*len(empty))+')',list(empty.values()));empty_id=q.lastrowid;empty_book=openpyxl.load_workbook(io.BytesIO(get('chen_qc',empty_id).content));assert all(s.max_row==1 for s in empty_book.worksheets[1:]);report['cases'].append({'case':'saved inspection without items/history exports valid empty sheets','passed':True})
+        with sync_playwright() as p:
+            browser=p.chromium.launch(headless=True);page=browser.new_page(viewport={'width':1440,'height':1000});page.goto('http://127.0.0.1:28090/login');page.get_by_placeholder('用户名',exact=True).fill('chen_qc');page.get_by_placeholder('密码',exact=True).fill(password);page.locator('button[type=submit]').click();page.wait_for_function("!!sessionStorage.getItem('token')&&!location.pathname.includes('login')");page.goto('http://127.0.0.1:28090/quality/fp/inspection');page.locator('.qc-order-card').filter(has_text=empty['inspection_no']).click()
+            with page.expect_download(timeout=15000) as download:page.get_by_role('button',name='导出所选记录',exact=True).click()
+            output=a.stage/'checks/task11-native-download.xlsx';download.value.save_as(str(output));native=openpyxl.load_workbook(output);assert native.worksheets[0]['B2'].value==empty['inspection_no'];page.screenshot(path=str(a.stage/'checks/task11-export-page.png'),full_page=True);browser.close()
+        q.execute('SELECT COUNT(*) n FROM quality_inspection_item WHERE inspection_id=%s',(empty_id,));assert q.fetchone()['n']==0;report['cases'].append({'case':'native QC page downloads the server workbook without inventing/saving measurements','fixtureInspection':empty['inspection_no'],'passed':True})
+    except Exception as e:report['error']=str(e)
+    finally:db.close();report['success']='error' not in report and len(report['cases'])==4;(a.stage/'checks/task11-export.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+    print(json.dumps(report,ensure_ascii=False));return 0 if report['success'] else 1
+if __name__=='__main__':raise SystemExit(main())

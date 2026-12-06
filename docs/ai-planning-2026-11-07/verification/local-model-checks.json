@@ -1,0 +1,16 @@
+{
+  "trackedFilesCompared": 708,
+  "trackedFilesChanged": [],
+  "localLinksChecked": 46,
+  "brokenLinks": [],
+  "hardwareReadOnly": {
+    "cpu": "i7-13700H",
+    "cores": 14,
+    "logicalProcessors": 20,
+    "physicalGiB": 31.68,
+    "freeGiBAtObservation": 12.76,
+    "graphics": "Intel Iris Xe"
+  },
+  "performanceTested": false,
+  "modelInstalled": false
+}

@@ -343,7 +343,7 @@ const selectedConflicts = computed(() => {
   return conflictMap.value[selectedPlan.value.id]?.conflicts || selectedPlan.value.conflicts || []
 })
 
-const baseGanttRows = computed(() => buildGanttRows(filteredRows.value, scheduleMap.value, mes))
+const baseGanttRows = computed(() => buildGanttRows(enrichedRows.value, scheduleMap.value, mes))
 const ganttDisplayRows = computed(() => regroupGanttRows(baseGanttRows.value, ganttViewMode.value))
 const ganttDeps = computed(() => buildGanttDependencies(ganttDisplayRows.value))
 const ganttConflicts = computed(() => detectEquipmentConflicts(ganttDisplayRows.value))
@@ -409,7 +409,9 @@ function onSortChange({ prop, order }) {
 
 async function loadSchedules(plans = mes.plans, force = false) {
   const map = force ? {} : { ...scheduleMap.value }
-  const pending = force ? plans : plans.filter((p) => !map[p.id])
+  const pending = force
+    ? plans
+    : plans.filter((p) => map[p.id] === undefined || !map[p.id].length)
   if (!pending.length) {
     if (force) scheduleMap.value = map
     return
@@ -516,6 +518,7 @@ async function onTabChange(name) {
     ganttLoading.value = name === 'gantt'
     tableLoading.value = name === 'capacity'
     try {
+      await mes.hydrateForPage()
       await loadSchedules(mes.plans)
     } finally {
       ganttLoading.value = false

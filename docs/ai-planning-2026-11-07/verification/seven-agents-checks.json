@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-07T19:05:26.815569+08:00",
+  "trackedFilesCompared": 708,
+  "trackedFileDifferences": [],
+  "missingMarkdownTargets": [],
+  "allSevenRolePromptsPresent": true,
+  "codeFencesBalanced": true,
+  "specCharacters": 25636,
+  "specSha256": "1d622e4323a18abd05080136ac9fbf7b1576f2f2168882b979dfd705fa628bfb",
+  "review": "seven-agents-review.md",
+  "scope": "Planning documents only",
+  "productCodeChanged": false,
+  "difyAppsCreated": false,
+  "runtimeDatabaseAccessed": false,
+  "applicationTestsRun": false
+}

@@ -1,0 +1,1222 @@
+Towards Total Recall in Industrial Anomaly Detection
+Karsten Roth1,∗, Latha Pemula2, Joaquin Zepeda2, Bernhard Sch¨olkopf2, Thomas Brox2, Peter Gehler2
+1University of T¨ubingen
+2Amazon AWS
+Abstract
+Being able to spot defective parts is a critical component
+in large-scale industrial manufacturing. A particular chal-
+lenge that we address in this work is the cold-start problem:
+ﬁt a model using nominal (non-defective) example images
+only. While handcrafted solutions per class are possible,
+the goal is to build systems that work well simultaneously
+on many different tasks automatically. The best peform-
+ing approaches combine embeddings from ImageNet mod-
+els with an outlier detection model. In this paper, we extend
+on this line of work and propose PatchCore, which uses
+a maximally representative memory bank of nominal patch-
+features. PatchCore offers competitive inference times while
+achieving state-of-the-art performance for both detection
+and localization. On the challenging, widely used MVTec
+AD benchmark PatchCore achieves an image-level anomaly
+detection AUROC score of up to 99.6%, more than halving
+the error compared to the next best competitor. We fur-
+ther report competitive results on two additional datasets
+and also ﬁnd competitive results in the few samples regime.
+Code: github.com/amazon-research/patchcore-inspection.
+1. Introduction
+The ability to detect unusual patterns in images is a fea-
+ture deeply ingrained in human cognition. Humans can dif-
+ferentiate between expected variance in the data and outliers
+after having only seen a small number of normal instances.
+In this work we address the computational version of this
+problem, cold-start1 anomaly detection for visual inspec-
+tion of industrial image data. It arises in many industrial
+scenarios where it is easy to acquire imagery of normal ex-
+amples but costly and complicated to specify the expected
+defect variations in full. This task is naturally cast as a out-
+of-distribution detection problem where a model needs to
+distinguish between samples being drawn from the training
+data distribution and those outside its support. Industrial
+visual defect classiﬁcation is especially hard, as errors can
+∗Work done during a research internship at Amazon AWS.
+1Commonly also dubbed one-class classiﬁcation (OCC).
+Figure 1. Examples from the MVTec benchmark datasets. Super-
+imposed on the images are the segmentation results from Patch-
+Core. The orange boundary denotes anomaly contours of actual
+segmentation maps for anomalies such as broken glass, scratches,
+burns or structural changes in blue-orange color gradients.
+vary from subtle changes such as thin scratches to larger
+structural defects like missing components [5]. Some ex-
+amples from the MVTec AD benchmark along with results
+from our proposed method are shown in Figure 1. Existing
+work on cold-start, industrial visual anomaly detection re-
+lies on learning a model of the nominal distribution via auto-
+encoding methods [12, 36, 44], GANs [2, 39, 43], or other
+unsupervised adaptation methods [42,56]. Recently, [4,10]
+proposed to leverage common deep representations from
+ImageNet classiﬁcation without adaptation to the target dis-
+tribution. Despite the missing adaptation, these models of-
+fer strong anomaly detection performance and even solid
+spatial localization of the defects. The key principle be-
+hind these techniques is a feature matching between the test
+sample and the nominal samples while exploiting the multi-
+scale nature of deep feature representations. Subtle, ﬁne-
+grained defect segmentation is covered by high-resolution
+features, whereas structural deviations and full image-level
+anomaly detection are supposed to be covered by features
+at much higher abstraction levels. The inherent downside of
+this approach, since it is non-adaptive, is the limited match-
+ing conﬁdence at the higher abstraction levels: high-level
+abstract features from ImageNet training coincide little with
+14318
+
+the abstract features required in an industrial environment.
+In addition, nominal context usable by these methods at
+test time is effectively limited by the small number of ex-
+tractable high-level feature representations.
+In this paper, we present PatchCore as an effective rem-
+edy by (1) maximizing nominal information available at
+test time, (2) reducing biases towards ImageNet classes
+and (3) retaining high inference speeds.
+Relying on the
+fact that an image can be already classiﬁed as anomalous
+as soon as a single patch is anomalous [14, 56], Patch-
+Core achieves this by utilizing locally aggregated, mid-level
+features patches.
+The usage of mid-level network patch
+features allows PatchCore to operate with minimal bias to-
+wards ImageNet classes on a high resolution, while a fea-
+ture aggregation over a local neighbourhood ensures reten-
+tion of sufﬁcient spatial context. This results in an exten-
+sive memory bank allowing PatchCore to optimally lever-
+age available nominal context at test time.
+Finally, for
+practical applicability, PatchCore additionally introduces
+greedy coreset subsampling [1] for nominal feature banks as
+a key element to both reduce redundancy in the extracted,
+patch-level memory bank as well as signiﬁcantly bringing
+down storage memory and inference time, making Patch-
+Core very attractive for realistic industrial use cases.
+Thorough experiments on the diverse MVTec AD [5] as
+well as the specialized Magnetic Tile Defects (MTD) [26]
+industrial anomaly detection benchmarks showcase the
+power of PatchCore for industrial anomaly detection.
+It
+achieves state-of-the-art image-level detection scores on
+MVTec AD and MTD, with nearly perfect scores on MVTec
+AD (up to AUROC 99.6%), reducing detection error of
+previous methods by more than half, as well as state-of-
+the-art industrial anomaly localization performance. Patch-
+Core achieves this while retaining fast inference times with-
+out requiring training on the dataset at hand. This makes
+PatchCore very attractive for practical use in industrial
+anomaly detection. In addition, further experiments show-
+case the high sample efﬁciency of PatchCore, matching ex-
+isting anomaly detection methods in performance while us-
+ing only a fraction of the nominal training data.
+2. Related Works
+Most anomaly detection models rely on the ability to
+learn representations inherent to the nominal data.
+This
+can be achieved for example through the usage of autoen-
+coding models [44]. To encourage better estimation of the
+nominal feature distribution, extensions based on Gaussian
+mixture models [60], generative adversarial training objec-
+tives [2,39,43], invariance towards predeﬁned physical aug-
+mentations [25], robustness of hidden features to reintro-
+duction of reconstructions [29], prototypical memory banks
+[21], attention-guidance [52], structural objectives [7, 59]
+or constrained representation spaces [38] have been pro-
+posed. Other unsupervised representation learning methods
+can similarly be utilised, such as via GANs [13], learning
+to predict predeﬁned geometric transformations [20] or via
+normalizing ﬂows [42]. Given respective nominal repre-
+sentations and novel test representations, anomaly detection
+can then be a simple matter of reconstruction errors [44],
+distances to k nearest neighbours [18] or ﬁnetuning of a
+one-class classiﬁcation model such as OC-SVMs [46] or
+SVDD [50, 56] on top of these features. For the majority
+of these approaches, anomaly localization comes naturally
+based on pixel-wise reconstruction errors, saliency-based
+approaches such as GradCAM [47] or XRAI [28] can be
+used for anomaly segmentation [42,45,52] as well.
+Industrial Anomaly Detection.
+While literature on
+general anomaly detection through learned nominal repre-
+sentations is vast, industrial image data comes with its own
+challenges [5], for which recent works starting with [4] have
+shown state-of-the-art detection performance using models
+pretrained on large external natural image datasets such as
+ImageNet [16] without any adaptation to the data at hand.
+This has given rise to other industrial anomaly detection
+methods reliant on better reuse of pretrained features such
+as SPADE [10], which utilizes memory banks comprising
+various feature hierarchies for ﬁnegrained, kNN-based [18]
+anomaly segmentation and image-level anomaly detection.
+Similarly, [14] recently proposed PaDiM, which utilizes a
+locally constrained bag-of-features approach [8], estimating
+patch-level feature distribution moments (mean and covari-
+ance) for patch-level Mahalanobis distance measures [33].
+This approach is similar to [40] studied on full images. To
+better account for the distribution shift between natural pre-
+training and industrial image data, subsequent adaptation
+can be done, e.g. via student-teacher knowledge distilla-
+tion [24] such as in [6, 45] or normalizing ﬂows [17, 30]
+trained on top of pretrained network features [42].
+The speciﬁc components used in PatchCore are most
+related to SPADE and PaDiM. SPADE makes use of a
+memory-bank of nominal features extracted from a pre-
+trained backbone network with separate approaches for
+image- and pixel-level anomaly detection. PatchCore sim-
+ilarly uses a memory bank, however with neighbourhood-
+aware patch-level features critical to achieve higher perfor-
+mance, as more nominal context is retained and a better ﬁt-
+ting inductive bias is incorporated. In addition, the memory
+bank is coreset-subsampled to ensure low inference cost at
+higher performance. Coresets have seen longstanding us-
+age in fundamental kNN and kMeans approaches [22] or
+mixture models [19] by ﬁnding subsets that best approxi-
+mate the structure of some available set and allow for ap-
+proximate solution ﬁnding with notably reduced cost [1,9].
+More recently, coreset-based methods have also found their
+way into Deep Learning approaches, e.g for network prun-
+ing [34], active learning [48] and increasing effective data
+14319
+
+coverage of mini-batches for improved GAN training [49]
+or representation learning [41]. The latter three have found
+success utilizing a greedy coreset selection mechanism. As
+we aim to approximate memory bank feature space cov-
+erage, we similarly adapt a greedy coreset mechanism for
+PatchCore .
+Finally, our patch-level approach to both
+image-level anomaly detection and anomaly segmentation
+is related to PaDiM with the goal of encouraging higher
+anomaly detection sensitivity. We make use of an efﬁcient
+patch-feature memory bank equally accessible to all patches
+evaluated at test time, whereas PaDiM limits patch-level
+anomaly detection to Mahalanobis distance measures spe-
+ciﬁc to each patch. In doing so, PatchCore becomes less
+reliant on image alignment while also estimating anomalies
+using a much larger nominal context. Furthermore, unlike
+PaDiM, input images do not require the same shape during
+training and testing. Finally, PatchCore makes use of lo-
+cally aware patch-feature scores to account for local spatial
+variance and to reduce bias towards ImageNet classes.
+3. Method
+The PatchCore method consists of several parts that we
+will describe in sequence: local patch features aggregated
+into a memory bank (§3.1), a coreset-reduction method to
+increase efﬁciency (§3.2) and ﬁnally the full algorithm that
+arrives at detection and localization decisions (§3.3).
+3.1. Locally aware patch features
+We use XN to denote the set of all nominal images (∀x ∈
+XN : yx = 0) available at training time, with yx ∈{0, 1}
+denoting if an image x is nominal (0) or anomalous (1).
+Accordingly, we deﬁne XT to be the set of samples provided
+at test time, with ∀x ∈XT : yx ∈{0, 1}. Following [4],
+[10] and [14], PatchCore uses a network φ pre-trained on
+ImageNet. As the features at speciﬁc network hierarchies
+plays an important role, we use φi,j = φj(xi) to denote the
+features for image xi ∈X (with dataset X) and hierarchy-
+level j of the pretrained network φ. If not noted otherwise,
+in concordance with existing literature, j indexes feature
+maps from ResNet-like [23] architectures, such as ResNet-
+50 or WideResnet-50 [57], with j ∈{1, 2, 3, 4} indicating
+the ﬁnal output of respective spatial resolution blocks.
+One choice for a feature representation would be the last
+level in the feature hierarchy of the network. This is done
+in [4] or [10] but introduces the following two problems.
+Firstly, it loses more localized nominal information [14].
+As the types of anomalies encountered at test time are not
+known a priori, this becomes detrimental to the downstream
+anomaly detection performance. Secondly, very deep and
+abstract features in ImageNet pretrained networks are bi-
+ased towards the task of natural image classiﬁcation, which
+has only little overlap with the cold-start industrial anomaly
+detection task and the evaluated data at hand.
+We thus propose to use a memory bank M of patch-level
+features comprising intermediate or mid-level feature repre-
+sentations to make use of provided training context, avoid-
+ing features too generic or too heavily biased towards Im-
+ageNet classiﬁcation. In the speciﬁc case of ResNet-like
+architectures, this would refer to e.g. j ∈[2, 3]. To formal-
+ize the patch representation we extend the previously intro-
+duced notation. Assume the feature map φi,j ∈Rc∗×h∗×w∗
+to be a three-dimensional tensor of depth c∗, height h∗and
+width w∗. We then use φi,j(h, w) = φj(xi, h, w) ∈Rc∗
+to denote the c∗-dimensional feature slice at positions h ∈
+{1, . . . , h∗} and w ∈{1, . . . , w∗}. Assuming the receptive
+ﬁeld size of each φi,j to be larger than one, this effectively
+relates to image-patch feature representations. Ideally, each
+patch-representation operates on a large enough receptive
+ﬁeld size to account for meaningful anomalous context ro-
+bust to local spatial variations. While this could be achieved
+by strided pooling and going further down the network hi-
+erarchy, the thereby created patch-features become more
+ImageNet-speciﬁc and thus less relevant for the anomaly
+detection task at hand, while training cost increases and ef-
+fective feature map resolution drops.
+This motivates a local neighbourhood aggregation when
+composing each patch-level feature representation to in-
+crease receptive ﬁeld size and robustness to small spatial de-
+viations without losing spatial resolution or usability of fea-
+ture maps. For that, we extend above notation for φi,j(h, w)
+to account for an uneven patchsizes p (corresponding to the
+neighbourhood size considered), incorporating feature vec-
+tors from the neighbourhood
+N (h,w)
+p
+= {(a, b)|a ∈[h −⌊p/2⌋, ..., h + ⌊p/2⌋],
+b ∈[w −⌊p/2⌋, ..., w + ⌊p/2⌋]},
+(1)
+and locally aware features at position (h, w) as
+φi,j
+
+N (h,w)
+p
+
+= fagg
+
+{φi,j(a, b)|(a, b) ∈N (h,w)
+p
+}
+
+,
+(2)
+with fagg some aggregation function of feature vectors in
+the neighbourhood N (h,w)
+p
+. For PatchCore, we use adap-
+tive average pooling. This is similar to local smoothing over
+each individual feature map, and results in one single rep-
+resentation at (h, w) of predeﬁned dimensionality d, which
+is performed for all pairs (h, w) with h ∈{1, ..., h∗} and
+w ∈{1, ..., w∗} and thus retains feature map resolution.
+For a feature map tensor φi,j, its locally aware patch-feature
+collection Ps,p(φi,j) is
+Ps,p(φi,j) = {φi,j(N (h,w)
+p
+)|
+h, w mod s = 0, h < h∗, w < w∗, h, w ∈N},
+(3)
+with the optional use of a striding parameter s, which we set
+to 1 except for ablation experiments done in §4.4.2. Empir-
+ically and similar to [10] and [14], we found aggregation of
+14320
+
+Figure 2. Overview of PatchCore. Nominal samples are broken down into a memory bank of neighbourhood-aware patch-level features.
+For reduced redundancy and inference time, this memory bank is downsampled via greedy coreset subsampling. At test time, images are
+classiﬁed as anomalies if at least one patch is anomalous, and pixel-level anomaly segmentation is generated by scoring each patch-feature.
+(a)
+(b)
+Figure 3. Comparison: coreset (top) vs. random subsampling
+(bottom) (red) for 2D data (iblue) sampled from (a) multimodal
+and (b) uniform distributions. Visually, coreset subsampling bet-
+ter approximates the spatial support, random subsampling misses
+clusters in the multi-modal case and is less uniform in (b).
+multiple feature hierarchies to offer some beneﬁt. However,
+to retain the generality of used features as well as the spa-
+tial resolution, PatchCore uses only two intermediate fea-
+ture hierarchies j and j + 1. This is achieved simply by
+computing Ps,p(φi,j+1) and aggregating each element with
+its corresponding patch feature at the lowest hierarchy level
+used (i.e., at the highest resolution), which we achieve by bi-
+linearly rescaling Ps,p(φi,j+1) such that |Ps,p(φi,j+1)| and
+|Ps,p(φi,j)| match.
+Finally, for all nominal training samples xi ∈XN, the
+PatchCore memory bank M is then simply deﬁned as
+M =
+[
+xi∈XN
+Ps,p(φj(xi)).
+(4)
+3.2. Coreset-reduced patch-feature memory bank
+For increasing sizes of XN, M becomes exceedingly
+large and with it both the inference time to evaluate novel
+test data and required storage. This issue has already been
+noted in SPADE [10] for anomaly segmentation, which
+makes use of both low- and high-level feature maps. Due
+to computational limitations, SPADE requires a preselec-
+tion stage of feature maps for pixel-level anomaly detection
+based on a weaker image-level anomaly detection mech-
+anism reliant on full-image, deep feature representations,
+i.e., global averaging of the last feature map. This results in
+low-resolution, ImageNet-biased representations computed
+from full images which may negatively impact detection
+and localization performance.
+These issues can be addressed by making M meaning-
+fully searchable for larger image sizes and counts, allow-
+ing for patch-based comparison beneﬁcial to both anomaly
+detection and segmentation. This requires that the nomi-
+nal feature coverage encoded in M is retained. Unfortu-
+nately, random subsampling, especially by several magni-
+tudes, will lose signiﬁcant information available in M en-
+coded in the coverage of nominal features (see also exper-
+iments done in §4.4.2). In this work we use a coreset sub-
+sampling mechanism to reduce M, which we ﬁnd reduces
+inference time while retaining performance.
+Conceptually, coreset selection aims to ﬁnd a subset S ⊂
+A such that problem solutions over A can be most closely
+and especially more quickly approximated by those com-
+puted over S [1]. Depending on the speciﬁc problem, the
+coreset of interest varies. Because PatchCore uses nearest
+neighbour computations (next Section), we use a minimax
+facility location coreset selection, see e.g., [48] and [49],
+to ensure approximately similar coverage of the M-coreset
+MC in patch-level feature space as compared to the original
+memory bank M
+M∗
+C = arg min
+MC⊂M
+max
+m∈M min
+n∈MC ∥m −n∥2 .
+(5)
+The exact computation of M∗
+C is NP-Hard [54], we use the
+iterative greedy approximation suggested in [48]. To fur-
+ther reduce coreset selection time, we follow [49], making
+use of the Johnson-Lindenstrauss theorem [11] to reduce di-
+mensionalities of elements m ∈M through random linear
+projections ψ : Rd →Rd∗with d∗< d. The memory bank
+reduction is summarized in Algorithm 1. For notation, we
+use PatchCore−n% to denote the percentage n to which the
+14321
+
+original memory bank has been subsampled to, e.g., Patch-
+Core−1% a 100x times reduction of M. Figure 3 gives a
+visual impression of the spatial coverage of greedy coreset
+subsampling compared to random selection.
+Algorithm 1: PatchCore memory bank.
+Input: Pretrained φ, hierarchies j, nominal data
+XN, stride s, patchsize p, coreset target l,
+random linear projection ψ.
+Output: Patch-level Memory bank M.
+Algorithm:
+M ←{}
+for xi ∈XN do
+M ←M ∪Ps,p(φj(xi))
+end
+/* Apply greedy coreset selection.
+*/
+MC ←{}
+for i ∈[0, ..., l −1] do
+mi ←arg max
+m∈M−MC
+min
+n∈MC ∥ψ(m) −ψ(n)∥2
+MC ←MC ∪{mi}
+end
+M ←MC
+3.3. Anomaly Detection with PatchCore
+With the nominal patch-feature memory bank M, we es-
+timate the image-level anomaly score s ∈R for a test image
+xtest by the maximum distance score s∗between test patch-
+features in its patch collection P(xtest) = Ps,p(φj(xtest)) to
+each respective nearest neighbour m∗in M:
+mtest,∗, m∗= arg max
+mtest∈P(xtest)
+arg min
+m∈M
+mtest −m
+
+2
+s∗=
+mtest,∗−m∗
+2 .
+(6)
+To obtain s, we use scaling w on s∗to account for the
+behaviour of neighbour patches: If memory bank features
+closest to anomaly candidate mtest,∗, m∗, are themselves
+far from neighbouring samples and thereby an already rare
+nominal occurrence, we increase the anomaly score
+s =
+ 
+1 −
+exp ∥mtest,∗−m∗∥2
+P
+m∈Nb(m∗) exp ∥mtest,∗−m∥2
+!
+· s∗,
+(7)
+with Nb(m∗) the b nearest patch-features in M for test
+patch-feature m∗. We found this re-weighting to be more
+robust than just the maximum patch distance. Given s, seg-
+mentations follow directly. The image-level anomaly score
+in Eq. 7 (ﬁrst line) requires the computation of the anomaly
+score for each patch through the arg max-operation. A seg-
+mentation map can be computed in the same step, similar
+to [14], by realigning computed patch anomaly scores based
+on their respective spatial location. To match the original
+input resolution, (we may want to use intermediate network
+features), we upscale the result by bi-linear interpolation.
+Additionally, we smoothed the result with a Gaussian of
+kernel width σ = 4, but did not optimize this parameter.
+4. Experiments
+4.1. Experimental Details
+Datasets. To study industrial anomaly detection perfor-
+mance, the majority of our experiments are performed on
+the MVTec Anomaly Detection benchmark [5].
+MVTec AD contains 15 sub-datasets with a total of 5354
+images, 1725 of which are in the test set. Each sub-dataset
+is divided into nominal-only training data and test sets con-
+taining both nominal and anomalous samples for a spe-
+ciﬁc product with various defect types as well as respective
+anomaly ground truth masks. As in [10,14,56], images are
+resized and center cropped to 256 × 256 and 224 × 224, re-
+spectively. No data augmentation is applied, as this requires
+prior knowledge about class-retaining augmentations.
+We also study industrial anomaly detection on more spe-
+cialized tasks. For that, we leverage the Magnetic Tile De-
+fects (MTD) [26] dataset as used in [42], which contains
+925 defect-free and 392 anomalous magnetic tile images
+with varied illumination levels and image sizes. Same as
+in [42], 20% of defect-free images are evaluated against at
+test time, with the rest used for cold-start training.
+Finally, we also highlight potential applicability of Patch-
+Core to non-industrial image data, benchmarking cold-
+start anomaly localization on Mini Shanghai Tech Campus
+(mSTC) as done in e.g. [52] and [14]. mSTC is a subsampled
+version of the original STC dataset [32], only using every
+ﬁfth training and test video frame. It contains pedestrian
+videos from 12 different scenes. Training videos include
+normal pedestrian behaviour while test videos can contain
+different behaviours such as ﬁghting or cycling. For compa-
+rability of our cold-start experiments, we follow established
+mSTC protocols [14, 52], not making use of any anomaly
+supervision and images resized to 256 × 256.
+Evaluation Metrics.
+Image-level anomaly detection
+performance is measured via the area under the receiver-
+operator curve (AUROC) using produced anomaly scores.
+In accordance with prior work we compute on MVTec the
+class-average AUROC [2, 10, 14]. To measure segmenta-
+tion performance, we use both pixel-wise AUROC and the
+PRO metric ﬁrst, both following [6]. The PRO score takes
+into account the overlap and recovery of connected anomaly
+components to better account for varying anomaly sizes in
+MVTec AD, see [6] for details.
+4.2. Anomaly Detection on MVTec AD
+The results for image-level anomaly detection on MVTec
+are shown in Table 1. For PatchCore we report on vari-
+14322
+
+Table 1. Anomaly Detection Performance (AUROC) on MVTec AD [5]. PaDiM∗denotes a result from [14] with problem-speciﬁc
+backbone selection. The total count of misclassiﬁcations was determined as the sum of false-positive and false-negative predictions given a
+F1-optimal threshold. We did not have individual anomaly scores for competing methods so could compute this number only for PatchCore.
+Method
+SPADE [10]
+PatchSVDD [56]
+DifferNet [42]
+PaDiM [14]
+Mah.AD [40]
+PaDiM∗[14]
+PatchCore−25%
+PatchCore−10%
+PatchCore−1%
+AUROC ↑
+85.5
+92.1
+94.9
+95.3
+95.8
+97.9
+99.1
+99.0
+99.0
+Error ↓
+14.5
+7.9
+5.1
+4.7
+4.2
+2.1
+0.9
+1.0
+1.0
+Misclassiﬁcations ↓
+-
+-
+-
+-
+-
+-
+42
+47
+49
+Table 2. Anomaly Segmentation Performance (pixelwise AUROC) on MVTec AD [5].
+Method
+AESSIM [5]
+γ-VAE + grad. [15]
+CAVGA-Rw [52]
+PatchSVDD [56]
+SPADE [10]
+PaDiM [14]
+PatchCore−25%
+PatchCore−10%
+PatchCore−1%
+AUROC ↑
+87
+88.8
+89
+95.7
+96.0
+97.5
+98.1
+98.1
+98.0
+Error ↓
+13
+11.2
+11
+4.3
+4.0
+2.5
+1.9
+1.9
+2.0
+Figure 4. Local awareness and network feature depths vs. detec-
+tion performance. PRO score results in the supplementary.
+ous levels of memory bank subsampling (25%, 10% and
+1%). For all cases, PatchCore achieves signiﬁcantly higher
+mean image anomaly detection performance with consis-
+tently high performance on all sub-datasets (see supplemen-
+tary B for detailed comparison). Please note, that a reduc-
+tion from an error of 2.1% (PaDiM) to 0.9% for Patch-
+Core−25% means a reduction of the error by 57%. In in-
+dustrial inspection settings this is a relevant and signiﬁcant
+reduction. For MVTec at optimal F1 threshold, there are
+only 42 out of 1725 images classiﬁed incorrectly and a third
+of all classes are solved perfectly. In the supplementary ma-
+terial B we also show that both with F1-optimal working
+point and at full recall, classiﬁcation errors are also lower
+when compared to both SPADE and PaDiM. With Patch-
+Core, less than 50 images remain misclassiﬁed. In addition,
+PatchCore achieves state-of-the-art anomaly segmentation,
+both measured by pixelwise AUROC (Table 2, 98.1 ver-
+sus 97.5 for PaDiM) and PRO metric (Table 3, 93.5 versus
+92.1). Sample segmentations in Figure 1 offer qualitative
+impressions of the accurate anomaly localization.
+In addition, due to the effectiveness of our coreset mem-
+ory subsampling, we can apply PatchCore−1% on images
+of higher resolution (e.g. 280/320 instead of 224) and en-
+semble systems while retaining inferences times less than
+PatchCore−10% on the default resolution. This allows us
+to further push image- and pixel-level anomaly detection as
+highlighted in Tab. 4 (detailed results in supplementary), in
+parts more than halving the error again (e.g. 1% →0.4%
+for image-level AUROC).
+4.3. Inference Time
+The other dimension we are interested in is inference
+time. We report results in Table 5 (implementation details in
+supp. A) comparing to reimplementations of SPADE [10]
+and PaDiM [14] using WideResNet50 and operations on
+GPU where possible.
+These inference times include the
+forward pass through the backbone. As can be seen, infer-
+ence time for joint image- and pixel-level anomaly detec-
+tion of PatchCore−100% (without subsampling) are lower
+than SPADE [10] but with higher performance. With core-
+set subsampling, Patchcore can be made even faster, with
+lower inference times than even PaDiM while retaining
+state-of-the-art image-level anomaly detection and segmen-
+tation performance. Finally, we examine PatchCore−100%
+with approximate nearest neighbour search (IVFPQ [27])
+as an orthogonal way of reducing inference time (which
+can also be applied to SPADE, however which already per-
+forms notably worse than even PatchCore−1%). We ﬁnd a
+performance drop, especially for image-level anomaly de-
+tection, while inference times are still higher than Patch-
+Core−1%. Though even with performance reduction, ap-
+proximate nearest neighbour search on PatchCore−100%
+still outperforms other methods. A combination of coreset
+and approximate nearest neighbour would further reduce in-
+ference time, allowing scaling to much larger datasets.
+4.4. Ablations Study
+We report on ablations for the locally aware patch-
+features and the coreset reduction method. Supplementary
+experiments show consistency across different backbones
+(§C.2), scalability with increased image resolution (§C.3)
+and a qualitative analysis of remaining errors (§C.4).
+4.4.1
+Locally aware patch-features and hierarchies
+We investigate the importance of locally aware patch-
+features (§3.3) by evaluating changes in anomaly detection
+14323
+
+Table 3. Anomaly Detection Performance on MVTec AD [5] as measured in PRO [%] [5,10].
+Method
+AESSIM [5]
+Student [6]
+SPADE [10]
+PaDiM [14]
+PatchCore−25%
+PatchCore−10%
+PatchCore−1%
+PRO ↑
+69.4
+85.7
+91.7
+92.1
+93.4
+93.5
+93.1
+Error ↓
+30.6
+14.3
+8.3
+7.9
+6.6
+6.5
+6.9
+Table 4.
+PatchCore-1% with higher resolution/larger back-
+bones/ensembles. The coreset subsampling allows for computa-
+tionally expensive setups while still retaining fast inference.
+Metric→
+AUROC
+pwAUROC
+PRO
+DenseN-201 & RNext-101 & WRN-101 (2+3), Imagesize 320
+Score ↑
+99.6
+98.2
+94.9
+Error ↓
+0.4
+1.8
+5.6
+WRN-101 (2+3), Imagesize 280
+Score ↑
+99.4
+98.2
+94.4
+Error ↓
+0.6
+1.8
+5.6
+WRN-101 (1+2+3), Imagesize 280
+Score ↑
+99.2
+98.4
+95.0
+Error ↓
+0.8
+1.6
+5.0
+Table 5. Mean inference time per image on MVTec AD. Scores
+are (image AUROC, pixel AUROC, PRO metric).
+Method
+PatchCore−100%
+PatchCore−10%
+PatchCore−1%
+Scores
+(99.1, 98.0, 93.3)
+(99.0, 98.1, 93.5)
+(99.0, 98.0, 93.1)
+Time (s)
+0.6
+0.22
+0.17
+Method
+PatchCore−100% + IVFPQ
+SPADE
+PaDiM
+Scores
+(98.0, 97.9, 93.0)
+(85.3, 96.6, 91.5)
+(95.4, 97.3, 91.8)
+Time (s)
+0.2
+0.66
+0.19
+Figure 5. Performance retention for different subsamplers, results
+for PRO score in the supplementary.
+performance over different neighbourhood sizes in Eq. 1.
+Results in the top half of Figure 4 show a clear optimum be-
+tween locality and global context for patch-based anomaly
+predictions, thus motivating the neighbourhood size p = 3.
+More global context can also be achieved by moving down
+the network hierarchy (see e.g. [10, 14]), however at the
+cost of reduced resolution and heavier ImageNet class bias
+(§3.1). Indexing the ﬁrst three WideResNet50-blocks with
+1 - 3, Fig. 4 (bottom) again highlights an optimum between
+highly localized predictions, more global context and Ima-
+geNet bias. As can be seen, features from hierarchy level 2
+can already achieve state-of-the-art performance, but bene-
+ﬁt from additional feature maps taken from subsequent hi-
+erarchy levels (2+3, which is chosen as the default setting).
+4.4.2
+Importance of Coreset subsampling
+Figure 5 compares different memory bank M subsampling
+methods: Greedy coreset selection, random subsampling
+and learning of a set of basis proxies corresponding to the
+subsampling target percentage ptarget. For the latter, we sam-
+ple proxies pi ∈P ⊂Rd with |P| = ptarget ·|M|, which are
+then tasked to minimize a basis reconstruction objective
+Lrec(mi) =
+
+mi −
+X
+pk∈P
+e∥mi−pk∥2
+P
+pj∈P e∥mi−pj∥pk
+
+2
+2
+,
+(8)
+to ﬁnd N proxies that best describe the memory bank
+data M. In Figure 5 we compare the three settings and
+ﬁnd that coreset-based subsampling performs better than
+the other possible choices.
+The performance of no sub-
+sampling is comparable to a coreset-reduced memory bank
+that is two orders of magnitudes smaller in size. We also
+ﬁnd subsampled memory banks to contain much less re-
+dundancy. We recorded the percentage of memory bank
+samples that are used at test time for non-subsampled and
+coreset-subsampled memory banks.
+While initially only
+less than 30% of memory bank samples are used, coreset
+subsampling (to 1%) increases this factor to nearly 95%.
+For certain subsampling intervals (between around 50% and
+10%), we even ﬁnd joint performance over anomaly detec-
+tion and localization to partly increase as compared to non-
+subsampled PatchCore . Finally, reducing the memory bank
+size M by means of increased striding (see Eq. 3) shows
+worse performance due to the decrease in resolution con-
+text, with stride s = 2 giving an image anomaly detection
+AUROC of 97.6%, and stride s = 3 an AUROC of 96.8%.
+4.5. Low-shot Anomaly Detection
+Having access to limited nominal data is a relevant set-
+ting for real-world inspection. Therefore in addition to re-
+porting results on the full MVTec AD, we also study the
+performance with fewer training examples. We vary the
+amount of training samples from 1 (corresponding to 0.4%
+of the total nominal training data) to 50 (21%), and compare
+to reimplementations of SPADE [10] and PaDiM [14] using
+the same backbone (WideResNet50). Results are summa-
+rized in Figure 6, with detailed results available in Supp.
+§C.1.
+As shown, using only one ﬁfth of nominal train-
+ing data, PatchCore can still match previous state-of-the-art
+performance. In addition, comparing to the 16-shot experi-
+ments performed in [42], we ﬁnd PatchCore to outperform
+their approach which adapts a normalizing ﬂows model on
+14324
+
+Figure 6. PatchCore shows notably higher sample-efﬁciency than competitors, matching the previous state-of-the-art with a fraction of
+nominal training data. Note that PaDiM and SPADE where reimplemented with WideResNet50 for comparability.
+Table 6. Anomaly Segmentation on mSTC [32, 52] and anomaly
+detection on MTD [26] compared to results reported in [42].
+mSTC
+CAVGA-Ru [52]
+SPADE [10]
+PaDiM [14]
+PatchCore−10
+Pixelwise AUROC [%]
+85
+89.9
+91.2
+91.8
+MTD
+GANomaly [2]
+1-NN [35]
+DifferNet [42]
+PatchCore−10
+AUROC [%]
+76.6
+80.0
+97.7
+97.9
+top of already pretrained features. Compared to image-level
+memory approaches in [10], we ﬁnd matching localization
+and detection performance with only 5/1 nominal shots.
+4.6. Evaluation on other benchmarks
+We benchmark PatchCore on two additional anomaly de-
+tection performance benchmarks: The ShanghaiTech Cam-
+pus dataset (STC) [32] and the Magnetic Tile Defects
+dataset (MTD) [26]. Evaluation for STC as described in
+§4.1 follows [52], [14] and [10]. We report unsupervised
+anomaly localization performance on a subsampled version
+of the STC video data (mSTC), with images resized to
+256 × 256 [14]. As the detection context is much closer
+to natural image data available in ImageNet, we make use
+of deeper network feature maps at hierarchy levels 3 and
+4, but otherwise do not perform any hyperparameter tuning
+for PatchCore. The results in Table 6 (top) show state-of-
+the-art anomaly localization performance which suggests
+good transferability of PatchCore to such domains.
+Fi-
+nally, we examine MTD, containing magnetic tile defect
+images of varying sizes on which spatially rigid approaches
+like PaDiM cannot be applied directly. Here, nominal data
+already exhibits high variability similar to those encoun-
+tered in anomalous samples [42]. We follow the protocol
+proposed in [42] to measure image-level anomaly detec-
+tion performance and ﬁnd performance to match (and even
+slightly outperform) that of [42] (Table 6, bottom).
+5. Conclusion
+This paper introduced the PatchCore algorithm for cold-
+start anomaly detection, in which knowledge of only nom-
+inal examples has to be leveraged to detect and segment
+anomalous data at test-time. PatchCore strikes a balance
+between retaining a maximum amount of nominal context
+at test-time through the usage of memory banks comprising
+locally aware, nominal patch-level feature representations
+extracted from ImageNet pretrained networks, and mini-
+mal runtime through coreset subsampling. The result is a
+state-of-the-art cold-start image anomaly detection and lo-
+calization system with low computational cost on industrial
+anomaly detection benchmarks. On MVTec, we achieve an
+image anomaly detection AUROC over 99% with highest
+sample efﬁciency in relevant small training set regimes.
+Broader Impact.
+As automated industrial anomaly
+detection is one of the most successful applications of
+Computer Vision, the improvements gained through Patch-
+Core can be of notable interest for practitioners in this
+domain.
+As our work focuses speciﬁcally on industrial
+anomaly detection, negative societal impact is limited. And
+while the fundamental approach can potentially we lever-
+aged for detection systems in more controversial domains,
+we don’t believe that our improvements are signiﬁcant
+enough to change societal application of such systems.
+Limitations. While PatchCore shows high effectiveness
+for industrial anomaly detection without the need to specif-
+ically adapt to the problem domain at hand, applicability
+is generally limited by the transferability of the pretrained
+features leveraged. This can be addressed by merging the
+effectiveness of PatchCore with adaptation of the utilized
+features. We leave this interesting extension to future work.
+Acknowledgements
+We thank Yasser Jadidi and Alex Smola for setup sup-
+port of our compute infrastructure. K.R. thanks the Interna-
+tional Max Planck Research School for Intelligent Systems
+(IMPRS-IS) and the European Laboratory for Learning and
+Intelligent Systems (ELLIS) PhD program for support.
+14325
+
+References
+[1] Pankaj Agarwal, Sariel Har, Peled Kasturi, and R Varadara-
+jan. Geometric approximation via coresets. Combinatorial
+and Computational Geometry, 52, 11 2004. 2, 4
+[2] Samet Akcay, Amir Atapour-Abarghouei, and Toby P
+Breckon.
+Ganomaly: Semi-supervised anomaly detection
+via adversarial training. In Asian Conference on Computer
+Vision, pages 622–637. Springer, 2018. 1, 2, 5, 8, 4
+[3] Jerone Andrews, Thomas Tanay, Edward Morton, and Lewis
+Grifﬁn. Transfer representation-learning for anomaly detec-
+tion. 07 2016. 4
+[4] Liron Bergman, Niv Cohen, and Yedid Hoshen. Deep nearest
+neighbor anomaly detection. CoRR, abs/2002.10445, 2020.
+1, 2, 3
+[5] Paul Bergmann, Michael Fauser, David Sattlegger, and
+Carsten Steger.
+Mvtec ad – a comprehensive real-world
+dataset for unsupervised anomaly detection. In Proceedings
+of the IEEE/CVF Conference on Computer Vision and Pat-
+tern Recognition (CVPR), June 2019. 1, 2, 5, 6, 7, 4
+[6] Paul Bergmann, Michael Fauser, David Sattlegger, and
+Carsten Steger.
+Uninformed students:
+Student-teacher
+anomaly detection with discriminative latent embeddings. In
+Proceedings of the IEEE/CVF Conference on Computer Vi-
+sion and Pattern Recognition (CVPR), June 2020. 2, 5, 7,
+4
+[7] Paul Bergmann, Sindy L¨owe, Michael Fauser, David Sattleg-
+ger, and Carsten Steger. Improving unsupervised defect seg-
+mentation by applying structural similarity to autoencoders.
+Proceedings of the 14th International Joint Conference on
+Computer Vision, Imaging and Computer Graphics Theory
+and Applications, 2019. 2
+[8] Wieland Brendel and Matthias Bethge.
+Approximating
+CNNs with bag-of-local-features models works surprisingly
+well on imagenet. In International Conference on Learning
+Representations, 2019. 2
+[9] Kenneth L. Clarkson. Coresets, sparse greedy approxima-
+tion, and the frank-wolfe algorithm. ACM Trans. Algorithms,
+6(4), Sept. 2010. 2
+[10] Niv Cohen and Yedid Hoshen.
+Sub-image anomaly
+detection with deep pyramid correspondences.
+CoRR,
+abs/2005.02357, 2020. 1, 2, 3, 4, 5, 6, 7, 8
+[11] Sanjoy Dasgupta and Anupam Gupta. An elementary proof
+of a theorem of johnson and lindenstrauss. Random Struc-
+tures & Algorithms, 22(1):60–65, 2003. 4
+[12] Diana Davletshina, Valentyn Melnychuk, Viet Tran, Hitansh
+Singla, Max Berrendorf, Evgeniy Faerman, Michael Fromm,
+and Matthias Schubert. Unsupervised anomaly detection for
+x-ray images, 2020. 1
+[13] Lucas Deecke, Robert Vandermeulen, Lukas Ruff, Stephan
+Mandt, and Marius Kloft.
+Image anomaly detection with
+generative adversarial networks.
+In Michele Berlingerio,
+Francesco Bonchi, Thomas G¨artner, Neil Hurley, and Geor-
+giana Ifrim, editors, Machine Learning and Knowledge Dis-
+covery in Databases, pages 3–17, Cham, 2019. Springer In-
+ternational Publishing. 2
+[14] Thomas Defard, Aleksandr Setkov, Angelique Loesch, and
+Romaric Audigier.
+Padim: A patch distribution model-
+ing framework for anomaly detection and localization. In
+Alberto Del Bimbo, Rita Cucchiara, Stan Sclaroff, Gio-
+vanni Maria Farinella, Tao Mei, Marco Bertini, Hugo Jair
+Escalante, and Roberto Vezzani, editors, Pattern Recogni-
+tion. ICPR International Workshops and Challenges, pages
+475–489, Cham, 2021. Springer International Publishing. 2,
+3, 5, 6, 7, 8, 1, 4
+[15] David Dehaene, Oriel Frigo, S´ebastien Combrexelle, and
+Pierre Eline.
+Iterative energy-based projection on a nor-
+mal data manifold for anomaly localization. In International
+Conference on Learning Representations, 2020. 6, 4
+[16] J. Deng, W. Dong, R. Socher, L. Li, Kai Li, and Li Fei-
+Fei. Imagenet: A large-scale hierarchical image database.
+In 2009 IEEE Conference on Computer Vision and Pattern
+Recognition, pages 248–255, 2009. 2
+[17] Laurent Dinh, Jascha Sohl-Dickstein, and Samy Bengio.
+Density estimation using real NVP.
+In 5th Interna-
+tional Conference on Learning Representations, ICLR 2017,
+Toulon, France, April 24-26, 2017, Conference Track Pro-
+ceedings. OpenReview.net, 2017. 2
+[18] Eleazar Eskin, Andrew Arnold, Michael Prerau, Leonid
+Portnoy, and Sal Stolfo. A Geometric Framework for Un-
+supervised Anomaly Detection, pages 77–101. Springer US,
+Boston, MA, 2002. 2
+[19] Dan Feldman, Matthew Faulkner, and Andreas Krause. Scal-
+able training of mixture models via coresets. In J. Shawe-
+Taylor, R. Zemel, P. Bartlett, F. Pereira, and K. Q. Wein-
+berger, editors, Advances in Neural Information Processing
+Systems, volume 24, pages 2142–2150. Curran Associates,
+Inc., 2011. 2
+[20] Izhak Golan and Ran El-Yaniv. Deep anomaly detection us-
+ing geometric transformations. In S. Bengio, H. Wallach, H.
+Larochelle, K. Grauman, N. Cesa-Bianchi, and R. Garnett,
+editors, Advances in Neural Information Processing Systems,
+volume 31, pages 9758–9769. Curran Associates, Inc., 2018.
+2, 4
+[21] Dong Gong, Lingqiao Liu, Vuong Le, Budhaditya Saha,
+Moussa Reda Mansour, Svetha Venkatesh, and Anton
+van den Hengel. Memorizing normality to detect anomaly:
+Memory-augmented deep autoencoder for unsupervised
+anomaly detection. In Proceedings of the IEEE/CVF Inter-
+national Conference on Computer Vision (ICCV), October
+2019. 2
+[22] Sariel Har-Peled and Akash Kushal. Smaller coresets for k-
+median and k-means clustering. Discrete and Computational
+Geometry, 37:3–19, 12 2007. 2
+[23] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+Deep residual learning for image recognition. In Proceed-
+ings of the IEEE Conference on Computer Vision and Pattern
+Recognition (CVPR), June 2016. 3, 6
+[24] Geoffrey Hinton, Oriol Vinyals, and Jeffrey Dean. Distilling
+the knowledge in a neural network. In NIPS Deep Learning
+and Representation Learning Workshop, 2015. 2
+[25] Chaoqing Huang, Jinkun Cao, Fei Ye, Maosen Li, Ya Zhang,
+and Cewu Lu. Inverse-transform autoencoder for anomaly
+detection. CoRR, abs/1911.10676, 2019. 2, 4
+14326
+
+[26] Yibin Huang, C. Qiu, and K. Yuan. Surface defect saliency
+of magnetic tile. The Visual Computer, 36:85–96, 2018. 2,
+5, 8
+[27] Jeff Johnson, Matthijs Douze, and Herv´e J´egou.
+Billion-
+scale similarity search with gpus. IEEE Transactions on Big
+Data, pages 1–1, 2019. 6, 1
+[28] Andrei Kapishnikov, Tolga Bolukbasi, Fernanda Viegas, and
+Michael Terry. Xrai: Better attributions through regions. In
+Proceedings of the IEEE/CVF International Conference on
+Computer Vision (ICCV), October 2019. 2
+[29] Ki Hyun Kim, Sangwoo Shim, Yongsub Lim, Jongseob Jeon,
+Jeongwoo Choi, Byungchan Kim, and Andre S. Yoon. Rapp:
+Novelty detection with reconstruction along projection path-
+way. In International Conference on Learning Representa-
+tions, 2020. 2
+[30] Durk P Kingma and Prafulla Dhariwal. Glow: Generative
+ﬂow with invertible 1x1 convolutions. In S. Bengio, H. Wal-
+lach, H. Larochelle, K. Grauman, N. Cesa-Bianchi, and R.
+Garnett, editors, Advances in Neural Information Processing
+Systems, volume 31. Curran Associates, Inc., 2018. 2
+[31] Wenqian Liu, Runze Li, Meng Zheng, Srikrishna Karanam,
+Ziyan Wu, Bir Bhanu, Richard J. Radke, and Octavia Camps.
+Towards visually explaining variational autoencoders.
+In
+Proceedings of the IEEE/CVF Conference on Computer Vi-
+sion and Pattern Recognition (CVPR), June 2020. 4
+[32] W. Liu, D. Lian W. Luo, and S. Gao.
+Future frame pre-
+diction for anomaly detection – a new baseline.
+In 2018
+IEEE Conference on Computer Vision and Pattern Recog-
+nition (CVPR), 2018. 5, 8
+[33] Prasanta Chandra Mahalanobis. On the generalized distance
+in statistics. Proceedings of the National Institute of Sciences
+(Calcutta), 2:49–55, 1936. 2
+[34] Ben Mussay, Margarita Osadchy, Vladimir Braverman, Sam-
+son Zhou, and Dan Feldman. Data-independent neural prun-
+ing via coresets. In International Conference on Learning
+Representations, 2020. 2
+[35] Tiago S. Nazar´e,
+Rodrigo Fernandes de Mello,
+and
+Moacir A. Ponti. Are pre-trained cnns good feature extrac-
+tors for anomaly detection in surveillance videos?
+CoRR,
+abs/1811.08495, 2018. 8
+[36] Duc Tam Nguyen, Zhongyu Lou, Michael Klar, and Thomas
+Brox. Anomaly detection with multiple-hypotheses predic-
+tions.
+In Kamalika Chaudhuri and Ruslan Salakhutdinov,
+editors, Proceedings of the 36th International Conference on
+Machine Learning, volume 97 of Proceedings of Machine
+Learning Research, pages 4800–4809. PMLR, 09–15 Jun
+2019. 1
+[37] Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer,
+James Bradbury, Gregory Chanan, Trevor Killeen, Zeming
+Lin, Natalia Gimelshein, Luca Antiga, Alban Desmaison,
+Andreas K¨opf, Edward Yang, Zach DeVito, Martin Raison,
+Alykhan Tejani, Sasank Chilamkurthy, Benoit Steiner, Lu
+Fang, Junjie Bai, and Soumith Chintala. Pytorch: An im-
+perative style, high-performance deep learning library, 2019.
+1
+[38] Pramuditha Perera, Ramesh Nallapati, and Bing Xiang. Oc-
+gan: One-class novelty detection using gans with constrained
+latent representations.
+In Proceedings of the IEEE/CVF
+Conference on Computer Vision and Pattern Recognition
+(CVPR), June 2019. 2
+[39] Stanislav Pidhorskyi, Ranya Almohsen, Donald A. Adjeroh,
+and Gianfranco Doretto. Generative probabilistic novelty de-
+tection with adversarial autoencoders. In Proceedings of the
+32nd International Conference on Neural Information Pro-
+cessing Systems, NIPS’18, page 6823–6834, Red Hook, NY,
+USA, 2018. Curran Associates Inc. 1, 2
+[40] Oliver Rippel, Patrick Mertens, and Dorit Merhof. Model-
+ing the distribution of normal data in pre-trained deep fea-
+tures for anomaly detection. In 2020 25th International Con-
+ference on Pattern Recognition (ICPR), pages 6726–6733,
+2021. 2, 6, 4
+[41] Karsten Roth, Timo Milbich, Samarth Sinha, Prateek Gupta,
+Bjorn Ommer, and Joseph Paul Cohen.
+Revisiting train-
+ing strategies and generalization performance in deep metric
+learning. In Hal Daum´e III and Aarti Singh, editors, Pro-
+ceedings of the 37th International Conference on Machine
+Learning, volume 119 of Proceedings of Machine Learning
+Research, pages 8242–8252. PMLR, 13–18 Jul 2020. 3
+[42] Marco Rudolph, Bastian Wandt, and Bodo Rosenhahn. Same
+same but differnet: Semi-supervised defect detection with
+normalizing ﬂows. In Winter Conference on Applications of
+Computer Vision (WACV), Jan. 2021. 1, 2, 5, 6, 7, 8, 4
+[43] Mohammad Sabokrou, Mohammad Khalooei, Mahmood
+Fathy, and Ehsan Adeli.
+Adversarially learned one-class
+classiﬁer for novelty detection. In Proceedings of the IEEE
+Conference on Computer Vision and Pattern Recognition
+(CVPR), June 2018. 1, 2
+[44] Mayu Sakurada and Takehisa Yairi. Anomaly detection us-
+ing autoencoders with nonlinear dimensionality reduction. In
+Proceedings of the MLSDA 2014 2nd Workshop on Machine
+Learning for Sensory Data Analysis, MLSDA’14, page 4–11,
+New York, NY, USA, 2014. Association for Computing Ma-
+chinery. 1, 2
+[45] Mohammadreza
+Salehi,
+Niousha
+Sadjadi,
+Soroosh
+Baselizadeh, Mohammad Hossein Rohban, and Hamid R.
+Rabiee. Multiresolution knowledge distillation for anomaly
+detection, 2020. 2
+[46] Bernhard Sch¨olkopf, Robert C. Williamson, Alex J. Smola,
+John Shawe-Taylor, and John C. Platt.
+Support vector
+method for novelty detection. In Advances in Neural Infor-
+mation Processing Systems 12, pages 582–588, Cambridge,
+MA, USA, June 2000. Max-Planck-Gesellschaft, MIT Press.
+2
+[47] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D.
+Parikh, and D. Batra. Grad-cam: Visual explanations from
+deep networks via gradient-based localization. In 2017 IEEE
+International Conference on Computer Vision (ICCV), pages
+618–626, 2017. 2
+[48] Ozan Sener and Silvio Savarese. Active learning for convolu-
+tional neural networks: A core-set approach. In International
+Conference on Learning Representations, 2018. 2, 4
+[49] Samarth Sinha, Han Zhang, Anirudh Goyal, Yoshua Ben-
+gio, Hugo Larochelle, and Augustus Odena. Small-GAN:
+Speeding up GAN training using core-sets. In Hal Daum´e
+14327
+
+III and Aarti Singh, editors, Proceedings of the 37th Interna-
+tional Conference on Machine Learning, volume 119 of Pro-
+ceedings of Machine Learning Research, pages 9005–9015.
+PMLR, 13–18 Jul 2020. 3, 4
+[50] David M. J. Tax and Robert P. W. Duin. Support vector data
+description. Machine Learning, 54:45–66, 2004. 2
+[51] Guido Van Rossum and Fred L. Drake. Python 3 Reference
+Manual. CreateSpace, Scotts Valley, CA, 2009. 1
+[52] Shashanka
+Venkataramanan,
+Kuan-Chuan
+Peng,
+Ra-
+jat Vikram Singh, and Abhijit Mahalanobis.
+Attention
+guided anomaly localization in images. In Andrea Vedaldi,
+Horst Bischof, Thomas Brox, and Jan-Michael Frahm,
+editors, Computer Vision – ECCV 2020, pages 485–503,
+Cham, 2020. Springer International Publishing. 2, 5, 6, 8, 4
+[53] Ross Wightman.
+Pytorch image models.
+https :
+/ / github . com / rwightman / pytorch - image -
+models, 2019. 1
+[54] Laurence A. Wolsey and George L. Nemhauser. Integer and
+Combinatorial Optimization. Wiley Series in Discrete Math-
+ematics and Optimization. Wiley, 2014. 4
+[55] Saining Xie, Ross Girshick, Piotr Dollar, Zhuowen Tu, and
+Kaiming He. Aggregated residual transformations for deep
+neural networks.
+In Proceedings of the IEEE Conference
+on Computer Vision and Pattern Recognition (CVPR), July
+2017. 6
+[56] Jihun Yi and Sungroh Yoon. Patch svdd: Patch-level svdd for
+anomaly detection and segmentation. In Proceedings of the
+Asian Conference on Computer Vision (ACCV), November
+2020. 1, 2, 5, 6, 4
+[57] Sergey Zagoruyko and Nikos Komodakis. Wide residual net-
+works. In Edwin R. Hancock Richard C. Wilson and William
+A. P. Smith, editors, Proceedings of the British Machine Vi-
+sion Conference (BMVC), pages 87.1–87.12. BMVA Press,
+September 2016. 3, 1, 6
+[58] Shuangfei Zhai, Yu Cheng, Weining Lu, and Zhongfei
+Zhang. Deep structured energy based models for anomaly
+detection. In Maria Florina Balcan and Kilian Q. Weinberger,
+editors, Proceedings of The 33rd International Conference
+on Machine Learning, volume 48 of Proceedings of Machine
+Learning Research, pages 1100–1109, New York, New York,
+USA, 20–22 Jun 2016. PMLR. 4
+[59] Zhou Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simon-
+celli. Image quality assessment: from error visibility to struc-
+tural similarity.
+IEEE Transactions on Image Processing,
+13(4):600–612, 2004. 2
+[60] Bo Zong, Qi Song, Martin Renqiang Min, Wei Cheng, Cris-
+tian Lumezanu, Daeki Cho, and Haifeng Chen. Deep autoen-
+coding gaussian mixture model for unsupervised anomaly
+detection. In International Conference on Learning Repre-
+sentations, 2018. 2
+14328

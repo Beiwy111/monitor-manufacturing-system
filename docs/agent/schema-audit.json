@@ -1,0 +1,4204 @@
+{
+  "after_sales_action_plan": [
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "responsible_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "due_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "estimated_cost",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "approval_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "execution_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_content",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "after_sales_case": [
+    {
+      "column": "case_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "delivery_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "quality_inspection_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "contact_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "contact_phone",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "problem_description",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "attachment_urls",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "problem_type",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "case_level",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "trace_result",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "handle_result",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "service_user_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "opened_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "processing_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "resolved_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "closed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "assignee_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "sla_deadline",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "urgency_level",
+      "type": "varchar",
+      "nullable": "YES"
+    }
+  ],
+  "after_sales_closure": [
+    {
+      "column": "closure_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "recheck_result",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "recheck_passed",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "customer_confirmed",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "actual_cost",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "satisfaction_score",
+      "type": "int",
+      "nullable": "YES"
+    },
+    {
+      "column": "responsibility",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "improvement_measures",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "closed_remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "root_cause",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "root_department",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "five_why_json",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "after_sales_collaboration_task": [
+    {
+      "column": "task_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "task_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "analysis_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "department_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "title",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "content",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "priority",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "result",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    }
+  ],
+  "after_sales_generated_task": [
+    {
+      "column": "task_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "task_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "task_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "task_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "after_sales_plan": [
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "trace_summary",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "plan_detail",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "owner_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "expected_finish_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "estimated_cost",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "parts_json",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_opinion",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "approval_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "approved_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "after_sales_rca_analysis": [
+    {
+      "column": "analysis_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "analysis_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "algorithm_version",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "model_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "top_cause",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "top_department",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "top_score",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "data_completeness",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "estimated_loss",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "conclusion",
+      "type": "text",
+      "nullable": "YES"
+    },
+    {
+      "column": "confirmed_cause",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "confirmed_department",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "confirm_remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "confirmed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "snapshot_json",
+      "type": "longtext",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "after_sales_task": [
+    {
+      "column": "task_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "task_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "task_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "title",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "assignee",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "due_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "started_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "completed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "after_sales_triage": [
+    {
+      "column": "triage_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "triage_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "case_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "category",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "category_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "escalation_score",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "risk_level",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "need_rca",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "model_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "reason_json",
+      "type": "longtext",
+      "nullable": "NO"
+    },
+    {
+      "column": "action_json",
+      "type": "longtext",
+      "nullable": "NO"
+    },
+    {
+      "column": "summary",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "snapshot_json",
+      "type": "longtext",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "andon_alarm": [
+    {
+      "column": "alarm_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "alarm_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "dispatch_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "alarm_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "alarm_level",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "alarm_description",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "alarm_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "reported_by",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "reported_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "received_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "received_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "closed_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "closed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "close_result",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "assistant_order_draft_v2": [
+    {
+      "column": "id",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "owner_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "session_id",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "owner_role",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "version",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "fields_json",
+      "type": "longtext",
+      "nullable": "NO"
+    },
+    {
+      "column": "result_json",
+      "type": "longtext",
+      "nullable": "NO"
+    },
+    {
+      "column": "product_fingerprint",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "expires_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_request",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_hash",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "attendance_record": [
+    {
+      "column": "record_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "user_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "employee_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "real_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "department",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "attendance_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "check_in_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "check_out_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "barcode_rule": [
+    {
+      "column": "rule_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "rule_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "business_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "prefix",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "date_pattern",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "serial_length",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "current_serial",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "bom": [
+    {
+      "column": "bom_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "parent_material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "child_material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "loss_rate",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "version_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "effective_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "expire_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "cost_settlement": [
+    {
+      "column": "settlement_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "settlement_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "source_type",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "source_id",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "cost_reason",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "labor_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "quality_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "other_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "total_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "settlement_period",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "settlement_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "confirmed_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "confirmed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "exported_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "customer_order": [
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "customer_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "customer_contact",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_phone",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "order_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "required_delivery_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "order_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "audit_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "audit_user_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "audit_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "audit_opinion",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "customer_order_item": [
+    {
+      "column": "order_item_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "product_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "specification",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "unit",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "unit_price",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "line_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "delivery_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "item_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "delivery_order": [
+    {
+      "column": "delivery_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "delivery_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "delivery_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "delivery_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "logistics_company",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "logistics_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "receiver_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "receiver_phone",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "receiver_address",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "delivery_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "shipped_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "dispatch_task": [
+    {
+      "column": "dispatch_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "dispatch_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "step_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "operator_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "assigned_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "accepted_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "assigned_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "assigned_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "accepted_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "equipment": [
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_type",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "workshop",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "workstation",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "manufacturer",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "model",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "purchase_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_maintenance_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "equipment_maintenance_record": [
+    {
+      "column": "maintenance_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "maintenance_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "alarm_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "maintenance_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "fault_description",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "maintenance_content",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "start_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "end_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "downtime_minutes",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "maintenance_result",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "maintainer_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "cost_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "finance_collection_log": [
+    {
+      "column": "log_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "order_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "note",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "operator",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "finance_payment": [
+    {
+      "column": "payment_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "customer_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "contract_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "discount_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "refund_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "tax_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "receivable_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "received_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "planned_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "actual_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "payment_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "inventory": [
+    {
+      "column": "inventory_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "warehouse_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "warehouse_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "location_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "quantity_on_hand",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "quantity_reserved",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "quantity_available",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "inventory_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_transaction_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "inventory_barcode": [
+    {
+      "column": "barcode_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "barcode_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "inventory_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "remaining_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "barcode_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "related_work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "related_purchase_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "inventory_scan_log": [
+    {
+      "column": "scan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "scan_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "barcode_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "scan_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "warehouse_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "location_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "business_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "result_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "message",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "handled_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "handled_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "inventory_transaction": [
+    {
+      "column": "transaction_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "transaction_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "inventory_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "transaction_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "warehouse_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "location_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "related_purchase_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "related_work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "handled_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "handled_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "material": [
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "specification",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "image_url",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "product_summary",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "ports",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "sort_order",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "unit",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "safety_stock",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "standard_cost",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "supplier_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "material_batch": [
+    {
+      "column": "batch_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "batch_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "produced_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "received_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "nonconforming_product": [
+    {
+      "column": "nonconforming_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "nonconforming_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspection_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_report_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "defect_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "defect_description",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "severity",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "handle_method",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "handle_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "registered_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "registered_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "handled_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "handled_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "operation_log": [
+    {
+      "column": "log_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "user_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "module_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "operation_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "business_table",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "business_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "operation_content",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "ip_address",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "result_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "error_message",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "operated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "permission": [
+    {
+      "column": "permission_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "role_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "permission_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "permission_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "resource_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "resource_path",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "parent_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "sort_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "process_route": [
+    {
+      "column": "route_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "route_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "route_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "version_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "process_step": [
+    {
+      "column": "step_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "route_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "step_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "step_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "step_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "standard_work_hours",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "standard_equipment_type",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "quality_required",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "prod_downtime_reason": [
+    {
+      "column": "reason_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "stat_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "reason_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "reason_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "downtime_minutes",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "occurrence_count",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "prod_hourly_metric": [
+    {
+      "column": "metric_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "stat_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "stat_hour",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "planned_output",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "actual_output",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "qualified_qty",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "unqualified_qty",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "alarm_count",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "prod_line_station": [
+    {
+      "column": "station_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "station_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "station_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "line_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "sort_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "station_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "current_qty",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "throughput_per_hour",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_order_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "alarm_flag",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "prod_shift_capacity": [
+    {
+      "column": "capacity_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "stat_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "team_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "team_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "leader_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_qty",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "actual_qty",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "yield_rate",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "rank_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "production_plan": [
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "source_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_start_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "planned_end_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "priority",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "planner_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "approved_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "approved_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "version_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "parent_plan_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "adjust_reason",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "scheduling_mode",
+      "type": "varchar",
+      "nullable": "YES"
+    }
+  ],
+  "production_plan_history": [
+    {
+      "column": "history_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "version_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "action_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "reason",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "snapshot_json",
+      "type": "mediumtext",
+      "nullable": "YES"
+    },
+    {
+      "column": "operator_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "YES"
+    }
+  ],
+  "production_plan_item": [
+    {
+      "column": "plan_item_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "order_item_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "planned_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "planned_start_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_end_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "item_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "production_plan_schedule": [
+    {
+      "column": "schedule_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "step_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "step_no",
+      "type": "int",
+      "nullable": "YES"
+    },
+    {
+      "column": "step_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "workshop",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "equipment_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_quantity",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_start",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_end",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "standard_hours",
+      "type": "decimal",
+      "nullable": "YES"
+    },
+    {
+      "column": "sort_no",
+      "type": "int",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "YES"
+    }
+  ],
+  "purchase_order": [
+    {
+      "column": "purchase_order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "purchase_order_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "supplier_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "supplier_contact",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "supplier_phone",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "purchase_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "expected_arrival_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "total_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "purchaser_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "approved_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "approved_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "purchase_order_item": [
+    {
+      "column": "purchase_order_item_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "purchase_order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "received_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "unit",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "unit_price",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "line_amount",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "item_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "purchase_requirement": [
+    {
+      "column": "requirement_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "required_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "stock_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "on_purchase_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "shortage_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "suggested_purchase_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "priority",
+      "type": "int",
+      "nullable": "YES"
+    },
+    {
+      "column": "expected_arrival_date",
+      "type": "date",
+      "nullable": "YES"
+    },
+    {
+      "column": "purchase_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "supplier_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "supplier_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "YES"
+    }
+  ],
+  "purchase_requirement_source": [
+    {
+      "column": "source_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "requirement_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "customer_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_order_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_order_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "source_type",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "required_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "shortage_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "YES"
+    }
+  ],
+  "quality_inspection": [
+    {
+      "column": "inspection_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspection_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "work_report_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "batch_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "inspection_category",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspection_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "sample_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "qualified_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "unqualified_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspection_result",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspection_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspector_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspected_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "quality_inspection_item": [
+    {
+      "column": "inspection_item_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "inspection_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "item_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "item_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "standard_value",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "measured_value",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "unit",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "result",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "defect_level",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "sort_order",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "role": [
+    {
+      "column": "role_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "role_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "role_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "role_description",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "shift_schedule": [
+    {
+      "column": "schedule_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "schedule_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "user_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "employee_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "real_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "shift_type",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "workshop",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_by",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "supplier": [
+    {
+      "column": "supplier_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "supplier_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "supplier_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "contact_person",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "contact_phone",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "contact_email",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "address",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "supply_materials",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "YES"
+    }
+  ],
+  "sys_menu": [
+    {
+      "column": "menu_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "menu_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "menu_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "parent_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "menu_level",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "api_path",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "route_path",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "business_table",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "icon",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "sort_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "sys_notification": [
+    {
+      "column": "notification_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "receiver_role",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "title",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "content",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "level",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "business_type",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "business_id",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "target_path",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "read_status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "sys_role_menu": [
+    {
+      "column": "id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "role_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "menu_id",
+      "type": "bigint",
+      "nullable": "NO"
+    }
+  ],
+  "user": [
+    {
+      "column": "user_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "role_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "username",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "password_hash",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "real_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "employee_no",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "phone",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "email",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "department",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "customer_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "shipping_address",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "last_login_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "warehouse_location": [
+    {
+      "column": "location_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "zone_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "location_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "location_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "grid_rows",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "grid_cols",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "sort_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "warehouse_location_slot": [
+    {
+      "column": "slot_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "location_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "slot_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "row_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "col_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "capacity",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "occupied",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_name",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "inventory_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "warehouse_zone": [
+    {
+      "column": "zone_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "zone_code",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "zone_name",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "warehouse_code",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "description",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "sort_no",
+      "type": "int",
+      "nullable": "NO"
+    },
+    {
+      "column": "status",
+      "type": "tinyint",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "work_order": [
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "plan_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "plan_item_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "material_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "route_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "qualified_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "unqualified_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "planned_start_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "planned_end_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "actual_start_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "actual_end_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "created_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "released_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "released_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "work_progress": [
+    {
+      "column": "progress_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "dispatch_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "progress_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "progress_percent",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "completed_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "current_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "progress_description",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "recorded_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "recorded_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ],
+  "work_report": [
+    {
+      "column": "report_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "report_no",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_order_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "dispatch_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "step_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "operator_id",
+      "type": "bigint",
+      "nullable": "NO"
+    },
+    {
+      "column": "equipment_id",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "report_date",
+      "type": "date",
+      "nullable": "NO"
+    },
+    {
+      "column": "start_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "end_time",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "completed_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "qualified_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "unqualified_quantity",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "work_hours",
+      "type": "decimal",
+      "nullable": "NO"
+    },
+    {
+      "column": "report_status",
+      "type": "varchar",
+      "nullable": "NO"
+    },
+    {
+      "column": "confirmed_by",
+      "type": "bigint",
+      "nullable": "YES"
+    },
+    {
+      "column": "confirmed_at",
+      "type": "datetime",
+      "nullable": "YES"
+    },
+    {
+      "column": "remark",
+      "type": "varchar",
+      "nullable": "YES"
+    },
+    {
+      "column": "created_at",
+      "type": "datetime",
+      "nullable": "NO"
+    },
+    {
+      "column": "updated_at",
+      "type": "datetime",
+      "nullable": "NO"
+    }
+  ]
+}

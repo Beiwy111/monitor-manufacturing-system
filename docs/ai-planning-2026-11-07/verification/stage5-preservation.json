@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-08T09:46:58.566771+00:00",
+  "baseline_files": 663,
+  "existing_backend_frontend_source_files": 638,
+  "changed_existing_business_files": [],
+  "changed_existing_agent_inventory_docs": [
+    "backend/assistant/agents/catalog.yaml",
+    "backend/assistant/agents/README.md",
+    "backend/assistant/agents/prompts/README.md",
+    "backend/assistant/agents/workflows/README.md"
+  ],
+  "unexpected_changes": [],
+  "missing_files": [],
+  "private_runtime_env_ignored": true,
+  "secret_matches_in_visible_artifacts": [],
+  "followup_client_date": "2026-11-09",
+  "followup_checked_existing_source_files": 654,
+  "followup_changed_existing_source_files": []
+}

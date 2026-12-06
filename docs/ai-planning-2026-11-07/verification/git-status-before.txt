@@ -1,0 +1,127 @@
+ D AGENTS.md
+ M README.md
+ M backend/app.log
+ M backend/pom.xml
+ M backend/src/main/java/com/upc/computer/ai/action/AgentActionExecutionService.java
+ M backend/src/main/java/com/upc/computer/ai/action/AgentAuditService.java
+ M backend/src/main/java/com/upc/computer/assistant/AssistantTextFormatter.java
+ M backend/src/main/java/com/upc/computer/common/GlobalExceptionHandler.java
+ M backend/src/main/java/com/upc/computer/config/AiClient.java
+ M backend/src/main/java/com/upc/computer/config/AssistantProperties.java
+ M backend/src/main/java/com/upc/computer/controller/MesController.java
+ M backend/src/main/java/com/upc/computer/controller/QualityController.java
+ M backend/src/main/java/com/upc/computer/mapper/CustomerPortalMapper.java
+ M backend/src/main/java/com/upc/computer/mapper/SystemNotificationMapper.java
+ M backend/src/main/java/com/upc/computer/mapper/WorkReportMapper.java
+ M backend/src/main/java/com/upc/computer/service/MesDispatchRecommendService.java
+ M backend/src/main/java/com/upc/computer/service/MesPlannerAgentService.java
+ M backend/src/main/java/com/upc/computer/service/MesPlannerSchedulingService.java
+ M backend/src/main/java/com/upc/computer/service/MesSnapshotService.java
+ M backend/src/main/java/com/upc/computer/service/MesStatusMapper.java
+ M backend/src/main/java/com/upc/computer/service/MesWorkflowService.java
+ M backend/src/main/java/com/upc/computer/service/OrderOcrService.java
+ M backend/src/main/java/com/upc/computer/service/ProductionWorkshopCatalog.java
+ M backend/src/main/java/com/upc/computer/service/QualityService.java
+ M backend/src/main/java/com/upc/computer/service/RoleWorkbenchDashboardService.java
+ M backend/src/main/java/com/upc/computer/service/SystemNotificationService.java
+ M backend/src/main/java/com/upc/computer/service/YoloVisionClient.java
+ M backend/src/main/java/com/upc/computer/service/impl/CustomerPortalServiceImpl.java
+ M backend/src/main/java/com/upc/computer/service/impl/EquipmentServiceImpl.java
+ M backend/src/main/java/com/upc/computer/service/impl/MesDashboardServiceImpl.java
+ M backend/src/main/java/com/upc/computer/service/impl/PurchaseServiceImpl.java
+ M backend/src/main/java/com/upc/computer/service/impl/QualityServiceImpl.java
+ M backend/src/main/java/com/upc/computer/service/impl/RoleWorkbenchDashboardServiceImpl.java
+ M backend/src/main/java/com/upc/computer/task/MesDashboardLiveTask.java
+ M backend/src/main/resources/application-ai.yml
+ M backend/src/main/resources/application.yaml
+ M backend/src/test/java/com/upc/computer/assistant/AssistantTextFormatterTest.java
+ M backend/src/test/java/com/upc/computer/service/SystemNotificationServiceTest.java
+ M frontend/index.html
+ D frontend/picture/storage.mp4
+ D "frontend/picture/\347\263\273\347\273\237\351\246\226\351\241\265\347\225\214\351\235\242\350\247\206\351\242\221.mp4"
+ M frontend/src/api/mes.js
+ M frontend/src/api/quality.js
+ M frontend/src/components/assistant/AssistantWidget.vue
+ M frontend/src/components/board/WorkshopScene3D.vue
+ M frontend/src/components/brand/BrandLogo.vue
+ M frontend/src/components/chat/ChatBubble.vue
+ M frontend/src/components/chat/ChatComposer.vue
+ M frontend/src/components/home/MesUiPreviewSection.vue
+ M frontend/src/components/mes/PlannerAgentWorkspace.vue
+ M frontend/src/components/mes/SchedulingCalcEnginePanel.vue
+ M frontend/src/components/mes/SchedulingThoughtPanel.vue
+ M frontend/src/components/mes/SmartDispatchDialog.vue
+ M frontend/src/components/planner/PlanGanttChart.vue
+ M frontend/src/components/production/OperatorProcessWorkbench.vue
+ M frontend/src/components/quality/QcFiveStepWorkbench.vue
+ M frontend/src/components/quality/SmartVisionWorkbench.vue
+ M frontend/src/components/ruoyi/TagsView.vue
+ M frontend/src/composables/useGlobalBusinessMonitor.js
+ M frontend/src/composables/usePlannerAgent.js
+ M frontend/src/composables/useRoleWorkbenchDashboard.js
+ M frontend/src/composables/useSchedulingCalcEngine.js
+ M frontend/src/composables/useSchedulingFlow.js
+ M frontend/src/composables/useWorkbenchLayout.js
+ M frontend/src/composables/useWorkshopScene.js
+ M frontend/src/composables/workshopOperators.js
+ M frontend/src/config/fpInspectionStations.js
+ M frontend/src/constants/brand.js
+ M frontend/src/constants/workbenchLayout.js
+ M frontend/src/constants/workbenchTheme.js
+ M frontend/src/main.js
+ M frontend/src/utils/factorySceneLayout.js
+ M frontend/src/utils/planMetrics.js
+ M frontend/src/utils/workbenchCharts.js
+ M frontend/src/views/dashboard/admin/AdminDashboard.vue
+ M frontend/src/views/dashboard/aftersale/AftersaleDashboard.vue
+ M frontend/src/views/dashboard/cost/CostDashboard.vue
+ M frontend/src/views/dashboard/device/DeviceDashboard.vue
+ M frontend/src/views/dashboard/operator/OperatorDashboard.vue
+ M frontend/src/views/dashboard/planner/PlannerDashboard.vue
+ M frontend/src/views/device/EquipmentMesh.js
+ M frontend/src/views/device/FactoryScene.vue
+ M frontend/src/views/login/LoginView.vue
+ M frontend/src/views/order/OrderAiScreenshotView.vue
+ M frontend/src/views/production/DispatchView.vue
+ M frontend/src/views/production/PlanView.vue
+ M frontend/src/views/production/ReportView.vue
+ M frontend/src/views/quality/DefectView.vue
+ M frontend/src/views/quality/InspectionView.vue
+ M frontend/src/views/system/BoardView.vue
+ M frontend/src/views/warehouse/InboundView.vue
+ M frontend/src/views/warehouse/WarehouseInboundHub.vue
+ D project.config.json
+ D project.private.config.json
+ M sql/fixes/clear_gantt_schedules.sql
+ M sql/fixes/clear_production_plan_gantt.sql
+ M sql/fixes/fix_new_product_process_steps.sql
+ M sql/fixes/fix_purchase_workbench_menu.sql
+?? .playwright-mcp/
+?? backend/quality-course-run.log
+?? backend/src/main/java/com/upc/computer/config/FrontendStaticResourceConfig.java
+?? backend/src/main/java/com/upc/computer/config/VisionImageUtil.java
+?? backend/src/main/java/com/upc/computer/controller/MiniprogramAssetController.java
+?? backend/src/main/java/com/upc/computer/service/MesResourceOccupancyService.java
+?? backend/src/test/java/com/upc/computer/ai/action/AgentAuditServiceTest.java
+?? backend/src/test/java/com/upc/computer/controller/MiniprogramAssetControllerSecurityTest.java
+?? backend/src/test/java/com/upc/computer/service/EquipmentHealthBoundaryTest.java
+?? backend/src/test/java/com/upc/computer/service/MesStatusMapperLocaleTest.java
+?? backend/src/test/java/com/upc/computer/service/MesWorkflowBoundaryTest.java
+?? backend/src/test/java/com/upc/computer/service/MesWorkflowInboundQtyTest.java
+?? backend/src/test/java/com/upc/computer/service/MesWorkflowInventoryIssueTest.java
+?? backend/src/test/java/com/upc/computer/service/ProductionWorkshopCatalogTest.java
+?? course-report/
+?? "frontend/picture/OIP (1).webp"
+?? frontend/picture/OIP.webp
+?? frontend/picture/banner-S74Pro.jpg
+?? frontend/picture/banner.png
+?? "frontend/picture/\347\233\233\350\211\262D75\357\274\210banner\357\274\211.jpg"
+?? frontend/src/components/mes/DispatchDerivationChain.vue
+?? frontend/src/composables/useDispatchDerivation.js
+?? frontend/src/utils/assistantText.js
+?? frontend/src/utils/visionImage.js
+?? performance/
+?? sql/fixes/add_nonconforming_recheck_method.sql
+?? sql/fixes/seed_aftersale_trace_chain.sql
+?? sql/migrations/restore_board_and_qc_demo.sql
+?? sql/migrations/restore_half_seed_orders.sql

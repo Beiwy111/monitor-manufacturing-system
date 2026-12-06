@@ -2,6 +2,28 @@
   <div class="isc-scene">
     <canvas ref="canvasRef" class="isc-scene__canvas" />
 
+    <div class="isc-alarm-hud" :class="{ 'isc-alarm-hud--active': activeAlarms.length }">
+      <button class="isc-alarm-hud__trigger" @click.stop="alarmPanelOpen = !alarmPanelOpen">
+        <span class="isc-alarm-hud__lamp" />
+        <span><strong>安灯报警</strong><small>{{ activeAlarms.length ? `未关闭 ${activeAlarms.length} 条` : '当前无未关闭报警' }}</small></span>
+        <b>{{ activeAlarms.length }}</b>
+      </button>
+      <div v-if="alarmPanelOpen" class="isc-alarm-hud__panel" @click.stop>
+        <header><strong>{{ activeAlarms.length ? '当前报警' : '最近已关闭' }}</strong><span>{{ activeAlarms.length ? '实时定位' : '报警记录' }}</span></header>
+        <button
+          v-for="alarm in alarmPanelItems"
+          :key="alarm.alarmId"
+          class="isc-alarm-row"
+          @click="focusAlarm(alarm)"
+        >
+          <i :class="`is-${String(alarm.alarmLevel || 'GENERAL').toLowerCase()}`" />
+          <span><strong>{{ alarm.equipmentName || alarm.equipmentCode }}</strong><small>{{ alarm.alarmDescription || '未填写报警描述' }}</small></span>
+          <time>{{ formatAlarmTime(alarm.reportedAt) }}</time>
+        </button>
+        <p v-if="!alarmPanelItems.length" class="isc-alarm-empty">暂无安灯报警记录</p>
+      </div>
+    </div>
+
     <!-- 悬浮设备标签 -->
     <div class="isc-scene__labels">
       <div
@@ -10,14 +32,17 @@
         class="isc-eq-tag"
         :class="[
           `isc-eq-tag--${item.level}`,
-          { 'isc-eq-tag--active': selectedId === item.id }
+          {
+            'isc-eq-tag--active': selectedId === item.id,
+            'isc-eq-tag--alarm': item.activeAlarmCount > 0
+          }
         ]"
         :style="{ left: item.x + 'px', top: item.y + 'px', opacity: item.visible ? 1 : 0 }"
         @click.stop="selectEq(item.id)"
       >
-        <span class="isc-eq-tag__dot" :style="{ background: item.statusColor }" />
-        <span class="isc-eq-tag__code">{{ item.code }}</span>
-        <span class="isc-eq-tag__status">{{ item.statusCn }}</span>
+        <span class="isc-eq-tag__dot" :style="{ background: item.levelColor }" />
+        <span class="isc-eq-tag__name">{{ item.name }}</span>
+        <span v-if="item.activeAlarmCount" class="isc-eq-tag__alarm">{{ item.activeAlarmCount }}</span>
         <span class="isc-eq-tag__score" :style="{ color: item.levelColor }">{{ item.score }}</span>
       </div>
     </div>
@@ -27,7 +52,7 @@
       <aside v-if="selectedEq" class="isc-detail" @click.stop>
         <header class="isc-detail__head">
           <div>
-            <span class="isc-detail__eyebrow">设备实时档案</span>
+            <span class="isc-detail__eyebrow">设备健康档案</span>
             <h3>{{ selectedEq.equipmentName || '未命名设备' }}</h3>
             <p>{{ selectedEq.equipmentCode || '—' }}</p>
           </div>
@@ -42,12 +67,6 @@
 
         <section class="isc-detail__status">
           <div>
-            <span>运行状态</span>
-            <strong :style="{ color: STATUS_COLOR[selectedEq.status] || '#52c1a2' }">
-              {{ STATUS_CN[selectedEq.status] || selectedEq.status || '未知' }}
-            </strong>
-          </div>
-          <div>
             <span>健康评分</span>
             <strong :style="{ color: HEALTH_COLOR[selectedEq.healthLevel] || '#3dd68c' }">
               {{ selectedEq.healthScore ?? selectedEq.score ?? '—' }}
@@ -60,6 +79,18 @@
           <div><span>近7日报警</span><strong :class="{ 'is-danger': Number(selectedEq.alarm7d) > 0 }">{{ selectedEq.alarm7d ?? 0 }}</strong></div>
           <div><span>距上次保养</span><strong>{{ selectedEq.daysSinceMaint ?? '—' }}<small>天</small></strong></div>
           <div><span>近30日维修</span><strong>{{ selectedEq.faultCount30d ?? 0 }}</strong></div>
+        </section>
+
+        <section class="isc-detail__alarms" :class="{ 'has-alarm': selectedEq.activeAlarmCount > 0 }">
+          <header><span>当前安灯报警</span><strong>{{ selectedEq.activeAlarmCount || 0 }}</strong></header>
+          <div v-if="selectedEq.activeAlarms?.length" class="isc-detail__alarm-list">
+            <article v-for="alarm in selectedEq.activeAlarms" :key="alarm.alarmId">
+              <div><b>{{ alarm.alarmLevelCn || alarm.alarmLevel }}</b><time>{{ formatAlarmTime(alarm.reportedAt) }}</time></div>
+              <p>{{ alarm.alarmDescription || '未填写报警描述' }}</p>
+              <small>{{ alarm.alarmStatusCn || alarm.alarmStatus }}</small>
+            </article>
+          </div>
+          <p v-else class="isc-detail__alarm-ok">当前无未关闭安灯报警</p>
         </section>
 
         <section class="isc-health-basis">
@@ -120,7 +151,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import {
@@ -129,10 +160,9 @@ import {
   createBufferRack,
   createAgvMesh,
   createWorkstationPad,
-  STATUS_COLOR,
   HEALTH_COLOR
 } from './EquipmentMesh.js'
-import { fetchEquipmentHealth } from '@/api/business'
+import { fetchAlarmViews, fetchEquipmentHealth } from '@/api/business'
 import {
   buildEquipmentPositions,
   buildStageZones,
@@ -148,6 +178,14 @@ const labelItems = ref([])
 const selectedEq = ref(null)
 const selectedId = ref(null)
 const equipList = ref([])
+const alarmList = ref([])
+const alarmPanelOpen = ref(false)
+
+const activeAlarms = computed(() => alarmList.value.filter((alarm) => alarm.alarmStatus !== 'CLOSED'))
+const alarmPanelItems = computed(() => {
+  const source = activeAlarms.value.length ? activeAlarms.value : alarmList.value.filter((alarm) => alarm.alarmStatus === 'CLOSED')
+  return source.slice(0, 5)
+})
 
 let renderer, scene, camera, controls, animId, timer = null
 let introFrameId = null
@@ -155,8 +193,6 @@ let introPlayed = false
 let introRunning = false
 const meshMap = new Map()
 let layoutMap = {}
-
-const STATUS_CN = { RUNNING: '运行', IDLE: '空闲', FAULT: '故障', MAINTAINING: '维保', SCRAPPED: '报废' }
 
 function getPos(code) { return layoutMap[code] || null }
 function rebuildLayout(list) { layoutMap = buildEquipmentPositions(list) }
@@ -175,6 +211,21 @@ function selectEq(id) {
   const eq = equipList.value.find((e) => e.equipmentId === id)
   selectedEq.value = eq ? enrichEq(eq) : null
   if (selectedEq.value) emit('select', selectedEq.value)
+}
+
+function formatAlarmTime(value) {
+  if (!value) return '—'
+  return String(value).replace('T', ' ').slice(5, 16)
+}
+
+function focusAlarm(alarm) {
+  if (!alarm?.equipmentId) return
+  selectEq(alarm.equipmentId)
+  const eq = equipList.value.find((item) => item.equipmentId === alarm.equipmentId)
+  const pos = eq ? getPos(eq.equipmentCode) : null
+  if (pos && camera && controls) {
+    flyTo(new THREE.Vector3(pos.x, 7, pos.z + 9), new THREE.Vector3(pos.x, 0, pos.z))
+  }
 }
 
 function closeDetail() {
@@ -294,7 +345,7 @@ function buildIndustrialInfrastructure() {
     v.position.set(agv.x - 1.2 + i * 1.2, 0, agv.z)
     scene.add(v)
   }
-  addZoneLabel(agv.x, agv.z - agv.d / 2 - 0.5, agv.label, 0xff8f00)
+  addZoneLabel(agv.x, agv.z + agv.d / 2 + 0.75, agv.label, 0xff8f00)
 }
 
 function buildZone(zone) {
@@ -314,31 +365,59 @@ function buildZone(zone) {
   fill.rotation.x = -Math.PI / 2
   fill.position.set(zone.x, -0.495, zone.z)
   scene.add(fill)
-  addZoneLabel(zone.x, zone.z - hd - 0.45, `${zone.order}. ${zone.name}`, zone.color)
+  addZoneLabel(zone.x, zone.z + hd + 0.75, `${zone.order}. ${zone.name}`, zone.color)
 }
 
 function addZoneLabel(x, z, text, colorHex) {
   const cv = document.createElement('canvas')
-  cv.width = 512
-  cv.height = 64
+  cv.width = 1024
+  cv.height = 180
   const ctx = cv.getContext('2d')
   const hex = new THREE.Color(colorHex).getHexString()
-  ctx.fillStyle = `#${hex}33`
-  ctx.fillRect(0, 0, 512, 64)
+
+  ctx.shadowColor = 'rgba(15, 39, 71, 0.22)'
+  ctx.shadowBlur = 20
+  ctx.shadowOffsetY = 8
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.98)'
+  ctx.beginPath()
+  ctx.roundRect(18, 18, 988, 144, 18)
+  ctx.fill()
+
+  ctx.shadowColor = 'transparent'
   ctx.strokeStyle = `#${hex}`
-  ctx.lineWidth = 2
-  ctx.strokeRect(1, 1, 510, 62)
+  ctx.lineWidth = 8
+  ctx.beginPath()
+  ctx.roundRect(18, 18, 988, 144, 18)
+  ctx.stroke()
   ctx.fillStyle = `#${hex}`
-  ctx.font = 'bold 26px "Microsoft YaHei", sans-serif'
+  ctx.fillRect(18, 18, 18, 144)
+
+  ctx.fillStyle = '#172b4d'
+  ctx.font = '700 56px "Microsoft YaHei", sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(text, 256, 32)
+  ctx.fillText(text, 520, 90)
+
+  const texture = new THREE.CanvasTexture(cv)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.minFilter = THREE.LinearFilter
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+  const boardMaterial = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  })
   const board = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.6, 0.45),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, side: THREE.DoubleSide })
+    new THREE.PlaneGeometry(5.2, 0.92),
+    boardMaterial
   )
-  board.position.set(x, 0.55, z)
-  board.rotation.x = -0.15
+  board.position.set(x, -0.45, z)
+  board.rotation.x = -Math.PI / 2
+  board.renderOrder = 4
   scene.add(board)
 }
 
@@ -358,21 +437,24 @@ function placeEquipments(list) {
     const pos = getPos(eq.equipmentCode)
     if (!pos) return
     if (meshMap.has(eq.equipmentCode)) {
-      meshMap.get(eq.equipmentCode).updateStatus(eq.status)
+      const entry = meshMap.get(eq.equipmentCode)
+      entry.updateVisual(eq.healthLevel, eq.activeAlarmCount > 0)
+      entry.group.position.set(pos.x, 0, pos.z)
+      entry.group.rotation.y = pos.rotY ?? 0
       return
     }
     const pad = createWorkstationPad(2.1, 1.7)
     pad.position.set(pos.x, 0, pos.z)
     scene.add(pad)
 
-    const { group, updateStatus } = createEquipmentMesh(eq)
+    const { group, updateVisual } = createEquipmentMesh(eq)
     group.position.set(pos.x, 0, pos.z)
     group.rotation.y = pos.rotY ?? 0
     group.scale.setScalar(1.75)
     group.userData = { equipmentId: eq.equipmentId, equipmentCode: eq.equipmentCode }
     group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } })
     scene.add(group)
-    meshMap.set(eq.equipmentCode, { group, updateStatus })
+    meshMap.set(eq.equipmentCode, { group, updateVisual })
   })
 
   if (selectedId.value) {
@@ -506,15 +588,13 @@ function updateLabels() {
     const v = new THREE.Vector3(pos.x, anchorY, pos.z).project(camera)
     const x = (v.x * 0.5 + 0.5) * W
     const y = (-v.y * 0.5 + 0.5) * H
-    const cardW = 48
+    const cardW = 70
     const cardH = 28
     return {
       id: eq.equipmentId,
-      code: eq.equipmentCode,
-      name: eq.equipmentName,
+      name: eq.equipmentName || eq.equipmentCode || '未命名设备',
       stageName: enriched.stageName,
       workshopName: enriched.workshopName,
-      statusCn: eq.statusCn || STATUS_CN[eq.status] || eq.status,
       score: eq.healthScore ?? '—',
       runHours: eq.runHours,
       alarm7d: eq.alarm7d,
@@ -523,7 +603,7 @@ function updateLabels() {
       advice: eq.advice,
       level: (eq.healthLevel ?? 'GOOD').toLowerCase(),
       levelColor: HEALTH_COLOR[eq.healthLevel] ?? '#3dd68c',
-      statusColor: STATUS_COLOR[eq.status] ?? '#52c1a2',
+      activeAlarmCount: eq.activeAlarmCount || 0,
       x: x - cardW,
       y: y - cardH,
       visible: v.z < 1 && x > 60 && x < W - 60 && y > 30 && y < H - 30
@@ -551,10 +631,13 @@ let resizeObserver = null
 
 async function loadData() {
   try {
-    const res = await fetchEquipmentHealth()
-    const list = Array.isArray(res) ? res : (res.data ?? [])
-    equipList.value = list
-    if (scene) placeEquipments(list)
+    const [healthRes, alarmRes] = await Promise.all([
+      fetchEquipmentHealth(),
+      fetchAlarmViews({ silent: true })
+    ])
+    const list = Array.isArray(healthRes) ? healthRes : (healthRes.data ?? [])
+    const alarms = Array.isArray(alarmRes) ? alarmRes : (alarmRes.data ?? [])
+    syncEquipments(list, alarms)
   } catch { /* ignore */ }
 }
 
@@ -595,10 +678,23 @@ onUnmounted(() => {
 
 watch(autoRotate, (v) => { if (controls) controls.autoRotate = v })
 
-function syncEquipments(list) {
+function syncEquipments(list, alarms = []) {
   if (!Array.isArray(list) || !list.length) return
-  equipList.value = list
-  if (scene) placeEquipments(list)
+  alarmList.value = Array.isArray(alarms)
+    ? alarms.slice().sort((a, b) => String(b.reportedAt || '').localeCompare(String(a.reportedAt || '')))
+    : []
+  const merged = list.map((eq) => {
+    const equipmentAlarms = alarmList.value.filter((alarm) => alarm.equipmentId === eq.equipmentId)
+    const active = equipmentAlarms.filter((alarm) => alarm.alarmStatus !== 'CLOSED')
+    return {
+      ...eq,
+      activeAlarms: active,
+      activeAlarmCount: active.length,
+      urgentAlarmCount: active.filter((alarm) => alarm.alarmLevel === 'URGENT').length
+    }
+  })
+  equipList.value = merged
+  if (scene) placeEquipments(merged)
 }
 
 defineExpose({ syncEquipments })
@@ -662,8 +758,7 @@ defineExpose({ syncEquipments })
   flex-shrink: 0;
 }
 
-.isc-eq-tag__code { font-weight: 700; color: #001b3f; }
-.isc-eq-tag__status { color: #909399; font-size: 9px; }
+.isc-eq-tag__name { font-weight: 700; color: #001b3f; }
 .isc-eq-tag__score { font-weight: 700; margin-left: 2px; }
 
 .isc-detail {
@@ -672,8 +767,8 @@ defineExpose({ syncEquipments })
   right: 14px;
   bottom: 52px;
   z-index: 8;
-  width: 300px;
-  padding: 18px;
+  width: min(380px, calc(100% - 56px));
+  padding: 22px;
   overflow: auto;
   color: #334155;
   background: rgba(255, 255, 255, 0.96);
@@ -692,7 +787,7 @@ defineExpose({ syncEquipments })
 
 .isc-detail__eyebrow {
   color: #3b82f6;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.6px;
 }
@@ -700,7 +795,7 @@ defineExpose({ syncEquipments })
 .isc-detail__head h3 {
   margin: 5px 0 2px;
   color: #0f2747;
-  font-size: 18px;
+  font-size: 22px;
   line-height: 1.35;
 }
 
@@ -708,15 +803,15 @@ defineExpose({ syncEquipments })
   margin: 0;
   color: #94a3b8;
   font-family: Consolas, monospace;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .isc-detail__close {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border: 1px solid #e2e8f0;
   border-radius: 7px;
   background: #f8fafc;
@@ -738,11 +833,11 @@ defineExpose({ syncEquipments })
   align-items: center;
   gap: 8px;
   margin: 16px 0 12px;
-  padding: 10px 12px;
+  padding: 13px 15px;
   border-radius: 8px;
   background: #f1f5f9;
   color: #64748b;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .isc-detail__location i {
@@ -754,7 +849,7 @@ defineExpose({ syncEquipments })
 
 .isc-detail__status {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
@@ -762,7 +857,7 @@ defineExpose({ syncEquipments })
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px;
+  padding: 16px;
   border: 1px solid #e8edf4;
   border-radius: 8px;
   background: #fff;
@@ -772,47 +867,47 @@ defineExpose({ syncEquipments })
 .isc-detail__grid span,
 .isc-detail__advice > span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .isc-detail__status strong {
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
 }
 
 .isc-detail__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .isc-detail__grid > div {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 12px;
+  padding: 15px;
   border: 1px solid #e8edf4;
   border-radius: 8px;
 }
 
 .isc-detail__grid strong {
   color: #0f2747;
-  font-size: 17px;
+  font-size: 21px;
 }
 
 .isc-detail__grid small {
   margin-left: 2px;
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
 }
 
 .isc-detail__grid .is-danger { color: #ef4444; }
 
 .isc-health-basis {
-  margin-top: 10px;
-  padding: 12px;
+  margin-top: 12px;
+  padding: 15px;
   border: 1px solid #dce6f2;
   border-radius: 8px;
   background: #f8fbff;
@@ -834,35 +929,35 @@ defineExpose({ syncEquipments })
 
 .isc-health-basis__head > span {
   color: #0f2747;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .isc-health-basis__head > strong {
   color: #2563eb;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .isc-health-basis__rows {
   display: grid;
-  gap: 7px;
-  padding: 9px 0;
+  gap: 10px;
+  padding: 12px 0;
 }
 
 .isc-health-basis__rows span {
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .isc-health-basis__rows small {
   margin-left: 4px;
   color: #94a3b8;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .isc-health-basis__rows strong {
   color: #dc2626;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .isc-health-basis__result {
@@ -873,19 +968,19 @@ defineExpose({ syncEquipments })
 .isc-health-basis__result span {
   color: #64748b;
   font-family: Consolas, monospace;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .isc-health-basis__result strong {
   color: #0f2747;
-  font-size: 14px;
+  font-size: 17px;
   white-space: nowrap;
 }
 
 .isc-health-rules {
   margin-top: 9px;
   color: #64748b;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .isc-health-rules summary {
@@ -900,8 +995,8 @@ defineExpose({ syncEquipments })
 }
 
 .isc-detail__advice {
-  margin-top: 10px;
-  padding: 12px;
+  margin-top: 12px;
+  padding: 15px;
   border-left: 3px solid #f59e0b;
   border-radius: 4px 8px 8px 4px;
   background: #fffbeb;
@@ -910,7 +1005,7 @@ defineExpose({ syncEquipments })
 .isc-detail__advice p {
   margin: 6px 0 0;
   color: #475569;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -957,5 +1052,134 @@ defineExpose({ syncEquipments })
   color: #909399;
   cursor: default;
   padding-left: 4px;
+}
+.isc-alarm-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 9;
+  width: 292px;
+}
+
+.isc-alarm-hud__trigger {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dbe4ec;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  color: #334155;
+  text-align: left;
+  cursor: pointer;
+}
+
+.isc-alarm-hud__trigger > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+.isc-alarm-hud__trigger strong { color: #17324d; font-size: 12px; }
+.isc-alarm-hud__trigger small { color: #7b8b9b; font-size: 10px; }
+.isc-alarm-hud__trigger b { min-width: 24px; color: #64748b; font-size: 18px; text-align: center; }
+
+.isc-alarm-hud__lamp {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #52b788;
+  box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.13);
+}
+
+.isc-alarm-hud--active .isc-alarm-hud__trigger { border-color: rgba(239, 68, 68, 0.55); }
+.isc-alarm-hud--active .isc-alarm-hud__trigger b { color: #dc2626; }
+.isc-alarm-hud--active .isc-alarm-hud__lamp {
+  background: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);
+  animation: isc-alarm-pulse 1.15s ease-out infinite;
+}
+
+.isc-alarm-hud__panel {
+  margin-top: 7px;
+  padding: 10px;
+  border: 1px solid #dbe4ec;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+}
+
+.isc-alarm-hud__panel > header {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 2px 8px;
+  color: #243b53;
+  font-size: 11px;
+}
+.isc-alarm-hud__panel > header span { color: #94a3b8; font-size: 9px; }
+
+.isc-alarm-row {
+  display: grid;
+  grid-template-columns: 7px 1fr auto;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-top: 1px solid #edf2f7;
+  background: transparent;
+  color: #475569;
+  text-align: left;
+  cursor: pointer;
+}
+.isc-alarm-row:hover { background: #f8fafc; }
+.isc-alarm-row i { width: 6px; height: 6px; margin-top: 4px; border-radius: 50%; background: #f59e0b; }
+.isc-alarm-row i.is-urgent { background: #ef4444; }
+.isc-alarm-row > span { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.isc-alarm-row strong { color: #1e3a56; font-size: 10px; }
+.isc-alarm-row small { overflow: hidden; color: #64748b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.isc-alarm-row time { color: #94a3b8; font-size: 8px; white-space: nowrap; }
+.isc-alarm-empty { margin: 12px 0 6px; color: #94a3b8; font-size: 10px; text-align: center; }
+
+.isc-eq-tag--alarm {
+  border-color: #ef4444 !important;
+  background: #fff7f7 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.13), 0 4px 12px rgba(185, 28, 28, 0.2) !important;
+  animation: isc-tag-alarm 1.2s ease-in-out infinite alternate;
+}
+.isc-eq-tag__alarm {
+  min-width: 15px;
+  height: 15px;
+  border-radius: 8px;
+  background: #ef4444;
+  color: #fff;
+  font: 700 9px/15px sans-serif;
+  text-align: center;
+}
+
+.isc-detail__alarms {
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid #dfe8e5;
+  border-radius: 9px;
+  background: #f7fbf9;
+}
+.isc-detail__alarms.has-alarm { border-color: #fecaca; background: #fff7f7; }
+.isc-detail__alarms > header { display: flex; align-items: center; justify-content: space-between; }
+.isc-detail__alarms > header span { color: #526879; font-size: 12px; font-weight: 700; }
+.isc-detail__alarms > header strong { color: #52a58a; font-size: 20px; }
+.isc-detail__alarms.has-alarm > header strong { color: #dc2626; }
+.isc-detail__alarm-list article { margin-top: 9px; padding-top: 9px; border-top: 1px solid #fee2e2; }
+.isc-detail__alarm-list article > div { display: flex; justify-content: space-between; }
+.isc-detail__alarm-list b { color: #dc2626; font-size: 11px; }
+.isc-detail__alarm-list time, .isc-detail__alarm-list small { color: #94a3b8; font-size: 10px; }
+.isc-detail__alarm-list p { margin: 6px 0; color: #475569; font-size: 12px; line-height: 1.5; }
+.isc-detail__alarm-ok { margin: 10px 0 0; color: #659789; font-size: 12px; }
+
+@keyframes isc-alarm-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.42); }
+  100% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); }
+}
+@keyframes isc-tag-alarm {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
 }
 </style>

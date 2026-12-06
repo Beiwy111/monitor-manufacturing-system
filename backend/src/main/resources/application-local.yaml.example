@@ -2,3 +2,11 @@
 spring:
   datasource:
     password: your_mysql_password_here
+
+# Required: generate a unique random signing secret (32+ bytes) locally.
+MES_JWT_SECRET: ""
+DEEPSEEK_API_KEY: ""
+DEEPSEEK_FINANCE_API_KEY: ""
+AI_API_KEY: ""
+QWEN_API_KEY: ""
+ASSISTANT_DEEPSEEK_API_KEY: ""

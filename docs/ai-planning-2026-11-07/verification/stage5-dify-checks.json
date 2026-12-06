@@ -1,0 +1,180 @@
+{
+  "checked_at": "2026-11-08T09:45:33.447974+00:00",
+  "plugin": "langgenius/agent:0.0.51@3c6c32e593b33476cb52f4e5aaf1bf23e1c71b3d07ba64d40690e0dbce3a7e34",
+  "published_apps": {
+    "KNOWLEDGE": {
+      "app_id": "6224d5ee-bd56-4ad3-a77e-a0f5eea1e447",
+      "name": "MES 共享知识工具（第五阶段）",
+      "tool_id": "62bad1ad-0a38-4988-9603-01f876582fa6",
+      "published_version": "2026-11-08 09:27:38.017568",
+      "node_count": 7,
+      "graph_matches_local": null,
+      "secret_names": [
+        "KNOWLEDGE_API_KEY"
+      ]
+    },
+    "ORDER": {
+      "app_id": "b9f177c3-e232-4367-9401-36f7e237fdff",
+      "name": "MES 订单计划Agent（第五阶段）",
+      "tool_id": "c121be83-23dd-4c15-a2b8-0494746435a9",
+      "published_version": "2026-11-08 09:43:31.223118",
+      "node_count": 9,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    },
+    "SUPPLY": {
+      "app_id": "1cd78b75-ed86-4589-bf38-75b337104a15",
+      "name": "MES 采购库存Agent（第五阶段）",
+      "tool_id": "8bc9f8cd-1d66-4e2a-85dc-394973bb93fc",
+      "published_version": "2026-11-08 09:43:31.506598",
+      "node_count": 9,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    },
+    "PRODUCTION": {
+      "app_id": "90aceeba-bed6-434a-9945-931bb809721a",
+      "name": "MES 生产调度Agent（第五阶段）",
+      "tool_id": "eeba6610-b847-4433-af6b-15a1b6eeff09",
+      "published_version": "2026-11-08 09:43:31.719439",
+      "node_count": 9,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    },
+    "QUALITY": {
+      "app_id": "728429ed-ad64-43fc-8433-018b74a66725",
+      "name": "MES 质量检测Agent（第五阶段）",
+      "tool_id": "c03bc38d-fa42-40e3-8009-451c737a59f6",
+      "published_version": "2026-11-08 09:43:31.939845",
+      "node_count": 9,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    },
+    "EQUIPMENT": {
+      "app_id": "a86a9204-d860-4116-b258-3fda12f92566",
+      "name": "MES 设备保障Agent（第五阶段）",
+      "tool_id": "2473a42b-da92-4d2e-ab9e-b88dc855ad11",
+      "published_version": "2026-11-08 09:43:32.164187",
+      "node_count": 9,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    },
+    "AFTERSALES": {
+      "app_id": "850e0f0d-3e72-4dbd-b23d-dd64319ef155",
+      "name": "MES 售后追溯Agent（第五阶段）",
+      "tool_id": "d37cdf7b-9d61-4508-b1dc-483ab5eb9465",
+      "published_version": "2026-11-08 09:43:32.401093",
+      "node_count": 9,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    },
+    "SUP": {
+      "app_id": "82cda4ca-f087-48c6-9f1b-f8004e55fd4d",
+      "name": "MES 总协调Agent（第五阶段）",
+      "tool_id": null,
+      "published_version": "2026-11-08 09:43:32.616468",
+      "node_count": 8,
+      "graph_matches_local": true,
+      "secret_names": [
+        "ROLE_API_KEY"
+      ]
+    }
+  },
+  "shared_knowledge_run": {
+    "status": "succeeded",
+    "mode_used": "graph_assisted",
+    "graph_status": "MATCHES",
+    "graph_path_count": 3
+  },
+  "quality_isolated_agent_node": {
+    "status": "succeeded",
+    "scope": "ISOLATED_AGENT_NODE_PUBLIC_KNOWLEDGE_ONLY_NO_BUSINESS_RUN",
+    "public_knowledge_calls": 1,
+    "tool_statuses": [
+      "success"
+    ],
+    "graph_assisted_in_tool_output": true
+  },
+  "real_order_end_to_end": {
+    "status": "SUCCEEDED_LOCAL_READONLY_PREVIEW",
+    "client_date": "2026-11-09",
+    "order_pk": "101",
+    "transaction_read_only_verified": true,
+    "business_evidence_coverage": "PARTIAL",
+    "mes_entry_enabled": false,
+    "runs": [
+      {
+        "scenario": "core",
+        "workflow_run_id": "a9fd84a6-5746-4280-a419-57469b458e72",
+        "status": "succeeded",
+        "elapsed_seconds": 31.044048821000615,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "completed_roles": [
+          "ORDER",
+          "SUPPLY",
+          "PRODUCTION"
+        ],
+        "result_ref_count": 3,
+        "query_ref_count": 5,
+        "remaining_delivery_qty_recorded": "200",
+        "shippable_qty": null,
+        "all_precise_material_shortages_unknown": true,
+        "checked_at": "2026-11-09T09:46:36.083369900+08:00",
+        "knowledge_explanation_roles": []
+      },
+      {
+        "scenario": "extended",
+        "workflow_run_id": "65325903-0361-4336-9db6-1fa6279c3d4a",
+        "status": "succeeded",
+        "elapsed_seconds": 62.8122225630068,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "completed_roles": [
+          "ORDER",
+          "SUPPLY",
+          "PRODUCTION",
+          "QUALITY",
+          "EQUIPMENT",
+          "AFTERSALES"
+        ],
+        "result_ref_count": 6,
+        "query_ref_count": 5,
+        "remaining_delivery_qty_recorded": "200",
+        "shippable_qty": null,
+        "all_precise_material_shortages_unknown": true,
+        "checked_at": "2026-11-09T09:48:46.826415500+08:00",
+        "knowledge_explanation_roles": [
+          "QUALITY",
+          "EQUIPMENT",
+          "AFTERSALES"
+        ]
+      }
+    ],
+    "boundary_live_checks_passed": 9
+  },
+  "supervisor_invalid_input": {
+    "status": "EXPECTED_REJECTION",
+    "workflow_run_id": "90d115cf-0b17-464b-93b0-4133c07ef47c",
+    "rejected_at": "validate_input",
+    "reason": "Invalid run reference; create a scoped preview run first",
+    "agent_or_business_http_reached": false
+  },
+  "extended_quality_knowledge_call": {
+    "status": "success",
+    "quality_workflow_run_id": "f6772ce1-4e14-4a06-9a45-876a0453f892",
+    "tool": "public_display_knowledge",
+    "graph_assisted": true,
+    "graph_matches": true,
+    "business_source_supported": false
+  }
+}

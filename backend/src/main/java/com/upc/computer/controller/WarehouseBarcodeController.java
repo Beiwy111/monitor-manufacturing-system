@@ -58,8 +58,8 @@ public class WarehouseBarcodeController {
 
     @PostMapping("/barcode/scan")
     public Result<Object> scan(@RequestBody Map<String, Object> body,
-                               @RequestParam(required = false, defaultValue = "system") String operator) {
-        return Result.success(warehouseBarcodeService.scanBarcode(body != null ? body : Map.of(), operator));
+                               @RequestAttribute(com.upc.computer.config.CoreBusinessAccessInterceptor.SESSION_ATTRIBUTE) com.upc.computer.dto.LoginResponse session) {
+        return Result.success(warehouseBarcodeService.scanBarcode(body != null ? body : Map.of(), session.getUsername()));
     }
 
     @GetMapping("/barcode/list")

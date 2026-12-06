@@ -7,6 +7,13 @@
         title="入库任务由质检员检验合格后自动生成。确认入库前请选择库位图上的空闲储位，入库后库位图将实时更新。"
         style="margin-bottom: 12px"
       />
+      <el-alert
+        v-if="!mes.pendingInbound.length"
+        type="warning"
+        :closable="false"
+        title="当前没有待入库任务。若质检刚通过仍看不到，请点击右上角刷新或稍候重进本页（系统会自动补齐已通过的成品质检）。"
+        style="margin-bottom: 12px"
+      />
       <el-table
         :data="mes.pendingInbound"
         border
@@ -40,6 +47,7 @@
       </el-alert>
     </template>
     <template #detail-extra>
+      <el-alert v-if="selected?.verificationRequired" type="warning" :closable="false" :title="selected.verificationHint" />
       <div v-if="selected?.status === '待入库'" class="inbound-slot">
         <div class="inbound-slot__head">
           <span class="inbound-slot__label">存放库位</span>
@@ -54,7 +62,7 @@
         type="primary"
         size="small"
         :loading="confirming"
-        :disabled="!selectedSlot"
+        :disabled="!selectedSlot || selected.verificationRequired"
         @click="confirm"
       >确认入库</el-button>
       <el-button v-if="selected" type="danger" size="small" plain @click="removeInbound(selected)">删除任务</el-button>
@@ -63,7 +71,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useMesStore } from '@/stores/mes'
@@ -91,6 +99,10 @@ const rows = computed(() => detailRows(selected.value, [
 
 watch(selected, () => {
   selectedSlot.value = ''
+})
+
+onMounted(() => {
+  mes.hydrateFromApi({ force: true }).catch(() => {})
 })
 
 async function confirm() {

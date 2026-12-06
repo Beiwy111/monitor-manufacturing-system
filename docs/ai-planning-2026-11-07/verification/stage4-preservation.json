@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-11-08T08:51:37.840913+00:00",
+  "baseline_source_files": 627,
+  "changed_baseline_files": [],
+  "private_env_ignored": {
+    "backend/assistant/deploy/.env.local": true,
+    "backend/assistant/deploy/.env.knowledge.local": true,
+    "backend/assistant/deploy/.env.neo4j.local": true
+  },
+  "mes_flags": {
+    "ASSISTANT_V2_ENABLED": "false",
+    "ASSISTANT_V2_KNOWLEDGE_ENABLED": "false"
+  },
+  "secret_value_matches_in_visible_artifacts": [],
+  "scope": "Existing backend/src and frontend/src from start-of-stage hash baseline; unrelated pre-existing git changes retained."
+}

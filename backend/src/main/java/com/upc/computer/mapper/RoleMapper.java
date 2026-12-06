@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 
 @Mapper
 public interface RoleMapper {
+    /** Shared current read: assignments can proceed together, role changes wait. */
+    @Select("SELECT role_id,role_code,role_name,role_description,status,created_at,updated_at FROM role WHERE role_id=#{roleId} FOR SHARE")
+    @Options(useCache=false,flushCache=Options.FlushCachePolicy.TRUE)
+    Role lockForAssignment(Long roleId);
 
     // 查询所有角色
     @Select("SELECT role_id, role_code, role_name, role_description, status, created_at, updated_at FROM role")

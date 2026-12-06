@@ -16,6 +16,7 @@ export const MENU_PATH_MAP = {
   'order:orderItem': '/order/list',
   'order:delivery': '/delivery/list',
   'production:plan': '/production/plan',
+  'production:commandCenter': '/production/command-center',
   'production:planItem': '/production/plan',
   'production:route': '/production/process-setup',
   'production:step': '/production/process-setup',
@@ -118,6 +119,7 @@ export const BOARD_PATH = '/system/board'
 /** 仅生产主管可访问的路由 */
 export const MANAGER_ONLY_PATHS = new Set([
   BOARD_PATH,
+  '/production/command-center',
   '/production/work-order',
   '/production/dispatch',
   '/production/shift-calendar'
@@ -188,6 +190,7 @@ const ROLE_MENU_EXTRAS = {
   manager: {
     production: [
       { menuId: 9041, menuName: '生产调度大屏', path: BOARD_PATH },
+      { menuId: 9048, menuName: '智能制造运营大屏', path: '/production/command-center' },
       { menuId: 9042, menuName: '生产工单', path: '/production/work-order' },
       { menuId: 9043, menuName: '工单派工', path: '/production/dispatch' },
       { menuId: 9044, menuName: '生产进度', path: '/production/progress' },
@@ -673,7 +676,7 @@ function mergeAdminExtras(menus) {
 }
 
 /** 各角色登录后的默认首页（功能工作台；智能对话从侧栏进入） */
-export const CHAT_PATH = '/chat'
+export const CHAT_PATH = '/assistant'
 const ROLE_HOME_PATH = {
   admin: '/dashboard/admin',
   manager: BOARD_PATH,

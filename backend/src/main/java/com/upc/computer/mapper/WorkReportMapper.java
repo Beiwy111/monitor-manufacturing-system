@@ -10,6 +10,11 @@ import java.time.LocalDateTime;
 @Mapper
 public interface WorkReportMapper {
 
+    // The dispatch row serializes this request. Locking a missing report would take an
+    // InnoDB gap lock and deadlock independent dispatches inserting new report numbers.
+    @Select("SELECT * FROM work_report WHERE report_no = #{reportNo}")
+    WorkReport getByNo(String reportNo);
+
     // 查询所有报工
     @Select("SELECT report_id, report_no, work_order_id, dispatch_id, step_id, operator_id, equipment_id, report_date, start_time, end_time, completed_quantity, qualified_quantity, unqualified_quantity, work_hours, report_status, confirmed_by, confirmed_at, remark, created_at, updated_at FROM work_report ORDER BY created_at DESC, report_id DESC")
     public ArrayList<WorkReport> reportList();
@@ -18,8 +23,8 @@ public interface WorkReportMapper {
     @Select("SELECT report_id, report_no, work_order_id, dispatch_id, step_id, operator_id, equipment_id, report_date, start_time, end_time, completed_quantity, qualified_quantity, unqualified_quantity, work_hours, report_status, confirmed_by, confirmed_at, remark, created_at, updated_at FROM work_report WHERE report_id = #{reportId}")
     public WorkReport getReportById(Long reportId);
 
-    // 新增报工
-    @Insert("INSERT INTO work_report (report_id, report_no, work_order_id, dispatch_id, step_id, operator_id, equipment_id, report_date, start_time, end_time, completed_quantity, qualified_quantity, unqualified_quantity, work_hours, report_status, confirmed_by, confirmed_at, remark, created_at, updated_at) VALUES (#{reportId}, #{reportNo}, #{workOrderId}, #{dispatchId}, #{stepId}, #{operatorId}, #{equipmentId}, #{reportDate}, #{startTime}, #{endTime}, #{completedQuantity}, #{qualifiedQuantity}, #{unqualifiedQuantity}, #{workHours}, #{reportStatus}, #{confirmedBy}, #{confirmedAt}, #{remark}, #{createdAt}, #{updatedAt})")
+    // 新增报工（不写 report_id，交给数据库自增）
+    @Insert("INSERT INTO work_report (report_no, work_order_id, dispatch_id, step_id, operator_id, equipment_id, report_date, start_time, end_time, completed_quantity, qualified_quantity, unqualified_quantity, work_hours, report_status, confirmed_by, confirmed_at, remark, created_at, updated_at) VALUES (#{reportNo}, #{workOrderId}, #{dispatchId}, #{stepId}, #{operatorId}, #{equipmentId}, #{reportDate}, #{startTime}, #{endTime}, #{completedQuantity}, #{qualifiedQuantity}, #{unqualifiedQuantity}, #{workHours}, #{reportStatus}, #{confirmedBy}, #{confirmedAt}, #{remark}, #{createdAt}, #{updatedAt})")
     @Options(useGeneratedKeys = true, keyProperty = "reportId")
     public void insertReport(WorkReport report);
 

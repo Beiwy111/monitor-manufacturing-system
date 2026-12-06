@@ -11,12 +11,12 @@ export function register(data) {
   return request.post('/auth/register', data)
 }
 
-export function getUserInfo() {
-  return request.get('/auth/userInfo')
+export function getUserInfo(config) {
+  return request.get('/auth/userInfo', config)
 }
 
-export function getMenus() {
-  return request.get('/auth/menus')
+export function getMenus(config) {
+  return request.get('/auth/menus', config)
 }
 
 export function logout(token) {

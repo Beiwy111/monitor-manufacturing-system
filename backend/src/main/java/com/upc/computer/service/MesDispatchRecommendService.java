@@ -16,6 +16,13 @@ import java.util.stream.Collectors;
  */
 @Service
 public class MesDispatchRecommendService {
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private CoreReviewVersions reviewVersions;
+
+
+    static boolean isUnavailableForProduction(Equipment equipment) {
+        return equipment == null || Set.of("FAULT", "MAINTENANCE", "MAINTAINING", "SCRAPPED")
+                .contains(Objects.toString(equipment.getStatus(), ""));
+    }
 
     private static final List<String> ACTIVE_DISPATCH_STATUS = List.of(
             "ASSIGNED", "ACCEPTED", "PRODUCING", "RUNNING");
@@ -85,11 +92,21 @@ public class MesDispatchRecommendService {
      * 单笔计划智能派工推荐。
      */
     public Map<String, Object> generateRecommendations(String planNo) {
+        return recommend(planNo, false, Map.of(), Set.of(), false);
+    }
+
+    /** Assistant-only read preview; draft plans are never published here. */
+    public Map<String,Object> previewAssignments(String planNo, Map<String,String> overrides, Set<String> excluded, boolean idleOnly) {
+        return recommend(planNo, true, overrides, excluded, idleOnly);
+    }
+
+    private Map<String,Object> recommend(String planNo, boolean draftPreview, Map<String,String> overrides, Set<String> excluded, boolean idleOnly) {
+        String revision=reviewVersions!=null?reviewVersions.current():null;
         ProductionPlan plan = findPlanByNo(planNo);
         if (plan == null) {
             throw new BusinessException("计划不存在：" + planNo);
         }
-        if (!List.of("SUBMITTED", "EXECUTING").contains(plan.getPlanStatus())) {
+        if (!(draftPreview ? List.of("DRAFT","PUBLISHED","SUBMITTED","EXECUTING") : List.of("SUBMITTED","EXECUTING")).contains(plan.getPlanStatus())) {
             throw new BusinessException("计划状态不允许派工推荐，请确认计划已提交生产主管");
         }
 
@@ -106,16 +123,84 @@ public class MesDispatchRecommendService {
         }
 
         int planQty = resolvePlanQty(plan, materialId);
-        List<User> operators = activeOperators();
-        List<DispatchTask> allDispatches = openDispatches(dispatchTaskMapper.dispatchList());
-        List<Equipment> allEquipment = equipmentMapper.equipmentList();
-
         String workOrderNo = wo != null ? wo.getWorkOrderNo() : "待生成";
+        List<User> operators = activeOperators();
+        List<Equipment> allEquipment = equipmentMapper.equipmentList();
+        final var routeSteps=steps;
+        List<Map<String,Object>> recommendations = ProductionCalculationProgress.stage("dispatch_match","岗位、负载与设备匹配",()->assignmentRows(routeSteps,planQty,planNo,workOrderNo,draftPreview,overrides,excluded,idleOnly),v->"已生成 "+v.size()+" 道工序的初步安排；未下发");
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("planId", planNo);
+        result.put("workOrderId", workOrderNo);
+        result.put("planStatus", plan.getPlanStatus());
+        result.put("productModel", orderProductModel(plan.getSourceOrderId()));
+        result.put("planQuantity", planQty);
+        result.put("recommendations", recommendations);
+        result.put("hasWorkOrder", wo != null);
+        if (reviewVersions!=null) {reviewVersions.requireCurrent(revision);result.put("reviewVersion",revision);}
+        result.put("summary", String.format("计划 %s 共 %d 道工序，已生成智能派工推荐",
+                planNo, recommendations.size()));
+        result.put("productionStageCount", ProductionWorkshopCatalog.PRODUCTION_STAGES.size());
+        result.put("schedulingSteps", buildDispatchSchedulingSteps(planNo, planQty, steps,
+                operators, allEquipment, recommendations, wo));
+        result.put("evidenceBase", buildDispatchEvidenceBase(planNo, planQty, steps,
+                operators, allEquipment, recommendations, wo));
+        Map<String, Object> validation = ProductionCalculationProgress.stage("dispatch_validate","校验人员与设备冲突",()->validateRecommendations(planNo, recommendations),v->Boolean.TRUE.equals(v.get("canSubmit"))?"校验通过，等待人工确认":"存在冲突，不能下发");
+        attachConflictHints(recommendations, (List<Map<String, Object>>) validation.get("conflicts"));
+        result.put("validation", validation);
+        result.put("canSubmit", validation.get("canSubmit"));
+        return result;
+    }
+
+    /** A read-only order-based resource study. No synthetic plan, work order, reservation or dispatch. */
+    public Map<String,Object> previewOrderAssignments(String orderNo,int quantity) {
+        if(quantity<=0)throw new BusinessException(400,"请明确本次新增生产数量");
+        CustomerOrder order=customerOrderMapper.customerOrderList().stream().filter(o->orderNo.equals(o.getOrderNo()))
+            .findFirst().orElseThrow(()->new BusinessException(404,"订单不存在："+orderNo));
+        if(!Set.of("APPROVED","PLAN_PENDING").contains(order.getAuditStatus()))
+            throw new BusinessException(409,"订单当前状态不允许新增生产初排");
+        var items=customerOrderItemMapper.orderItemList().stream().filter(i->Objects.equals(order.getOrderId(),i.getOrderId())).toList();
+        if(items.size()!=1 || items.get(0).getMaterialId()==null)throw new BusinessException(409,"订单需明确唯一产品明细后才能初排");
+        var item=items.get(0);
+        Long route=processRouteMapper.routeList().stream().filter(r->item.getMaterialId().equals(r.getMaterialId()))
+            .map(ProcessRoute::getRouteId).findFirst().orElseThrow(()->new BusinessException(409,"产品缺少关联工艺路线"));
+        var steps=ProductionWorkshopCatalog.resolveProductionStepsForRoute(route,processStepMapper.stepList());
+        if(steps.isEmpty())throw new BusinessException(409,"工艺路线没有可用工序");
+        var rows=assignmentRows(steps,quantity,"","",true,Map.of(),Set.of(),false);
+        rows.forEach(r->{r.remove("planId");r.remove("workOrderId");});
+        var validation=validateAssignmentRows(rows,quantity);
+        attachConflictHints(rows,(List<Map<String,Object>>)validation.get("conflicts"));
+        return Map.of("orderId",orderNo,"plannedQty",quantity,"recommendations",rows,"validation",validation,"canSubmit",false,
+            "note","人员和设备按当前岗位、在手任务初排；未锁定班次或资源，未生成计划、工单或派工。需先确认可行生产计划，保存后重新校验并确认下发。");
+    }
+
+    private List<Map<String,Object>> assignmentRows(List<ProcessStep> steps,int planQty,String planNo,String workOrderNo,
+            boolean draftPreview,Map<String,String> overrides,Set<String> excluded,boolean idleOnly) {
+        if (draftPreview) {
+            Set<String> actualSteps = steps.stream().map(ProcessStep::getStepName).collect(Collectors.toSet());
+            if (!actualSteps.containsAll(overrides.keySet())) throw new BusinessException("指定工序不属于该计划工艺路线");
+            Set<String> names = activeOperators().stream().map(User::getUsername).collect(Collectors.toSet());
+            if (!names.containsAll(excluded) || !names.containsAll(overrides.values()))
+                throw new BusinessException("调整条件包含未知或非在岗操作员，请先查询人员名单");
+        }
+        List<User> operators = ProductionCalculationProgress.stage("dispatch_people","读取操作员与岗位",()->activeOperators(),v->"已核对 "+v.size()+" 个在岗账号的岗位");
+        List<DispatchTask> allDispatches = ProductionCalculationProgress.stage("dispatch_load","读取在手任务",()->openDispatches(dispatchTaskMapper.dispatchList()),v->"核对 "+v.size()+" 条未关闭任务；区分排队和正在生产");
+        List<Equipment> allEquipment = ProductionCalculationProgress.stage("dispatch_equipment","读取设备状态",()->equipmentMapper.equipmentList(),v->"读取 "+v.size()+" 台设备及状态");
+
         List<Map<String, Object>> recommendations = new ArrayList<>();
         Set<Long> reservedOperatorIds = new HashSet<>();
 
         for (ProcessStep step : steps) {
-            OperatorPick pick = pickOperator(step, operators, allDispatches, reservedOperatorIds);
+            List<User> eligible = operators.stream().filter(u -> !excluded.contains(u.getUsername()))
+                    .filter(u -> !idleOnly || countActiveLoad(u.getUserId(), allDispatches) == 0).toList();
+            OperatorPick pick = pickOperator(step, eligible, allDispatches, reservedOperatorIds);
+            if (overrides.containsKey(step.getStepName())) {
+                User chosen = eligible.stream().filter(u -> overrides.get(step.getStepName()).equals(u.getUsername()))
+                    .findFirst().orElseThrow(() -> new BusinessException("指定人员被排除或已有任务，不符合本轮空闲限制"));
+                OperatorWorkshopCatalog.ensureOperatorWorkshopMatch(chosen, step);
+                pick = new OperatorPick(chosen.getUserId(),chosen.getUsername(),chosen.getRealName(),chosen.getDepartment(),
+                    "按用户调整；已核对工序岗位与实际任务",countActiveLoad(chosen.getUserId(),allDispatches),countHistory(chosen.getUserId(),allDispatches));
+            }
             if (pick.userId() != null) {
                 reservedOperatorIds.add(pick.userId());
             }
@@ -140,29 +225,19 @@ public class MesDispatchRecommendService {
             row.put("department", pick.department());
             row.put("activeLoad", pick.activeLoad());
             row.put("historyCount", pick.historyCount());
+            if (draftPreview) {
+                User chosen = operators.stream().filter(u -> Objects.equals(u.getUsername(), row.get("recommendedOperator"))).findFirst().orElse(null);
+                int load = chosen == null ? 0 : countActiveLoad(chosen.getUserId(),allDispatches);
+                row.put("activeLoad", load);
+                row.put("availability", chosen == null ? "缺少可用人员" : load == 0 ? "当前无在手任务" : "已有 " + load + " 条在手任务");
+                row.put("recommendReason", chosen == null ? pick.reason() :
+                    (overrides.containsKey(step.getStepName()) ? "用户指定，岗位匹配" : "按岗位匹配、无在手任务优先推荐")
+                    + "；" + row.get("availability"));
+            }
             recommendations.add(row);
         }
 
-        Map<String, Object> result = new LinkedHashMap<>();
-        result.put("planId", planNo);
-        result.put("workOrderId", workOrderNo);
-        result.put("planStatus", plan.getPlanStatus());
-        result.put("productModel", orderProductModel(plan.getSourceOrderId()));
-        result.put("planQuantity", planQty);
-        result.put("recommendations", recommendations);
-        result.put("hasWorkOrder", wo != null);
-        result.put("summary", String.format("计划 %s 共 %d 道工序，已生成智能派工推荐",
-                planNo, recommendations.size()));
-        result.put("productionStageCount", ProductionWorkshopCatalog.PRODUCTION_STAGES.size());
-        result.put("schedulingSteps", buildDispatchSchedulingSteps(planNo, planQty, steps,
-                operators, allEquipment, recommendations, wo));
-        result.put("evidenceBase", buildDispatchEvidenceBase(planNo, planQty, steps,
-                operators, allEquipment, recommendations, wo));
-        Map<String, Object> validation = validateRecommendations(planNo, recommendations);
-        attachConflictHints(recommendations, (List<Map<String, Object>>) validation.get("conflicts"));
-        result.put("validation", validation);
-        result.put("canSubmit", validation.get("canSubmit"));
-        return result;
+        return recommendations;
     }
 
     private List<Map<String, Object>> buildDispatchSchedulingSteps(String planNo, int planQty,
@@ -181,10 +256,10 @@ public class MesDispatchRecommendService {
                 String.format("排产量：%d 台", planQty),
                 String.format("工序数：%d 道", steps.size()),
                 String.format("工序清单：%s", stepNames));
-        flow.add(dispatchThought("route", "工艺工程师", "发现", "发现",
-                "加载计划关联的工艺路线",
-                String.format("「%s」展开 %d 道工序：%s；累计证据库 1 条。", planNo, steps.size(), stepNames),
-                String.format("【工艺工程师】读取计划 %s，排产量 %d 台，展开工艺路线共 %d 道工序：%s。",
+        flow.add(dispatchThought("route", "MES · 工艺路线", "查询", "查询",
+                "检索 process_route / process_step",
+                String.format("从工艺路线表展开「%s」共 %d 道工序：%s；累计证据 1 条。", planNo, steps.size(), stepNames),
+                String.format("【查询 MES.process_route】计划 %s，排产量 %d 台，展开工艺路线共 %d 道工序：%s。",
                         planNo, planQty, steps.size(), stepNames),
                 routeLines, 1));
 
@@ -193,10 +268,10 @@ public class MesDispatchRecommendService {
                 String.format("设备总数：%d 台", allEquipment.size()),
                 String.format("空闲：%d 台，运行中：%d 台", idleEq, runEq),
                 "按各工序设备类型筛选可用机台");
-        flow.add(dispatchThought("equipment", "设备调度员", "派遣", "派遣",
-                "扫描设备状态并匹配工序",
-                String.format("「设备池」扫描 %d 台，空闲 %d 台；累计证据库 2 条。", allEquipment.size(), idleEq),
-                String.format("【设备调度员】扫描全厂 %d 台设备（空闲 %d 台），按各工序设备类型筛选可用机台。",
+        flow.add(dispatchThought("equipment", "MES · 设备台账", "查询", "查询",
+                "检索 equipment / 设备状态",
+                String.format("从设备台账扫描 %d 台，空闲 %d 台；累计证据 2 条。", allEquipment.size(), idleEq),
+                String.format("【查询 MES.equipment】全厂 %d 台设备（空闲 %d 台），按各工序设备类型筛选可用机台。",
                         allEquipment.size(), idleEq),
                 eqLines, 2));
 
@@ -208,10 +283,10 @@ public class MesDispatchRecommendService {
         if (operators.isEmpty()) {
             opLines.add("· 暂无在岗操作员");
         }
-        flow.add(dispatchThought("operator", "人员协调员", "执行", "执行",
-                "评估操作员岗位与在途负荷",
-                String.format("「人员池」统计 %d 人在岗；累计证据库 %d 条。", operators.size(), 2 + operators.size()),
-                String.format("【人员协调员】统计在岗操作员 %d 人：%s；逐一计算岗位匹配度、空闲度与历史任务权重。",
+        flow.add(dispatchThought("operator", "HR · 人员编制", "查询", "查询",
+                "检索 user / 在途派工负荷",
+                String.format("从人员编制表统计 %d 人在岗；累计证据 %d 条。", operators.size(), 2 + operators.size()),
+                String.format("【查询 HR.user + MES.dispatch】在岗操作员 %d 人：%s；逐一核对岗位匹配度与在途负荷。",
                         operators.size(), operatorNames.isBlank() ? "暂无" : operatorNames),
                 opLines, 2 + operators.size()));
 
@@ -226,10 +301,10 @@ public class MesDispatchRecommendService {
             matchDetail.append(String.format("「%s」→%s@%s；",
                     rec.get("processStep"), rec.get("recommendedOperatorName"), rec.get("equipmentName")));
         }
-        flow.add(dispatchThought("match", "派工优化员", "执行", "执行",
-                "逐道工序匹配负责人与设备",
-                String.format("「智能匹配」完成 %d 道工序；累计证据库 %d 条。", recommendations.size(), 3 + matchLines.size()),
-                String.format("【派工优化员】完成 %d 道工序匹配：%s",
+        flow.add(dispatchThought("match", "APS · 匹配结果", "取证", "取证",
+                "沉淀工序-人员-设备匹配证据",
+                String.format("完成 %d 道工序匹配证据沉淀；累计证据 %d 条。", recommendations.size(), 3 + matchLines.size()),
+                String.format("【汇总匹配证据】完成 %d 道工序匹配：%s",
                         recommendations.size(), matchDetail.length() > 0 ? matchDetail : "无推荐"),
                 matchLines, 3 + matchLines.size()));
 
@@ -240,10 +315,10 @@ public class MesDispatchRecommendService {
                 String.format("推荐工序：%d 道", recommendations.size()),
                 String.format("优先空闲人员：%d 道", idleCount),
                 wo != null ? "已有工单，将补全派工" : "确认后将自动生成工单并派工");
-        flow.add(dispatchThought("result", "派工汇总员", "发现", "发现",
-                "输出派工方案",
-                String.format("「派工结论」%d 道工序推荐完成；累计证据库 %d 条。", recommendations.size(), 4 + resultLines.size()),
-                String.format("【派工汇总员】生成派工方案：%d 道工序，其中 %d 道优先分配给空闲人员；确认后将创建工单并正式派工。",
+        flow.add(dispatchThought("result", "APS · 派工结论", "汇总", "汇总",
+                "综合多源证据输出派工方案",
+                String.format("综合数据库证据，%d 道工序推荐完成；累计证据 %d 条。", recommendations.size(), 4 + resultLines.size()),
+                String.format("【汇总多源证据】生成派工方案：%d 道工序，其中 %d 道优先分配空闲人员；确认后将创建工单并正式派工。",
                         recommendations.size(), idleCount),
                 resultLines, 4 + resultLines.size()));
         return flow;
@@ -369,6 +444,25 @@ public class MesDispatchRecommendService {
         return openDispatches(dispatchTaskMapper.dispatchList());
     }
 
+    /** Real outstanding dispatches, excluding closed work orders. No attendance/skills inference. */
+    public List<Map<String,Object>> operatorAvailability() {
+        var tasks = openDispatchList();
+        return activeOperators().stream().map(u -> {
+            Map<String,Object> row = new LinkedHashMap<>();
+            var stage = OperatorWorkshopCatalog.stageForOperator(u.getUsername());
+            row.put("username",u.getUsername()); row.put("name",Objects.toString(u.getRealName(),""));
+            row.put("processStep",stage == null ? "" : stage.stepName());
+            row.put("department",Objects.toString(u.getDepartment(),""));
+            var active = tasks.stream().filter(d -> Objects.equals(d.getOperatorId(),u.getUserId()))
+                .filter(d -> ACTIVE_DISPATCH_STATUS.contains(d.getStatus())).toList();
+            row.put("activeLoad",active.size());
+            row.put("idle",active.isEmpty());
+            row.put("tasks",active.stream().map(d -> Map.of("dispatchId",Objects.toString(d.getDispatchNo(),""),
+                "status",Objects.toString(d.getStatus(),""))).toList());
+            return row;
+        }).toList();
+    }
+
     private OperatorPick pickOperator(ProcessStep step, List<User> operators, List<DispatchTask> dispatches) {
         return pickOperator(step, operators, dispatches, Set.of());
     }
@@ -442,7 +536,8 @@ public class MesDispatchRecommendService {
             if (reservedOperatorIds != null && reservedOperatorIds.contains(user.getUserId())) {
                 continue;
             }
-            int activeLoad = countInProgressLoad(user.getUserId(), dispatches);
+            if (countInProgressLoad(user.getUserId(), dispatches) > 0) continue;
+            int activeLoad = countActiveLoad(user.getUserId(), dispatches);
             int historyCount = countHistory(user.getUserId(), dispatches);
             boolean deptMatch = departmentMatches(user.getDepartment(), stepDept);
             boolean primary = primaryUsername != null && primaryUsername.equals(user.getUsername());
@@ -487,7 +582,7 @@ public class MesDispatchRecommendService {
 
         List<Equipment> candidates = allEquipment.stream()
                 .filter(e -> equipType.isEmpty() || equipType.equals(e.getEquipmentType()))
-                .filter(e -> !"FAULT".equals(e.getStatus()) && !"MAINTENANCE".equals(e.getStatus()))
+                .filter(e -> !isUnavailableForProduction(e))
                 .sorted(Comparator
                         .comparing((Equipment e) -> busyEquipIds.contains(e.getEquipmentId()))
                         .thenComparing(e -> !"IDLE".equals(e.getStatus()))
@@ -579,7 +674,7 @@ public class MesDispatchRecommendService {
                 || stepDept.contains(operatorDept.replace("生产", ""));
     }
 
-    private List<User> activeOperators() {
+    public List<User> activeOperators() {
         return userMapper.userList().stream()
                 .filter(u -> u.getStatus() != null && u.getStatus() == 1)
                 .filter(u -> {
@@ -638,9 +733,10 @@ public class MesDispatchRecommendService {
 
     /** 从数据库读取计划关联订单、工艺路线、交期 */
     public Map<String, Object> loadPlanContext(String planNo) {
+        String revision=reviewVersions!=null?reviewVersions.current():null;
         ProductionPlan plan = findPlanByNo(planNo);
         if (plan == null) {
-            throw new BusinessException("计划不存在");
+            throw new BusinessException(404,"计划不存在：" + planNo + "；未保存的排程方案没有计划编号，请先按订单核对");
         }
         CustomerOrder order = customerOrderMapper.customerOrderList().stream()
                 .filter(o -> plan.getSourceOrderId().equals(o.getOrderId()))
@@ -679,14 +775,19 @@ public class MesDispatchRecommendService {
         ctx.put("processRoute", steps);
         ctx.put("workOrderId", wo != null ? wo.getWorkOrderNo() : "");
         ctx.put("hasWorkOrder", wo != null);
+        if(reviewVersions!=null) {reviewVersions.requireCurrent(revision);ctx.put("reviewVersion",revision);}
         return ctx;
     }
 
     public Map<String, Object> validateRecommendations(String planNo, List<Map<String, Object>> rows) {
         ProductionPlan plan = findPlanByNo(planNo);
         if (plan == null) {
-            throw new BusinessException("计划不存在");
+            throw new BusinessException(404,"计划不存在：" + planNo + "；未保存的排程方案没有计划编号，请先按订单核对");
         }
+        return validateAssignmentRows(rows,resolvePlanQty(plan,resolveMaterialId(plan)));
+    }
+
+    private Map<String,Object> validateAssignmentRows(List<Map<String,Object>> rows,int planQty) {
         if (rows == null || rows.isEmpty()) {
             throw new BusinessException("派工明细为空");
         }
@@ -699,7 +800,6 @@ public class MesDispatchRecommendService {
         List<Map<String, Object>> conflicts = new ArrayList<>();
         Set<String> usedOperators = new HashSet<>();
         Set<String> usedEquipCodes = new HashSet<>();
-        int planQty = resolvePlanQty(plan, resolveMaterialId(plan));
         Integer prevStepNo = null;
 
         for (Map<String, Object> row : rows) {
@@ -722,7 +822,11 @@ public class MesDispatchRecommendService {
                 conflicts.add(conflict("danger", "operator_duplicate", "人员重复", operator + " 被重复派工"));
             } else {
                 User op = operators.stream().filter(u -> operator.equals(u.getUsername())).findFirst().orElse(null);
-                if (op != null) {
+                if (op == null) {
+                    conflicts.add(conflict("danger", "unknown_operator", "人员不可用", operator + " 不是当前可用的车间操作员"));
+                } else {
+                    if (step == null || !OperatorWorkshopCatalog.operatorMatchesStep(op.getUsername(),step))
+                        conflicts.add(conflict("danger","operator_step","岗位不匹配",operator + " 无法承担 " + stepName));
                     long inProgress = allDispatches.stream()
                             .filter(d -> op.getUserId().equals(d.getOperatorId()))
                             .filter(d -> OperatorWorkshopCatalog.IN_PROGRESS_DISPATCH_STATUS.contains(d.getStatus()))
@@ -746,8 +850,10 @@ public class MesDispatchRecommendService {
                     .filter(e -> (!equipCode.isBlank() && !"null".equals(equipCode) && equipCode.equals(e.getEquipmentCode()))
                             || equipName.equals(e.getEquipmentName()) || equipName.equals(e.getEquipmentCode()))
                     .findFirst().orElse(null);
-            if (eq != null) {
-                if ("FAULT".equals(eq.getStatus()) || "MAINTENANCE".equals(eq.getStatus())) {
+            if (!equipCode.isBlank() && !"null".equals(equipCode) && (eq == null || !equipCode.equals(eq.getEquipmentCode()))) {
+                conflicts.add(conflict("danger", "unknown_equipment", "设备不可用", equipCode + " 未匹配到指定设备"));
+            } else if (eq != null) {
+                if (isUnavailableForProduction(eq)) {
                     conflicts.add(conflict("danger", "equipment_fault", "设备故障", eq.getEquipmentName() + " 不可用"));
                 }
                 if (!usedEquipCodes.add(eq.getEquipmentCode())) {
@@ -760,6 +866,7 @@ public class MesDispatchRecommendService {
                     conflicts.add(conflict("warning", "equipment_busy", "设备占用", eq.getEquipmentName() + " 使用中"));
                 }
             }
+            if(eq == null) conflicts.add(conflict("danger","no_equipment","设备缺失",stepName + " 未匹配到可用设备"));
             String workshop = String.valueOf(row.getOrDefault("workshopName", ""));
             if (!workshop.isBlank() && qty > 300) {
                 conflicts.add(conflict("warning", "workshop_overload", "车间负载", workshop + " 派工量偏大"));
@@ -779,9 +886,12 @@ public class MesDispatchRecommendService {
         for (Map<String, Object> row : rows) {
             String step = String.valueOf(row.get("processStep"));
             List<Map<String, Object>> rowConflicts = conflicts.stream()
-                    .filter(c -> String.valueOf(c.get("detail")).contains(step))
+                    .filter(c -> java.util.stream.Stream.of(step,Objects.toString(row.get("recommendedOperatorName"),""),
+                        Objects.toString(row.get("recommendedOperator"),""),Objects.toString(row.get("equipmentName"),""))
+                        .filter(v -> !v.isBlank()).anyMatch(v -> String.valueOf(c.get("detail")).contains(v)))
                     .toList();
             row.put("conflicts", rowConflicts);
+            row.put("conflictSummary", rowConflicts.stream().map(c -> Objects.toString(c.get("detail"),"")).collect(Collectors.joining("；")));
             row.put("conflictStatus", rowConflicts.stream().anyMatch(c -> "danger".equals(c.get("level")))
                     ? "冲突" : rowConflicts.isEmpty() ? "正常" : "提示");
         }

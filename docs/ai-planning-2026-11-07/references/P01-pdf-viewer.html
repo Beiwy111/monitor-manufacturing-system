@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html prefix="og: https://ogp.me/ns#" xmlns="http://www.w3.org/1999/xhtml" lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <title>CMC | YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD</title>
+        <meta name="keywords"    content="Defect detection; YOLOv8; deformable convolution; small LCD" />
+                    
+            <meta name="title" content="YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD" />
+<meta name="description" content="In the age of smart technology, the widespread use of small LCD (Liquid Crystal Display) necessitates pre-market defect detection to ensure quality and reduce the incidence of defective products. Manual inspection is both time-consuming and labor-intensive. Existing methods struggle with accurately detecting small targets, such as point defects, and handling defects with significant scale variations, such as line defects, especially in complex background conditions. To address these challenges, this paper presents the YOLO-DEI (Deep Enhancement Information) model, which integrates DCNv2 (Deformable convolution) into the backbone network to enhance feature extraction under geometric transformations. The model also includes the CEG (Contextual Enhancement Group) module to optimize feature aggregation during extraction, improving performance without increasing computational load. Furthermore, our proposed IGF (Information Guide Fusion) module refines feature fusion in the neck network, preserving both spatial and channel information. Experimental results indicate that the YOLO-DEI model increases precision by 2.9%, recall by 13.3%, and mean Average Precision (mAP50) by 12.9%, all while maintaining comparable parameter counts and computational costs. These significant improvements in defect detection performance highlight the model’s potential for practical applications in ensuring the quality of LCD." />
+<meta name="dc.identifier" content="doi:10.32604/cmc.2024.056773"/>
+<meta name="DOI" content="10.32604/cmc.2024.056773"/>
+<meta property="twitter:site" content="@TechScience_TSP"/>
+<meta property="twitter:creator" content="@TechScience_TSP"/>
+<meta property="twitter:card" content="summary"/>
+<meta property="twitter:url" content="https://www.techscience.com/cmc/v81n3/59032"/>
+<meta property="og:site" content="Tech Science Press"/>
+<meta property="og:site_name" content="Tech Science Press"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD"/>
+<meta property="og:description" content="In the age of smart technology, the widespread use of small LCD (Liquid Crystal Display) necessitates pre-market defect detection to ensure quality and reduce the incidence of defective products. Manual inspection is both tim... | Find, read and cite all the research you need on Tech Science Press"/>
+<meta property="og:url" content="https://www.techscience.com/cmc/v81n3/59032"/>
+<meta property="og:image" content="https://www.techscience.com/static/images/logo/logo-200.png?t=20261008"/>
+<meta name="citation_title" content="YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD"/>
+<meta name="citation_author" content="Shi Luo"/>
+<meta name="citation_author" content="Sheng Zheng"/>
+<meta name="citation_author" content="Yuxin Zhao"/>
+<meta name="citation_publication_date" content="2024/12/19"/>
+<meta name="citation_online_date" content=""/>
+<meta name="citation_journal_title" content="Computers, Materials &amp; Continua"/>
+<meta name="citation_year" content="2024"/>
+<meta name="citation_volume" content="81"/>
+<meta name="citation_issue" content="3"/>
+<meta name="citation_firstpage" content="3881"/>
+<meta name="citation_lastpage" content="3901"/>
+<meta name="citation_article_type" content="ARTICLE"/>
+<meta name="citation_fulltext_world_readable" content=""/>
+<meta name="citation_pdf_url" content="https://www.techscience.com/cmc/v81n3/59032/TSP_CMC_56773.pdf" />
+<meta name="citation_publisher" content="Tech Science Press"/>
+<meta name="citation_public_url" content="https://www.techscience.com/cmc/v81n3/59032" />
+<meta name="citation_abstract_html_url" content="https://www.techscience.com/cmc/v81n3/59032"/>
+<meta name="citation_fulltext_html_url" content="https://www.techscience.com/cmc/v81n3/59032.html"/>
+<meta name="citation_issn" content="1546-2218"/>
+<meta name="citation_issn" content="1546-2226"/>
+<meta name="citation_doi" content="10.32604/cmc.2024.056773"/>
+<meta name="citation_journal_abbrev" content="CMC" />
+<meta name="citation_language" content="en" />
+<meta name="citation_date" content="2024"/>
+<meta name="citation_reference" content="citation_title=Research progress of surface defect detection method based on machine vision;citation_article_type=journal;citation_volume=43;citation_issue=1;citation_firstpage=198;citation_lastpage=219;citation_publication_date=2022;citation_doi=10.19650/j.cnki.cjsi.J2108805;citation_author=L. Zhao;citation_author=Y. Wu;"/>
+<meta name="citation_reference" content="citation_title=Improved YOLOv8-based pedestrian detection algorithm forscenic areas;citation_article_type=journal;citation_volume=50;citation_issue=7;citation_firstpage=342;citation_lastpage=351;citation_publication_date=2024;citation_doi=10.19678/jissn.1000-3428.0068125;citation_author=X. Gui;citation_author=S. Liu;citation_author=L. Li;citation_author=Q. Qing;citation_author=T. Li;"/>
+<meta name="citation_reference" content="citation_title=Spatial pyramid pooling in deep convolutional networks for visual recognition;citation_article_type=journal;citation_volume=37;citation_issue=9;citation_firstpage=1904;citation_lastpage=1916;citation_publication_date=2015;citation_doi=10.1109/TPAMI.2015.2389824;citation_author=K. He;citation_author=X. Zhang;citation_author=S. Ren;citation_author=J. Sun;"/>
+<meta name="citation_reference" content="citation_title=Fast R-CNN;citation_article_type=conf-proc;citation_firstpage=1440;citation_lastpage=1448;citation_publication_date=Dec. 7–13, 2015;citation_author=R. Girshick;"/>
+<meta name="citation_reference" content="citation_title=Cascade R-CNN: Delving into high quality object detection;citation_article_type=conf-proc;citation_firstpage=6154;citation_lastpage=6162;citation_publication_date=Jun. 18–22, 2018;citation_author=Z. Cai;citation_author=N. Vasconcelos;"/>
+<meta name="citation_reference" content="citation_title=SSD: Single shot multibox detector;citation_article_type=conf-proc;citation_firstpage=21;citation_lastpage=37;citation_publication_date=Oct. 11–14, 2016;citation_publisher=Springer International Publishing;citation_author=W. Liu;citation_author=D. Anguelov;citation_author=D. Erhan;citation_author=C. Szegedy;citation_author=S. Reed;"/>
+<meta name="citation_reference" content="citation_title=Focal loss for dense object detection;citation_article_type=conf-proc;citation_firstpage=22;citation_lastpage=29;citation_publication_date=Oct. 22–29, 2017;citation_author=T. Y. Lin;citation_author=P. Goyal;citation_author=R. Girshick;citation_author=K. He;citation_author=P. Dollar;"/>
+<meta name="citation_reference" content="citation_title=Application of fuzzy expert system in defect inspection of TFT-LCD;citation_article_type=journal;citation_volume=17;citation_issue=6;citation_publication_date=2006;citation_author=Y. Zhang;citation_author=J. Zhang;"/>
+<meta name="citation_reference" content="citation_title=A method of mura intensity quantification using multi-level sliced images;citation_article_type=conf-proc;citation_publication_date=2007;citation_doi=10.1117/12.736735;citation_author=K. Taniguchi;citation_author=K. Ueta;citation_author=H. Onishi;"/>
+<meta name="citation_reference" content="citation_title=Surface defect inspection of TFT-LCD panels based on 2D DFT;citation_article_type=journal;citation_volume=43;citation_issue=3;citation_firstpage=7;citation_lastpage=15;citation_publication_date=2016;citation_author=T. D. Zhang;citation_author=R. S. Lu;citation_author=S. Z. Zhang;"/>
+<meta name="citation_reference" content="citation_title=Defect detection of LCD based on texture elimination;citation_article_type=journal;citation_volume=44;citation_issue=12;citation_firstpage=93;citation_lastpage=96;citation_publication_date=2021;citation_doi=10.19651/j.cnki.emt.2106557;citation_author=Y. Y. Wang;citation_author=J. Hou;citation_author=M. S. Li;citation_author=T. Xue;citation_author=X. Xiao;"/>
+<meta name="citation_reference" content="citation_title=Automatic segmentation of defect in high-precision and small-field TFT-LCD images;citation_article_type=journal;citation_volume=59;citation_issue=12;citation_firstpage=314;citation_lastpage=321;citation_publication_date=2022;citation_author=Q. Yang;citation_author=Y. Q. Zhao;citation_author=F. Zhang;citation_author=M. Liao;"/>
+<meta name="citation_reference" content="citation_title=Multi-scale boosting feature encoding network for texture recognition;citation_article_type=journal;citation_volume=31;citation_issue=11;citation_firstpage=4269;citation_lastpage=4282;citation_publication_date=2021;citation_doi=10.1109/TCSVT.2021.3051003;citation_author=K. Y. Song;citation_author=H. Yang;citation_author=Z. P. Yin;"/>
+<meta name="citation_reference" content="citation_title=Unsupervised-learning-based featurelevel fusion method for mura defect recognition;citation_article_type=journal;citation_volume=30;citation_issue=1;citation_firstpage=105;citation_lastpage=113;citation_publication_date=2017;citation_doi=10.1109/TSM.2017.2648856;citation_author=S. Mei;citation_author=H. Yang;citation_author=Z. P. Yin;"/>
+<meta name="citation_reference" content="citation_title=Cell phone screen defect segmentation based on unsupervised networks;citation_article_type=journal;citation_volume=58;citation_issue=20;citation_firstpage=375;citation_lastpage=384;citation_publication_date=2021;citation_doi=10.3788/LOP202158.2015003;citation_author=C. D. Dai;citation_author=G. L. Xu;citation_author=J. Mao;citation_author=T. Gu;citation_author=J. Y. Luo;"/>
+<meta name="citation_reference" content="citation_title=Multiscale featureclustering-based fully convolutional autoencoder for fast accurate visual inspection of texture surface defects;citation_article_type=journal;citation_volume=16;citation_issue=3;citation_firstpage=1450;citation_lastpage=1467;citation_doi=10.1109/TASE.2018.2886031;citation_author=H. Yang;citation_author=Y. F. Chen;citation_author=K. Y. Song;citation_author=Z. P. Yin;"/>
+<meta name="citation_reference" content="citation_title=CBAM: Convolutional block attention module;citation_article_type=conf-proc;citation_firstpage=3;citation_lastpage=19;citation_publication_date=Sep. 8–14, 2018;citation_author=S. Woo;citation_author=J. Park;citation_author=J. Y. Lee;citation_author=I. S. Kweon;"/>
+<meta name="citation_reference" content="citation_title=Global attention mechanism: Retain information to enhance channel-spatial interactions;citation_article_type=other;citation_publication_date=2021;citation_author=Y. Liu;citation_author=Z. Shao;citation_author=N. Hoffmann;"/>
+<meta name="citation_reference" content="citation_title=Context-enhanced network with spatial-aware graph for smartphone screen defect detection;citation_article_type=journal;citation_volume=24;citation_issue=11;citation_publication_date=2024;citation_doi=10.3390/s24113430;citation_author=A. Liang;citation_author=Q. Wang;citation_author=X. Wu;"/>
+<meta name="citation_reference" content="citation_title=Research on lightweight PCB defect detection based on dual-channel attention;citation_article_type=journal;citation_volume=35;citation_issue=5;citation_firstpage=506;citation_lastpage=515;citation_publication_date=2024;citation_doi=10.16136/j.joel.2024.05.0707;citation_author=H. Peng;citation_author=B. Zhou;citation_author=W. Ouyang;"/>
+<meta name="citation_reference" content="citation_title=DCN V2: Improved deep &amp; cross network and practical lessons for web-scale learning to rank systems;citation_article_type=conf-proc;citation_publication_date=Apr. 19–23, 2021;citation_doi=10.1145/3442381.3450078;citation_author=R. Wang;citation_author=R. Shivanna;citation_author=D. Cheng;"/>
+<meta name="citation_reference" content="citation_title=Deformable convolutional networks;citation_article_type=conf-proc;citation_firstpage=764;citation_lastpage=773;citation_publication_date=Oct. 22–29, 2017;citation_author=J. Dai;"/>
+<meta name="citation_reference" content="citation_title=GhostNet: More features from cheap operations;citation_article_type=conf-proc;citation_firstpage=1577;citation_lastpage=16158;citation_publication_date=2020;citation_author=K. Han;citation_author=Y. Wang;citation_author=Q. Tian;citation_author=J. Guo;citation_author=C. Xu;"/>
+<meta name="citation_reference" content="citation_title=ELA: Efficient local attention for deep convolutional neural networks;citation_article_type=journal;citation_publication_date=2024;citation_doi=10.48550/arXiv.2403.01123;citation_author=W. Xu;citation_author=Y. Wan;"/>
+<meta name="citation_reference" content="citation_title=SimAM: A simple, parameter-free attention module for convolutional neural networks;citation_article_type=conf-proc;citation_publication_date=Jul. 18–24, 2021;citation_author=L. Yang;citation_author=R. Y. Zhang;citation_author=L. Li;citation_author=X. Xie;"/>
+<meta name="citation_reference" content="citation_title=FCOS: Fully convolutional one-stage object detection;citation_article_type=conf-proc;citation_publication_date=Oct. 27–Nov. 2, 2019;citation_doi=10.1109/ICCV.2019.00972;citation_author=Z. Tian;citation_author=X. Chu;citation_author=X. Wang;citation_author=X. Wei;citation_author=C. Shen;"/>
+<meta name="citation_reference" content="citation_title=Exceeding YOLO series in 2021;citation_article_type=journal;citation_publication_date=2021;citation_doi=10.48550/arXiv.2107.08430;citation_author=Z. Ge;"/>
+<meta name="citation_keywords" content="Defect detection; YOLOv8; deformable convolution; small LCD" />
+<meta name="citation_id" content="59032" />
+<meta name="citation_state" content="" />
+<meta name="DC.Contributor" content="Shi Luo"/>
+<meta name="DC.Creator" content="Shi Luo"/>
+<meta name="DC.Contributor" content="Sheng Zheng"/>
+<meta name="DC.Creator" content="Sheng Zheng"/>
+<meta name="DC.Contributor" content="Yuxin Zhao"/>
+<meta name="DC.Creator" content="Yuxin Zhao"/>
+<meta name="DC.Created" content="2024-12-19"/>
+<meta name="DC.Date" content="2024-12-19"/>
+<meta name="DC.Format" content="text/html" />
+<meta name="DC.Type" content="text" />
+<meta name="DC.Title" content="YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD"/>
+<meta name="DC.Description" content="In the age of smart technology, the widespread use of small LCD (Liquid Crystal Display) necessitates pre-market defect detection to ensure quality and reduce the incidence of defective products. Manual inspection is both tim... | Find, read and cite all the research you need on Tech Science Press"/>
+<meta name="DC.Publisher" content="Tech Science Press"/>
+<meta name="dc.subject" content="ARTICLE"/>
+
+<script type="application/ld+json">{"@context":"https:\/\/schema.org","@id":"https:\/\/www.techscience.com\/cmc\/v81n3\/59032","@type":"ScholarlyArticle","headline":"YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD","author":[{"@type":"Person","name":"Luo, Shi"},{"@type":"Person","name":"Zheng, Sheng"},{"@type":"Person","name":"Zhao, Yuxin"}],"datePublished":"2024\/12\/19","publisher":{"@id":"https:\/\/www.techscience.com\/ndetail\/abt","@type":"NewsMediaOrganization","name":"Tech Science Press","logo":{"@type":"ImageObject","url":"https:\/\/www.techscience.com\/static\/images\/logo.png"}},"name":"YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD","keywords":"Defect detection, YOLOv8, deformable convolution, small LCD","articleSection":"Computers, Materials & Continua","interactionStatistic":[{"@type":"InteractionCounter","interactionType":"http:\/\/schema.org\/ReadAction","userInteractionCount":"2350"},{"@type":"InteractionCounter","interactionType":"http:\/\/schema.org\/DownloadAction","userInteractionCount":"2787"}],"sameAs":"https:\/\/doi.org\/10.32604\/cmc.2024.056773"}</script>
+
+        </head><body id="pdf-view">
+    <style>
+        body,html{
+            padding: 0;margin: 0;
+        }
+        h3 {
+            font-weight: bold;
+            color: #2e3092;
+            font-size: 17px;
+            margin: 5px 0;
+            line-height: 1.4em;
+        }
+        body#pdf-view {
+            background: none;
+        }
+
+        body#pdf-view a.btn {
+            color: white;
+        }
+
+        body#pdf-view .pdf {
+            height: 100%;
+            width: auto;
+            overflow: auto;
+        }
+
+        body#pdf-view .sidebar {
+            width: 200px;
+            float: right;
+        }
+
+        body#pdf-view #container {
+            width: 100%;
+        }
+
+        body#pdf-view #wrapper {
+            width: 100%;
+        }
+
+        body#pdf-view #header {
+            height: 80px;
+        }
+
+        body#pdf-view #articlePdf {
+            height: 1450px
+        }
+        
+        body#pdf-view .gallerys-block{
+            margin-left: 20px;
+        }
+        body#pdf-view .sidebar  a#mPdfDownloadLink {
+            display: none;
+        }
+        @media(max-width: 1199px) {
+            #header div[name^="ame-ad"],
+            div#footer-ame-ad[name^="ame-ad"]{
+                max-width: 100%;
+                margin: auto;
+            }
+            #header div[name^="ame-ad"] img,
+            div#footer-ame-ad[name^="ame-ad"] img{
+                max-width: 100%;
+                max-height: 140px;
+                margin: 10px auto;
+            }
+        }
+
+        @media(min-width: 979px) and (max-width: 1199px) {
+            .controller-index.action-index #container #wrapper .container div[name^="ame-ad"] img{
+                max-width: 100%;
+                max-height: 1000px;
+            }
+        }
+
+        @media(min-width: 768px) and (max-width: 978px) {
+            .controller-index.action-index #container #wrapper .container div[name^="ame-ad"] img{
+                max-width: 100%;
+                max-height: 1000px;
+            }
+        }
+
+        @media(max-width: 767px) {
+            .controller-index.action-index #container #wrapper .container div[name^="ame-ad"] img{
+                max-width: 270px;
+                max-height: 1000px;
+            }
+            body#pdf-view #wrapper{
+                width: 100%;
+            }
+            body#pdf-view .sidebar{
+                width: 100%;
+                float: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            body#pdf-view .gallerys-block{
+                display: flex;
+                margin:0;
+                padding: 5px 10px;
+            }
+            body#pdf-view .gallerys-block h3{
+                display: none;
+            }
+            body#pdf-view .sidebar ul{
+                position: relative;
+                width: calc(100vw - 60px);
+                list-style: none;
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                margin: 0 10px 3px 0;
+                padding: 0;
+                font-size: 12px;
+                overflow-x: scroll;
+            }
+            body#pdf-view .sidebar ul::-webkit-scrollbar{
+                display: none;
+            }
+            body#pdf-view .sidebar ul li{
+                display: inline-block;
+                white-space: nowrap;
+                margin-right: 10px;
+                padding: 10px 5px;
+                text-decoration: none;
+                border-bottom: 1px solid #e0e0e0;
+                text-align: center;
+            }
+
+            body#pdf-view .sidebar ul li a,
+            body#pdf-view .sidebar ul li a:hover,
+            body#pdf-view .sidebar ul li a:focus{
+                display: block;
+                text-decoration: none;
+                color: #333;
+            }
+            body#pdf-view .sidebar ul li a:hover,
+            body#pdf-view .sidebar ul li a:focus{
+                text-decoration: none;
+            }
+            body#pdf-view .sidebar ul li.checked,
+            body#pdf-view .sidebar ul li.checked a,
+            body#pdf-view .sidebar ul li a:hover,
+            body#pdf-view .sidebar ul li a:focus
+            {
+                color: #990b04;
+                border-color: #990b04;
+            }
+            body#pdf-view .sidebar ul li > strong {
+                color: #990b04;
+                border-color: #990b04;
+            }
+            body#pdf-view .sidebar  ul li#pdfDownloadLinkLi,
+            body#pdf-view .sidebar  ul li#pdfDownloadLinkLi2{
+                display: none;
+            }
+            body#pdf-view .sidebar  a#mPdfDownloadLink,
+            body#pdf-view .sidebar  a#mPdfDownloadLink2{
+                text-shadow: none;
+                padding: 0;
+                border-radius:0;
+                display: block;
+                background: url('https://cdn.amegroups.cn/static/image/1598412802eb21abddc6c3aa4cf9d541/1598412802eb21abddc6c3aa4cf9d541.png');
+                background-position: center;
+                background-size: 75%;
+                background-repeat: no-repeat;
+                width: 40px;
+                height: 38px;
+            }
+        }
+        
+        .gallerys-block{ }
+        .gallerys-block ul{  }
+
+        .gallerys-block ul li{ font-size:14px; position:relative;}
+        .gallerys-block ul li a{ line-height:23px; padding-left:0px; color:#666; transition:all 0.6s; margin-top:5px; text-decoration: none;}
+        .gallerys-block ul li a:hover{ color:#a40000;transition:all 0.6s}
+        
+        .btn {
+            display: inline-block;
+            *display: inline;
+            /* IE7 inline-block hack */
+
+            *zoom: 1;
+            padding: 4px 10px 4px;
+            margin-bottom: 0;
+            font-size: 13px;
+            line-height: 18px;
+            color: #333333;
+            text-align: center;
+            text-shadow: 0 1px 1px rgba(255, 255, 255, 0.75);
+            vertical-align: middle;
+            background-color: #f5f5f5;
+            background-image: -moz-linear-gradient(top, #ffffff, #e6e6e6);
+            background-image: -ms-linear-gradient(top, #ffffff, #e6e6e6);
+            background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#ffffff), to(#e6e6e6));
+            background-image: -webkit-linear-gradient(top, #ffffff, #e6e6e6);
+            background-image: -o-linear-gradient(top, #ffffff, #e6e6e6);
+            background-image: linear-gradient(top, #ffffff, #e6e6e6);
+            background-repeat: repeat-x;
+            filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ffffff', endColorstr='#e6e6e6', GradientType=0);
+            border-color: #e6e6e6 #e6e6e6 #bfbfbf;
+            border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
+            filter: progid:dximagetransform.microsoft.gradient(enabled=false);
+            border: 1px solid #cccccc;
+            border-bottom-color: #b3b3b3;
+            -webkit-border-radius: 4px;
+            -moz-border-radius: 4px;
+            border-radius: 4px;
+            -webkit-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            -moz-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            *margin-left: .3em;
+          }
+          .btn:hover,
+          .btn:active,
+          .btn.active,
+          .btn.disabled,
+          .btn[disabled] {
+            background-color: #e6e6e6;
+          }
+          .btn:active,
+          .btn.active {
+            background-color: #cccccc \9;
+          }
+          .btn:first-child {
+            *margin-left: 0;
+          }
+          .btn:hover {
+            color: #333333;
+            text-decoration: none;
+            background-color: #e6e6e6;
+            background-position: 0 -15px;
+            -webkit-transition: background-position 0.1s linear;
+            -moz-transition: background-position 0.1s linear;
+            -ms-transition: background-position 0.1s linear;
+            -o-transition: background-position 0.1s linear;
+            transition: background-position 0.1s linear;
+          }
+          .btn-primary {
+            color: #ffffff;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+            background-color: #973c36;
+            background-image: -moz-linear-gradient(top, #cc6a60, #640b10);
+            background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#cc6a60), to(#640b10));
+            background-image: -webkit-linear-gradient(top, #cc6a60, #640b10);
+            background-image: -o-linear-gradient(top, #cc6a60, #640b10);
+            background-image: linear-gradient(to bottom, #cc6a60, #640b10);
+            border-color: #640b10;
+            border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
+            filter: progid: DXImageTransform.Microsoft.gradient(startColorstr='#ffcc6a60', endColorstr='#ff640b10', GradientType=0);
+            filter: progid: DXImageTransform.Microsoft.gradient(enabled=false);
+            border-collapse: collapse;
+        }
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active,
+        .btn-primary.active,
+        .btn-primary.disabled,
+        .btn-primary[disabled] {
+            color: #ffffff;
+            background-color: #640b10;
+        }
+        #pdfDownloadLink, #pdfDownloadLink2 {
+            padding: 0px 10px;
+        }
+        .nbt {
+            line-height: 37px;
+            margin: 10px 0;
+            font-size: 20px;
+            font-weight: bold;
+            color: #323232;
+            padding-left: 15px;
+            box-sizing: border-box;
+        }
+    </style>
+    
+    <div id="container">
+        <div id="wrapper" role="main">
+
+            <div class="sidebar">
+
+                <div class="gallerys-block">
+                    <h3 class="title nbt">Article Options</h3>
+                    <ul id="pdf-article-tabs">
+                        <li class="active checked">
+                            <strong>
+                                PDF
+                            </strong>
+                        </li>
+                                                <li class=" ">
+                            <a class="full-text"
+                               target="_blank"
+                               href="https://www.techscience.com/cmc/v81n3/59032/html">
+                                <strong>
+                                    Full Text
+                                </strong>
+                            </a>
+                        </li>
+                                                <li id="pdfDownloadLinkLi">
+                            <a class="btn btn-primary" id="pdfDownloadLink" onclick="handleClickPDfLink(event);return false;" href="https://cdn.techscience.cn/files/cmc/2024/TSP_CMC-81-3/TSP_CMC_56773/TSP_CMC_56773.pdf">Download</a>
+                        </li>
+                        <li id="pdfDownloadLinkLi2">
+                            <a class="btn btn-primary" id="pdfDownloadLink2" onclick="handleClickPDfLink(event);return false;" href="https://cdn.techscience.press/files/cmc/2024/TSP_CMC-81-3/TSP_CMC_56773/TSP_CMC_56773.pdf">Download (CDN)</a>
+                        </li>
+
+                    </ul>
+                    <a id="mPdfDownloadLink" onclick="handleClickPDfLink(event);return false;" href="https://cdn.techscience.cn/files/cmc/2024/TSP_CMC-81-3/TSP_CMC_56773/TSP_CMC_56773.pdf"></a>
+                    <a id="mPdfDownloadLink2" onclick="handleClickPDfLink(event);return false;" href="https://cdn.techscience.press/files/cmc/2024/TSP_CMC-81-3/TSP_CMC_56773/TSP_CMC_56773.pdf"></a>
+                </div>
+            </div>
+            <div class="pdf">
+                <script src="https://www.techscience.com/static/js/jquery-1.8.3.min.js?t=20261008" type="text/javascript" /></script>
+                <script type="text/javascript">
+
+                    function getElementWidth(elem) {
+                        return elem.getBoundingClientRect().width
+                    }
+
+                    function getOffsetLeft(elem) {
+                        return elem.offsetLeft
+                    }
+
+                    function getScreenWidth() {
+                        return document.body.clientWidth
+                    }
+
+                    function removeActiveTab() {
+                        let elem = document.getElementById("pdf-article-tabs")
+                        let liElems = elem.querySelectorAll("li")
+                        Array.from(liElems).forEach((item, index) => {
+                            console.log(item)
+                            item.classList.remove("checked")
+                        })
+                    }
+
+                    function handleClickPDfLink(event) {
+                        downloadPdfFile(event.target.href)
+                    }
+
+                    function downloadPdfFile(url) {
+                        if (!url) {
+                            return
+                        }
+                        let array = url.split("/")
+                        if (!array || !array.length) {
+                            return
+                        }
+                        let fileName = array.pop()
+                        downloadAttachment(url, fileName)
+                    }
+
+                    function downloadAttachment(url, fileName, callback) {
+                        let xhr = new XMLHttpRequest()
+                        xhr.open("get", url, true)
+                        xhr.responseType = "blob"
+                        xhr.onload = function (e) {
+                            let file = URL.createObjectURL(xhr.response)
+                            let elem = document.createElement('a')
+                            elem.download = fileName// url.match(/\w+.\w+$/)
+                            elem.href = file
+                            elem.style.display = 'none'
+                            document.body.appendChild(elem)
+                            elem.click()
+                            document.body.removeChild(elem)
+                            callback && callback()
+                        }
+                        xhr.send()
+                    }
+
+                    function handleTabEvent() {
+                        let elem = document.getElementById("pdf-article-tabs")
+                        let liElems = elem.querySelectorAll("li a")
+                        let mDownloadElem = document.getElementById("mPdfDownloadLink")
+                        if ($('#mPdfDownloadLink').css("display") == "none") {
+                            return;
+                        }
+                        let screenWidth = getScreenWidth()
+                        Array.from(liElems).forEach((item, index) => {
+                            item.addEventListener('click', (event) => {
+                                let widthOffset = screenWidth - getElementWidth(mDownloadElem) - 30 - getElementWidth(item.parentNode)
+                                let offsetLeft = getOffsetLeft(item.parentNode) - widthOffset / 2
+                                elem.scrollLeft = offsetLeft
+                                removeActiveTab()
+                                item.parentNode.classList.add("checked")
+                                if (item.id != "pdfDownloadLink") {
+                                    window.open(item.href, "_self")
+                                }
+                                return false;
+                            })
+                        })
+                        //初始化选中元素定位
+                        let checkedElem = elem.querySelector("li.checked")
+                        if (checkedElem) {
+                            let widthOffset = screenWidth - getElementWidth(mDownloadElem) - 30 - getElementWidth(checkedElem)
+                            let offsetLeft = getOffsetLeft(checkedElem) - widthOffset / 2
+                            elem.scrollLeft = offsetLeft
+                        }
+                    }
+                    document.addEventListener('readystatechange', () => {
+                        if (document.readyState === "complete") {
+                            handleTabEvent()
+                        }
+                    })
+                    $(document).ready(function () {
+                        var embedCode = '<iframe id="pdfViewer" style="vertical-align: bottom;" sandbox="allow-scripts allow-top-navigation allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-downloads" src="https://cdn.techscience.cn/static/pdfjs/web/viewer.html?v=' + (new Date()).getTime().toString() + '&file=https://cdn.techscience.cn/files/cmc/2024/TSP_CMC-81-3/TSP_CMC_56773/TSP_CMC_56773.pdf" frameborder="0"></iframe>';
+                        $("#articlePdf").html(embedCode);
+                        $('#fullscreenShow').show();
+                        let elem = document.getElementById("articlePdf")
+                        $('#pdfViewer').width(elem.clientWidth + 'px');
+                        $('#pdfViewer').height(window.innerHeight + 'px');
+                    });
+                    window.onresize = function () {
+                        let elem = document.getElementById("articlePdf")
+                        $('#pdfViewer').width(elem.clientWidth + 'px')
+                        $('#pdfViewer').height(window.innerHeight + 'px')
+                    }
+
+                </script>
+                <div id="articlePdfResizer">
+                    <div id="articlePdf" class="ui-widget-content" style="height: 100%">
+                        <p>The PDF file you selected should load here if your Web browser has a PDF reader plug-in installed (for example, a recent version of <a href="http://www.adobe.com/products/acrobat/readstep2.html">Adobe Acrobat Reader</a>).</p> <p>Alternatively, you can also download the PDF file directly to your computer, from where it can be opened using a PDF reader. To download the PDF, click the Download link below.</p> <p>If you would like more information about how to print, save, and work with PDFs, Highwire Press provides a helpful <a href="http://highwire.stanford.edu/help/pdf-faq.dtl">Frequently Asked Questions about PDFs</a>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Google tag (gtag.js) -->
+<script async="true" src="https://www.googletagmanager.com/gtag/js?id=G-PD3QTEE3HW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-PD3QTEE3HW');
+</script>
+<script src="https://web.cmp.usercentrics.eu/modules/autoblocker.js"></script>
+<script id="usercentrics-cmp" src="https://web.cmp.usercentrics.eu/ui/loader.js" data-settings-id="hGjI_wnNp25nVw" async></script></body>
+</html>  

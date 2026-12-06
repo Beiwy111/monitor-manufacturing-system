@@ -1,0 +1,4 @@
+*.local.csv
+*.local.properties
+results/
+__pycache__/

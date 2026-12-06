@@ -1,0 +1,174 @@
+{
+  "java": {
+    "tests": 130,
+    "failures": 0,
+    "errors": 0
+  },
+  "frontend": {
+    "tests": 138,
+    "failures": 0
+  },
+  "rag": {
+    "tests": 79,
+    "failures": 0
+  },
+  "difyNodes": {
+    "tests": 36,
+    "failures": 0
+  },
+  "browser": {
+    "verification.json": {
+      "queries": [
+        {
+          "name": "inventory",
+          "verdict": "EVIDENCE_READY",
+          "intents": [
+            "INVENTORY"
+          ],
+          "executedAgents": [
+            "SUPPLY"
+          ],
+          "deltas": 7,
+          "knowledgeHits": 0,
+          "seconds": 17.0
+        },
+        {
+          "name": "followup",
+          "verdict": "EVIDENCE_READY",
+          "intents": [
+            "INVENTORY"
+          ],
+          "executedAgents": [
+            "SUPPLY"
+          ],
+          "deltas": 34,
+          "knowledgeHits": 0,
+          "seconds": 13.5
+        },
+        {
+          "name": "knowledge",
+          "verdict": "EVIDENCE_READY",
+          "intents": [
+            "KNOWLEDGE"
+          ],
+          "executedAgents": [
+            "QUALITY"
+          ],
+          "deltas": 112,
+          "knowledgeHits": 4,
+          "seconds": 18.0
+        },
+        {
+          "name": "mixed",
+          "verdict": "EVIDENCE_READY",
+          "intents": [
+            "QUALITY",
+            "KNOWLEDGE"
+          ],
+          "executedAgents": [
+            "QUALITY"
+          ],
+          "deltas": 141,
+          "knowledgeHits": 4,
+          "seconds": 25.3
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "status": "passed",
+      "businessWrites": false
+    },
+    "delivery-verification.json": {
+      "queries": [
+        {
+          "name": "delivery",
+          "verdict": "INSUFFICIENT_EVIDENCE",
+          "intents": [
+            "DELIVERY",
+            "ORDER",
+            "INVENTORY",
+            "PRODUCTION"
+          ],
+          "executedAgents": [
+            "ORDER",
+            "SUPPLY",
+            "PRODUCTION"
+          ],
+          "deltas": 35,
+          "knowledgeHits": 0,
+          "seconds": 36.3
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "status": "passed",
+      "businessWrites": false
+    },
+    "history-verification.json": {
+      "queries": [
+        {
+          "name": "histories",
+          "verdict": "EVIDENCE_READY",
+          "intents": [
+            "MAINTENANCE",
+            "ALARMS",
+            "STOCK_MOVEMENT"
+          ],
+          "executedAgents": [
+            "EQUIPMENT",
+            "SUPPLY"
+          ],
+          "rows": {
+            "maintenance": 5,
+            "alarms": 1028,
+            "stock_movement": 20
+          },
+          "deltas": 135,
+          "knowledgeHits": 0,
+          "seconds": 27.8
+        },
+        {
+          "name": "unfinished",
+          "verdict": "EVIDENCE_READY",
+          "intents": [
+            "PRODUCTION"
+          ],
+          "executedAgents": [
+            "PRODUCTION"
+          ],
+          "rows": {
+            "production": 5
+          },
+          "deltas": 9,
+          "knowledgeHits": 0,
+          "seconds": 14.4
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "status": "passed",
+      "businessWrites": false
+    }
+  },
+  "liveKnowledge": [
+    {
+      "route": "/internal/knowledge/query",
+      "status": 200,
+      "retrieval_method": "bm25_vector_rrf",
+      "hit_count": 4,
+      "persisted": null,
+      "review_status": null
+    },
+    {
+      "route": "/internal/knowledge/documents/parse",
+      "status": 200,
+      "retrieval_method": null,
+      "hit_count": 0,
+      "persisted": false,
+      "review_status": "DRAFT"
+    }
+  ],
+  "build": "frontend and independent Java passed; original backend target untouched",
+  "businessWrites": false,
+  "limits": "2MiB per NDJSON event,4MiB internal envelope; large server-side report exports still pending"
+}

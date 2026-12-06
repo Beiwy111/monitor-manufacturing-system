@@ -34,10 +34,12 @@ export function useRoleWorkbenchDashboard(roleKey) {
   onMounted(() => {
     load()
     timer = setInterval(load, 30000)
+    window.addEventListener('mes:production-changed', load)
   })
 
   onUnmounted(() => {
     if (timer) clearInterval(timer)
+    window.removeEventListener('mes:production-changed', load)
   })
 
   return { loading, data, load, days, status, onFilterChange }

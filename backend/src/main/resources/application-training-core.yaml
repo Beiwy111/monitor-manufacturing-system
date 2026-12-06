@@ -1,0 +1,6 @@
+# Explicit opt-in; migration and verified runtime import must be completed first.
+mes:
+  runtime:
+    persistence-enabled: true
+  demo:
+    enabled: false

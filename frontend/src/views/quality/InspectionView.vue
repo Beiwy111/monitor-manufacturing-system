@@ -47,6 +47,7 @@
           <el-input v-model="keyword" placeholder="质检单号 / 批次 / 产品" clearable size="default" style="width:220px" />
           <el-button v-if="isMaterial" type="primary" @click="openIncomingDialog">登记来料检</el-button>
           <el-button :loading="loading" @click="loadData">刷新</el-button>
+          <el-button v-if="trainingPoi" :disabled="!selected" :loading="savedExportLoading" @click="exportSelectedSaved">导出所选记录</el-button>
         </div>
       </div>
 
@@ -91,14 +92,15 @@
       </div>
 
       <div v-if="isFinished" class="qc-flow-page__sample">
-        <span>本批检测数量</span>
-        <el-input-number v-model="sampleQuantity" :min="1" :max="999" />
+        <span>抽检数量</span>
+        <el-input-number v-model="sampleQuantity" :min="1" :max="lotQuantity" />
+        <span class="qc-flow-page__sample-lot">批次共 {{ lotQuantity }} 台</span>
         <el-button link type="primary" @click="applyAqlSample">按 AQL 建议</el-button>
       </div>
 
       <QcFiveStepWorkbench
         v-if="isFinished"
-        :key="selected?.inspectionId"
+        :key="`${selected?.inspectionId}-${sampleQuantity}`"
         ref="fiveStepRef"
         :inspection="selected"
         :sample-quantity="sampleQuantity"
@@ -143,7 +145,11 @@
         :before-generate-ai="syncBeforeAiReport"
       />
 
-      <p v-if="canOperate" class="qc-flow-page__pass-hint">
+      <p v-if="canOperate && reportUnqualifiedCount > 0" class="qc-flow-page__pass-hint qc-flow-page__pass-hint--warn">
+        检测到 {{ reportUnqualifiedCount }} 台不合格，判定为「本批产品不合格」后将自动登记至「不合格品」菜单，可选择直接处置或发起复检。
+      </p>
+
+      <p v-else-if="canOperate" class="qc-flow-page__pass-hint">
         请查阅统计结果与 AI 质检报告后，由质检员判定本批产品是否合格（不会自动提交）。
       </p>
 
@@ -214,10 +220,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/user'
+import { useMesStore } from '@/stores/mes'
 import { moduleStatusType } from '@/constants/moduleStatus'
 import {
   fetchInspectionViews, fetchQualityKpi, fetchInspectionDetail,
@@ -230,10 +237,21 @@ import { FP_STATIONS } from '@/config/fpInspectionStations'
 import QcFiveStepWorkbench from '@/components/quality/QcFiveStepWorkbench.vue'
 import QcMaterialInspect from '@/components/quality/QcMaterialInspect.vue'
 import QualityReportPanel from '@/components/quality/QualityReportPanel.vue'
+import { exportSavedInspection } from '@/api/qualityReportExport'
+const trainingPoi = import.meta.env.VITE_TRAINING_POI === 'true'
+const savedExportLoading = ref(false)
+async function exportSelectedSaved() {
+  savedExportLoading.value = true
+  try { await exportSavedInspection(selected.value?.inspectionId) }
+  catch (error) { ElMessage.error(error.message || '导出失败') }
+  finally { savedExportLoading.value = false }
+}
 import SmartVisionWorkbench from '@/components/quality/SmartVisionWorkbench.vue'
 
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
+const mesStore = useMesStore()
 
 const flowStep = ref(0)
 const category = ref('')
@@ -277,6 +295,11 @@ const isMaterial = computed(() => category.value === 'RAW_MATERIAL')
 const categoryLabel = computed(() =>
   isFinished.value ? '成品质检' : isMaterial.value ? '物料质检' : '质检'
 )
+
+const lotQuantity = computed(() => {
+  if (!selected.value) return 999
+  return Math.max(1, displayLotQty(selected.value))
+})
 
 const orderList = computed(() => {
   let data = list.value.filter(
@@ -339,6 +362,18 @@ const canOperate = computed(() => {
   const st = normalizeInspectionStatus({ ...selected.value, ...detail.value })
   return ['PENDING', 'RECHECK_REQUIRED', ''].includes(st) || !!fpReportSnapshot.value
 })
+
+const reportUnqualifiedCount = computed(() => {
+  const snap = fpReportSnapshot.value
+  if (snap?.unqualifiedQuantity != null) return Number(snap.unqualifiedQuantity) || 0
+  const detailUnqual = reportDetail.value?.unqualifiedQuantity
+  if (detailUnqual != null) return Number(detailUnqual) || 0
+  return 0
+})
+
+function defectPagePath() {
+  return isFinished.value ? '/quality/fp/defect' : '/quality/material/defect'
+}
 
 const reportDetail = computed(() => {
   const base = detail.value ? { ...selected.value, ...detail.value } : { ...selected.value }
@@ -461,8 +496,12 @@ async function selectOrder(row) {
   items.value = []
   fpReportSnapshot.value = null
   reportItems.value = []
-  sampleQuantity.value = Math.max(Number(row.submitQty || row.lotQuantity || row.sampleQuantity) || 1, 1)
   applyAqlSample()
+  const savedSample = Number(row.sampleQuantity)
+  const lot = displayLotQty(row)
+  if (savedSample > 0 && savedSample <= lot) {
+    sampleQuantity.value = savedSample
+  }
   const [d, its] = await Promise.all([
     fetchInspectionDetail(row.inspectionId).catch(() => null),
     fetchInspectionItems(row.inspectionId).catch(() => null)
@@ -655,8 +694,12 @@ async function syncFinishedToBackend(sumOverride) {
         inspectionId: selected.value.inspectionId,
         sampleQuantity: sum.sampleQuantity,
         qualifiedQuantity: sum.qualifiedQuantity,
-        unqualifiedQuantity: sum.unqualifiedQuantity
+        unqualifiedQuantity: sum.unqualifiedQuantity,
+        operator: userStore.userInfo?.username
       })
+      if (sum.unqualifiedQuantity > 0) {
+        ElMessage.info(`已登记 ${sum.unqualifiedQuantity} 台不合格品，请前往「成品不合格品」处置`)
+      }
     } catch (e) {
       // 已判定通过的质检单可能无法改抽样数，报告仍用快照
       console.warn('updateSampling skipped:', e?.message)
@@ -863,13 +906,19 @@ async function doPass() {
     ElMessage.warning(isFinished.value ? '请先保存检测结果' : '请完成所有检测项判定')
     return
   }
-  await ElMessageBox.confirm('确认该批次质检通过？', '质检通过', { type: 'success' })
+  const unqual = reportUnqualifiedCount.value
+  const confirmMsg = unqual > 0
+    ? `本批抽检中有 ${unqual} 台不合格，判定通过后合格品将放行，不合格品将登记至「不合格品」菜单。确认继续？`
+    : '确认该批次质检通过？'
+  await ElMessageBox.confirm(confirmMsg, '质检通过', { type: unqual > 0 ? 'warning' : 'success' })
   acting.value = true
   const passedId = selected.value?.inspectionId
   try {
     await ensureReportSynced()
     await passInspection(buildPassPayload())
-    ElMessage.success('质检通过')
+    ElMessage.success(isFinished.value
+      ? '质检通过，已生成成品待入库任务，请仓储员到「入库 → 成品入库」确认'
+      : '质检通过')
     fpReportSnapshot.value = null
     reportItems.value = []
     actionRemark.value = ''
@@ -877,6 +926,8 @@ async function doPass() {
     detail.value = null
     items.value = []
     await loadData()
+    // 刷新 MES 快照，确保仓储「成品入库」立刻能看到待入库任务
+    await mesStore.hydrateFromApi({ force: true }).catch(() => {})
     flowStep.value = 1
   } catch (e) {
     ElMessage.error(e?.response?.data?.message || e?.message || '操作失败')
@@ -928,7 +979,10 @@ async function doFail() {
       payload.unqualifiedQuantity = snap.unqualifiedQuantity ?? 0
     }
     await failInspection(payload)
-    ElMessage.warning('质检不通过')
+    ElMessage.success({
+      message: '已登记至不合格品，可前往处置或发起复检',
+      duration: 4000
+    })
     failDialog.value = false
     fpReportSnapshot.value = null
     reportItems.value = []
@@ -937,6 +991,7 @@ async function doFail() {
     items.value = []
     await loadData()
     flowStep.value = 1
+    router.push(defectPagePath())
   } catch (e) {
     ElMessage.error(e?.response?.data?.message || e?.message || '操作失败')
   } finally {
@@ -950,12 +1005,14 @@ async function syncBeforeAiReport() {
 }
 
 onMounted(async () => {
+  window.addEventListener('mes:production-changed', loadData)
   await loadData()
   if (routeCategory.value) {
     category.value = routeCategory.value
     flowStep.value = 1
   }
 })
+onUnmounted(() => window.removeEventListener('mes:production-changed', loadData))
 
 watch(routeCategory, (val) => {
   if (val) {
@@ -1181,6 +1238,11 @@ watch(routeCategory, (val) => {
   color: #606266;
 }
 
+.qc-flow-page__sample-lot {
+  font-size: 12px;
+  color: #909399;
+}
+
 .qc-flow-page__sync-bar {
   display: flex;
   gap: 12px;
@@ -1216,6 +1278,10 @@ watch(routeCategory, (val) => {
   margin: 10px 0 0;
   font-size: 13px;
   color: #909399;
+}
+
+.qc-flow-page__pass-hint--warn {
+  color: #e6a23c;
 }
 
 .qc-flow-page__decide-bar {

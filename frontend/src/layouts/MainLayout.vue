@@ -1,14 +1,12 @@
 <template>
-  <el-container class="layout-container">
+  <el-container class="layout-container" :class="{ 'layout-container--assistant': route.path === '/assistant' }">
     <el-aside width="180px" class="layout-aside">
       <div class="logo">
         <router-link :to="homePath" class="logo__link" :title="APP_TITLE">
           <BrandLogo :size="32" variant="sidebar" :text="BRAND_NAME" />
         </router-link>
       </div>
-      <!-- 对话进行中：左侧切换为聊天历史（返回主页可恢复业务菜单） -->
-      <ChatHistoryPanel v-if="showChatHistory" class="layout-chat-history" />
-      <el-scrollbar v-else class="layout-menu-scroll">
+      <el-scrollbar class="layout-menu-scroll">
         <el-menu
           class="layout-menu"
           :default-active="activeMenu"
@@ -36,9 +34,9 @@
         </el-menu>
       </el-scrollbar>
       <div class="layout-aside__chat">
-        <router-link to="/chat" class="layout-aside__chat-link" :class="{ 'is-active': route.path === '/chat' }">
-          <el-icon><ChatDotRound /></el-icon>
-          <span>智能对话</span>
+        <router-link to="/assistant" class="layout-aside__chat-link" :class="{ 'is-active': route.path === '/assistant' }">
+          <el-icon><Connection /></el-icon>
+          <span>生产协作助手</span>
         </router-link>
       </div>
     </el-aside>
@@ -70,32 +68,31 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item command="portal">返回门户</el-dropdown-item>
+                <el-dropdown-item command="face">我的人脸信息</el-dropdown-item>
                 <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
         </div>
       </el-header>
-      <el-main class="layout-main ruoyi-app-main" :class="{ 'layout-main--screen': isScreenPage }">
+      <el-main class="layout-main" :class="{ 'ruoyi-app-main': route.path !== '/assistant', 'layout-main--screen': isScreenPage, 'layout-main--assistant': route.path === '/assistant' }">
         <router-view />
       </el-main>
-      <AssistantWidget v-if="route.path !== '/chat'" />
+      <FaceManagementDialog v-model="faceVisible" />
     </el-container>
   </el-container>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Monitor, Setting, Box, ShoppingCart, OfficeBuilding, CircleCheck,
-  Tools, Service, FullScreen, ArrowDown, User, ChatDotRound
+  Tools, Service, FullScreen, ArrowDown, User, Connection
 } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
-import { useChatStore } from '@/stores/chat'
 import NotificationCenter from '@/components/notification/NotificationCenter.vue'
-import AssistantWidget from '@/components/assistant/AssistantWidget.vue'
-import ChatHistoryPanel from '@/components/chat/ChatHistoryPanel.vue'
+import FaceManagementDialog from '@/components/face/FaceManagementDialog.vue'
 import BrandLogo from '@/components/brand/BrandLogo.vue'
 import { APP_TITLE, BRAND_NAME } from '@/constants/brand'
 import { useGlobalBusinessMonitor } from '@/composables/useGlobalBusinessMonitor'
@@ -103,11 +100,9 @@ import { useGlobalBusinessMonitor } from '@/composables/useGlobalBusinessMonitor
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
-const chatStore = useChatStore()
+const faceVisible = ref(false)
 useGlobalBusinessMonitor()
 
-/** 助手页且已进入对话：侧栏切换为聊天历史；其余场景保持原业务菜单 */
-const showChatHistory = computed(() => route.path === '/chat' && chatStore.inChat)
 
 const homePath = computed(() => userStore.dashboardPath)
 const activeMenu = computed(() => route.path)
@@ -129,7 +124,6 @@ const breadcrumbModule = computed(() => {
   if (p.startsWith('/cost')) return '成本管理'
   if (p.startsWith('/delivery')) return '发货管理'
   if (p.startsWith('/customer')) return '客户门户'
-  if (p.startsWith('/chat')) return '智能对话'
   return ''
 })
 
@@ -158,6 +152,7 @@ function handleLogout() {
 }
 
 function onUserCommand(cmd) {
+  if (cmd === 'face') faceVisible.value = true
   if (cmd === 'portal') router.push('/')
   if (cmd === 'logout') handleLogout()
 }
@@ -527,5 +522,22 @@ function toggleFullscreen() {
 
 .layout-breadcrumb :deep(.ruoyi-breadcrumb__sep) {
   color: var(--layout-border, #e8e8e3);
+}
+/* Isolated assistant canvas: existing business page layout is unchanged. */
+:global(#app .layout-main.layout-main--assistant) {
+  padding: 0 !important;
+  overflow: hidden;
+}
+:global(#app .layout-container--assistant > .layout-aside),
+:global(#app .layout-container--assistant > .layout-right > .layout-header) {
+  display: none !important;
+}
+:global(#app .layout-container--assistant > .layout-right) {
+  height: 100dvh;
+}
+@media (max-width: 760px) {
+  :global(#app .layout-container--assistant > .layout-aside) {
+    display: none !important;
+  }
 }
 </style>

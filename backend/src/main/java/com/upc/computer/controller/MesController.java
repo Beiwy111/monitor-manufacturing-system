@@ -1,11 +1,15 @@
 package com.upc.computer.controller;
 
 import com.upc.computer.common.Result;
+import com.upc.computer.common.BusinessException;
+import com.upc.computer.common.JwtUtil;
 import com.upc.computer.dto.MesActionRequest;
 import com.upc.computer.service.MesDispatchRecommendService;
 import com.upc.computer.service.MesPlannerSchedulingService;
+import com.upc.computer.service.MesResourceOccupancyService;
 import com.upc.computer.service.MesSnapshotService;
 import com.upc.computer.service.MesWorkflowService;
+import com.upc.computer.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +34,12 @@ public class MesController {
     private MesPlannerSchedulingService plannerSchedulingService;
     @Autowired
     private MesDispatchRecommendService dispatchRecommendService;
+    @Autowired
+    private MesResourceOccupancyService resourceOccupancyService;
+    @Autowired
+    private JwtUtil jwt;
+    @Autowired
+    private AuthService auth;
 
     @GetMapping("/snapshot")
     public Result<Map<String, Object>> snapshot() {
@@ -38,8 +48,13 @@ public class MesController {
 
     /** 操作员业务通知（派工等），按登录账号过滤 */
     @GetMapping("/notifications/inbox")
-    public Result<List<Map<String, Object>>> operatorNotifications(@RequestParam String username) {
-        return Result.success(mesWorkflowService.listOperatorNotices(username));
+    public Result<List<Map<String, Object>>> operatorNotifications(@RequestParam(required = false) String username,
+            @RequestHeader(value="Authorization", required=false) String authorization) {
+        String token = jwt.extractTokenFromHeader(authorization);
+        var session = token != null && jwt.validateToken(token) ? auth.getLoginSession(token) : null;
+        if (session == null || session.getUsername() == null) throw new BusinessException(401, "请登录后查看收件箱");
+        if (username != null && !username.equals(session.getUsername())) throw new BusinessException(403, "只能查看本人的收件箱");
+        return Result.success(mesWorkflowService.listOperatorNotices(session.getUsername()));
     }
 
     @PostMapping("/action")
@@ -137,6 +152,12 @@ public class MesController {
         String s = String.valueOf(raw);
         if (s.isBlank()) return null;
         return LocalDate.parse(s.substring(0, Math.min(10, s.length())));
+    }
+
+    /** 释放全部设备/操作员占用（结束在途派工、在制工单，设备恢复 IDLE） */
+    @PostMapping("/admin/release-occupancy")
+    public Result<Map<String, Object>> releaseOccupancy() {
+        return Result.success(resourceOccupancyService.releaseAllOccupancy());
     }
 
     /** 订单附件 OCR 识别（当前为模拟实现） */

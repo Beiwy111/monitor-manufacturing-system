@@ -1,5 +1,5 @@
 deepseek:
-  api-key: 
+  api-key: ${DEEPSEEK_API_KEY:}
   api-url: https://api.deepseek.com/v1/chat/completions
   model: deepseek-chat
   temperature: 0.2
@@ -16,30 +16,15 @@ deepseek-finance:
 
 ai:
   api-key: ${AI_API_KEY:}
-  base-url: https://ws-bcavmxl50shu238w.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
-  model: qwen-vl-max
-  timeout-seconds: 60
+  base-url: ${AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+  model: ${AI_MODEL:qwen-vl-plus}
+  timeout-seconds: 120
   mock: false
-
-# MES 全局助手：文本问答复用原有 deepseek.*，ASR 仍复用 ai.*
-assistant:
-  confidence-threshold: 0.55
-  nlu:
-    mock: false
-    enabled: true
-    api-key: ${ASSISTANT_DEEPSEEK_API_KEY}
-    base-url: ${ASSISTANT_DEEPSEEK_API_URL:https://api.deepseek.com/v1/chat/completions}
-    model: deepseek-chat
-    max-tokens: 8192
-    timeout-seconds: 0
-  asr:
-    mock: false
-    model: qwen3-asr-flash
 
 # 通义千问（DashScope）— 质检报告 AI 生成
 qwen:
   enabled: true
-  api-key: sk-cb1ffd7805b544e5aa7d2e942021e47a  # 填入你的 DashScope API Key（sk- 开头）
+  api-key: ${QWEN_API_KEY:}# 填入你的 DashScope API Key（sk- 开头）
   api-url: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
   model: qwen-plus
   temperature: 0.3
@@ -49,16 +34,6 @@ qwen:
 spring:
   config:
     import: optional:classpath:application-local.yaml
-  # MES Agent 仅在 ai Profile 中启用，默认启动保持现有 AI 调用链不变。
-  ai:
-    model:
-      chat: none
-      embedding: none
-      image: none
-      moderation: none
-      audio:
-        speech: none
-        transcription: none
   mvc:
     async:
       request-timeout: 0
@@ -119,5 +94,5 @@ server:
   port: 8088
 
 auth:
-  jwt-secret: computer-display-manufacturing-jwt-secret-key-2026
+  jwt-secret: ${MES_JWT_SECRET}
   jwt-expire-hours: 24

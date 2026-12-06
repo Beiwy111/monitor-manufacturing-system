@@ -11,7 +11,7 @@
   >
     <el-steps :active="phaseIndex" finish-status="success" simple class="dispatch-steps">
       <el-step title="计划确认" />
-      <el-step :title="manual ? '手动配置' : 'Agent 分析'" />
+      <el-step :title="manual ? '手动配置' : 'APS 算法分析'" />
       <el-step :title="resultStepTitle" />
     </el-steps>
 
@@ -32,49 +32,22 @@
       </span>
     </div>
 
-    <!-- Agent 分析工作流 -->
+    <!-- Agent 收敛式推导链路（不含派工结果表） -->
     <div v-if="phase === 'analyzing'" class="dispatch-phase dispatch-phase--analysis">
-      <div class="dispatch-workflow">
-        <div
-          v-for="(step, idx) in flowSteps"
-          :key="step.key"
-          class="dispatch-workflow__item"
-          :class="workflowItemClass(idx)"
-        >
-          <div class="dispatch-workflow__node">
-            <span class="dispatch-workflow__index">{{ idx + 1 }}</span>
-          </div>
-          <div class="dispatch-workflow__body">
-            <div class="dispatch-workflow__title">{{ step.title }}</div>
-            <div v-if="workflowItemDetail(step, idx)" class="dispatch-workflow__detail">
-              {{ workflowItemDetail(step, idx) }}
-            </div>
-          </div>
-          <div v-if="idx < flowSteps.length - 1" class="dispatch-workflow__connector" />
-        </div>
-      </div>
-
-      <SchedulingThoughtPanel
-        embedded
-        right-mode="dispatch-validation"
-        :title="engineTitle"
-        subtitle="工艺 → 设备 → 人员 → 匹配 → 推荐"
-        :dispatch-preview="preview"
-        :dispatch-mes="mes"
-        :thought-stream="thoughtStream"
-        :evidence-list="evidenceList"
-        :all-evidence="allEvidence"
+      <DispatchDerivationChain
+        :preview="preview"
+        :mes="mes"
+        :revealed-step-keys="revealedStepKeys"
         :active-step-key="activeStepKey"
-        :selected-step-key="selectedStepKey"
-        :active-index="activeStep"
-        :total-steps="flowSteps.length || 5"
         :running="loading"
-        :pending-text="currentDetail"
-        @select-step="selectStep"
+        :title="isDispatchIntent ? '派工方案推导' : '工单方案推导'"
+        :result-label="isDispatchIntent ? '查看派工结果' : '查看工单结果'"
+        @view-result="viewMode = 'auto'"
+        @reanalyze="loadPreview"
       />
     </div>
 
-    <!-- 派工结果 -->
+    <!-- 派工 / 工单结果表（下一阶段） -->
     <div v-else-if="phase === 'result'" class="dispatch-phase dispatch-phase--result">
       <div class="result-head">
         <div class="result-context">
@@ -185,13 +158,8 @@
     </div>
 
     <template #footer>
-      <template v-if="phase === 'analyzing' && loading">
+      <template v-if="phase === 'analyzing'">
         <el-button :disabled="loading" @click="visible = false">取消</el-button>
-        <el-button type="primary" loading disabled>分析推演中…</el-button>
-      </template>
-      <template v-else-if="phase === 'analyzing' && !loading">
-        <el-button @click="viewMode = 'auto'">返回{{ resultStepTitle }}</el-button>
-        <el-button v-if="!manual" :loading="loading" @click="loadPreview">重新分析</el-button>
       </template>
       <template v-else-if="phase === 'result'">
         <el-button v-if="!manual" @click="showAnalysisReview">查看分析过程</el-button>
@@ -218,7 +186,7 @@ import { useUserStore } from '@/stores/user'
 import { postValidateSmartDispatch, fetchManagerPlanContext } from '@/api/mes'
 import { operatorBinding, operatorLabel, operatorsForProcessStep } from '@/utils/operatorWorkshop'
 import { useSchedulingFlow, DISPATCH_FLOW_TEMPLATE } from '@/composables/useSchedulingFlow'
-import SchedulingThoughtPanel from '@/components/mes/SchedulingThoughtPanel.vue'
+import DispatchDerivationChain from '@/components/mes/DispatchDerivationChain.vue'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -241,9 +209,12 @@ const validation = ref(null)
 const viewMode = ref('auto')
 
 const {
-  activeStep, activeStepKey, selectedStepKey, thoughtStream, evidenceList, allEvidence,
-  currentDetail, flowSteps, reset: resetFlow, runAnimatedPreview, selectStep
+  activeStepKey, thoughtStream, reset: resetFlow, runAnimatedPreview
 } = useSchedulingFlow(DISPATCH_FLOW_TEMPLATE)
+
+const revealedStepKeys = computed(() =>
+  thoughtStream.value.map((t) => t.key).filter(Boolean)
+)
 
 const visible = computed({
   get: () => props.modelValue,
@@ -273,7 +244,6 @@ const dialogTitle = computed(() => {
 })
 const resultStepTitle = computed(() => (isDispatchIntent.value ? '派工结果' : '工单结果'))
 const confirmLabel = computed(() => (isDispatchIntent.value ? '确认派工' : '确认生成工单'))
-const engineTitle = computed(() => (isDispatchIntent.value ? '智能派工引擎' : '智能工单引擎'))
 const idleHint = computed(() => {
   if (props.manual) {
     return isDispatchIntent.value
@@ -281,8 +251,8 @@ const idleHint = computed(() => {
       : '选择计划后加载工序，手动指定每道工序的设备、车间与操作员。'
   }
   return isDispatchIntent.value
-    ? 'Agent 将按工艺路线、设备负荷与人员技能推演派工方案，并下发给生产操作员。'
-    : 'Agent 将按工艺路线、设备负荷与人员技能逐步推演工单安排方案。'
+    ? 'APS 算法将按工艺路线、设备负荷与人员技能推演派工方案，并下发给生产操作员。'
+    : 'APS 算法将按工艺路线、设备负荷与人员技能逐步推演工单安排方案。'
 })
 const canSubmit = computed(() => {
   if (!editableRows.value.length) return false
@@ -320,25 +290,6 @@ const STEP_EQUIP_TYPE = {
   外壳装配: '外壳线',
   整机组装: '组装线',
   支架底座装配: '支架线'
-}
-
-function workflowItemClass(idx) {
-  const revealed = thoughtStream.value.length
-  if (!loading.value && revealed > idx) return 'dispatch-workflow__item--done'
-  if (loading.value) {
-    if (idx < revealed - 1) return 'dispatch-workflow__item--done'
-    if (idx === revealed || (revealed === 0 && idx === 0)) return 'dispatch-workflow__item--active'
-    if (idx < revealed) return 'dispatch-workflow__item--done'
-  }
-  return 'dispatch-workflow__item--pending'
-}
-
-function workflowItemDetail(step, idx) {
-  const thought = thoughtStream.value[idx]
-  if (thought?.summary) return thought.summary
-  if (thought?.thought) return thought.thought
-  if (loading.value && idx === thoughtStream.value.length) return currentDetail.value
-  return step.detail || ''
 }
 
 function showAnalysisReview() {
@@ -442,6 +393,7 @@ async function loadManualPreview() {
     const routes = ctx.processRoute || []
     preview.value = {
       planId: ctx.planId || selectedPlanId.value,
+      reviewVersion: ctx.reviewVersion,
       productModel: ctx.productModel,
       planQuantity: ctx.quantity,
       summary: routes.length
@@ -541,7 +493,7 @@ async function confirm() {
   } catch { return }
   confirming.value = true
   try {
-    const res = await mes.confirmSmartDispatch(selectedPlanId.value, userStore.username, userStore.roleKey, editableRows.value)
+    const res = await mes.confirmSmartDispatch(selectedPlanId.value, userStore.username, userStore.roleKey, editableRows.value, preview.value?.reviewVersion)
     ElMessage.success(res?.message || (isDispatchIntent.value ? '派工成功' : '工单生成成功'))
     visible.value = false
     emit('success', res)
@@ -585,10 +537,15 @@ async function confirm() {
 .dispatch-phase--analysis {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  flex: 1;
+  min-height: 520px;
+  max-height: min(62vh, 620px);
+  overflow: hidden;
+}
+
+.dispatch-phase--analysis :deep(.derive-chain) {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
 }
 
 .dispatch-phase--result {
@@ -804,8 +761,9 @@ async function confirm() {
   min-height: 0;
 }
 
-.smart-dispatch-dialog .dispatch-workflow {
-  flex-shrink: 0;
+.smart-dispatch-dialog .dispatch-phase--analysis {
+  min-height: 520px;
+  max-height: min(62vh, 620px);
 }
 
 .smart-dispatch-dialog .el-dialog__title {

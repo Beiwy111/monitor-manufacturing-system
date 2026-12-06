@@ -10,6 +10,28 @@ import java.util.Map;
 @Mapper
 public interface QualityInspectionMapper {
 
+    @Select("SELECT * FROM quality_inspection WHERE inspection_no = #{inspectionNo} FOR UPDATE")
+    QualityInspection lockByNo(String inspectionNo);
+
+    /** OPENED captured the submitted batch before the inspector edited the sample size. */
+    @Select("SELECT r.sample_quantity FROM quality_inspection_round r JOIN quality_inspection q " +
+            "ON q.inspection_id=r.inspection_id AND q.inspection_no=r.inspection_no " +
+            "WHERE q.inspection_no=#{inspectionNo} AND r.event_type='OPENED' ORDER BY r.round_id LIMIT 1")
+    java.math.BigDecimal openedBatchQuantity(String inspectionNo);
+    @Select("""
+        <script>
+        SELECT q.inspection_no AS inspectionNo,r.sample_quantity AS batchQuantity
+        FROM quality_inspection q JOIN quality_inspection_round r
+          ON r.inspection_id=q.inspection_id AND r.inspection_no=q.inspection_no
+        WHERE r.event_type='OPENED' AND q.inspection_no IN
+        <foreach collection="inspectionNos" item="number" open="(" separator="," close=")">#{number}</foreach>
+        AND r.round_id=(SELECT MIN(first_round.round_id) FROM quality_inspection_round first_round
+          WHERE first_round.inspection_id=q.inspection_id AND first_round.inspection_no=q.inspection_no
+            AND first_round.event_type='OPENED')
+        </script>
+        """)
+    List<Map<String,Object>> openedBatchQuantities(@Param("inspectionNos") java.util.Collection<String> inspectionNos);
+
     @Select("SELECT inspection_id, inspection_no, work_order_id, work_report_id, material_id, batch_no, inspection_type, sample_quantity, qualified_quantity, unqualified_quantity, inspection_result, inspection_status, inspection_category, inspector_id, inspected_at, remark, created_at, updated_at FROM quality_inspection ORDER BY created_at DESC")
     ArrayList<QualityInspection> inspectionList();
 

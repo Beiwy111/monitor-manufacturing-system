@@ -1,18 +1,24 @@
 <script setup>
 /**
  * 通用消息展示（全角色助手对话复用）。
- * 用户：右对齐浅橙气泡；助手：左对齐自然段落排版，无模型 Logo。
+ * 用户：右对齐浅橙气泡；助手：自然段落 + 列表 + 表格，不渲染 Markdown 加粗/标题等。
  */
 import { computed } from 'vue'
+import { stripAssistantMarkdown } from '@/utils/assistantText'
 
 const props = defineProps({
   role: { type: String, required: true },
   text: { type: String, default: '' }
 })
 
-/** 将纯文本拆成段落 / 列表 / 简易表格块（兼容单换行编号列表） */
-const blocks = computed(() => {
+const normalizedText = computed(() => {
   const raw = props.text || ''
+  return props.role === 'assistant' ? stripAssistantMarkdown(raw) : raw
+})
+
+/** 将文本拆成段落 / 列表 / 表格块 */
+const blocks = computed(() => {
+  const raw = normalizedText.value
   if (!raw.trim()) return []
 
   const lines = raw.split('\n')
@@ -79,7 +85,7 @@ const blocks = computed(() => {
 
 <template>
   <div :class="['chat-msg', role]">
-    <div v-if="role === 'user'" class="chat-msg__user-bubble">{{ text }}</div>
+    <div v-if="role === 'user'" class="chat-msg__user-bubble">{{ normalizedText }}</div>
 
     <div v-else class="chat-msg__assistant-body">
       <template v-if="blocks.length">
@@ -106,7 +112,7 @@ const blocks = computed(() => {
           </div>
         </template>
       </template>
-      <p v-else-if="text" class="chat-msg__para">{{ text }}</p>
+      <p v-else-if="normalizedText" class="chat-msg__para">{{ normalizedText }}</p>
     </div>
   </div>
 </template>

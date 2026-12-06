@@ -63,14 +63,18 @@ export function buildUnitList(sampleQty, batchNo) {
   }))
 }
 
-export function storageKeyForMatrix(inspectionId) {
-  return `qc5-matrix:${inspectionId}`
+export function storageKeyForMatrix(inspectionId, sampleQty) {
+  const qty = Math.max(1, Number(sampleQty) || 1)
+  return `qc5-matrix:${inspectionId}:${qty}`
 }
 
 /** 从已保存的 UNIT-xxx 检测项恢复矩阵（刷新后回显） */
 export function parseMatrixFromItems(items, stations, batchNo, sampleQty) {
   const unitItems = (items || []).filter((i) => /^UNIT-\d{3}$/i.test(String(i.itemCode || '')))
   if (!unitItems.length) return null
+
+  const targetQty = Math.max(1, Number(sampleQty) || 1)
+  if (unitItems.length !== targetQty) return null
 
   const sorted = [...unitItems].sort((a, b) =>
     String(a.itemCode).localeCompare(String(b.itemCode), undefined, { numeric: true })

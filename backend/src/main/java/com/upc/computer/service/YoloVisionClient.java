@@ -99,6 +99,9 @@ public class YoloVisionClient {
 
     private Map<String, Object> normalizeResult(JsonNode root) {
         Map<String, Object> result = new LinkedHashMap<>();
+        // Validate before asBoolean/asInt/asDouble defaults can manufacture apparently normal results.
+        // This marker controls only optional archival; legacy detection response fields remain compatible.
+        result.put("rawResultValid", validRawCore(root));
         boolean defect = root.path("defect").asBoolean(false);
         int count = root.path("count").asInt(0);
         double maxConfidence = root.path("maxConfidence").asDouble(0);
@@ -107,11 +110,18 @@ public class YoloVisionClient {
         result.put("maxConfidence", maxConfidence);
         result.put("model", root.path("model").asText("YOLOv8-Seg"));
         result.put("algorithmVersion", root.path("algorithmVersion").asText("SCRATCH_SEG_V1"));
+        result.put("mock", root.path("mock").asBoolean(false));
+        result.put("modelProvenance", root.hasNonNull("model") && !root.path("model").asText().isBlank()
+                ? "MODEL_SERVICE_DECLARED" : "FALLBACK_DEFAULT");
+        result.put("algorithmVersionProvenance", root.hasNonNull("algorithmVersion") && !root.path("algorithmVersion").asText().isBlank()
+                ? "MODEL_SERVICE_DECLARED" : "FALLBACK_DEFAULT");
+        result.put("weightsVersion", root.path("weightsVersion").asText("").isBlank()
+                ? "WEIGHTS_VERSION_UNAVAILABLE" : root.path("weightsVersion").asText());
         String encoded = root.path("resultImage").asText("");
         if (!encoded.isBlank()) {
             result.put("resultImage", encoded.startsWith("data:")
                     ? encoded
-                    : "data:image/png;base64," + encoded);
+                    : "data:image/jpeg;base64," + encoded);
         }
         List<Map<String, Object>> detections = new ArrayList<>();
         JsonNode arr = root.path("detections");
@@ -141,15 +151,38 @@ public class YoloVisionClient {
 
     private Map<String, Object> mockResult() {
         Map<String, Object> result = new LinkedHashMap<>();
+        result.put("rawResultValid", true);
         result.put("defect", false);
         result.put("count", 0);
         result.put("maxConfidence", 0.0);
         result.put("model", "YOLOv8-Seg (Mock)");
         result.put("algorithmVersion", "MOCK_V1");
+        result.put("mock", true);
+        result.put("modelProvenance", "MOCK_GENERATOR");
+        result.put("algorithmVersionProvenance", "MOCK_GENERATOR");
+        result.put("weightsVersion", "WEIGHTS_VERSION_UNAVAILABLE");
         result.put("detections", List.of());
         result.put("defectType", "无缺陷");
         result.put("defectTypeEn", "Normal");
         result.put("summary", "Mock 模式：未检测到缺陷");
         return result;
+    }
+
+    private boolean validRawCore(JsonNode root) {
+        if(root==null||!root.isObject()||!root.path("defect").isBoolean()
+                ||!root.path("count").isIntegralNumber()||!root.path("count").canConvertToInt()||root.path("count").asInt()<0
+                ||!validConfidence(root.path("maxConfidence"))||!root.path("detections").isArray())return false;
+        for(JsonNode d:root.path("detections")) {
+            if(!d.isObject()||!d.path("classId").isIntegralNumber()||!d.path("classId").canConvertToInt()||d.path("classId").asInt()<0
+                    ||!d.path("className").isTextual()||d.path("className").asText().isBlank()
+                    ||!validConfidence(d.path("confidence"))||!d.path("box").isArray()||d.path("box").size()!=4)return false;
+            for(JsonNode coordinate:d.path("box")) if(!coordinate.isNumber()||!Double.isFinite(coordinate.asDouble()))return false;
+        }
+        return root.path("count").asInt()==root.path("detections").size()
+                && root.path("defect").asBoolean()==(root.path("count").asInt()>0);
+    }
+
+    private boolean validConfidence(JsonNode node) {
+        return node.isNumber()&&Double.isFinite(node.asDouble())&&node.asDouble()>=0&&node.asDouble()<=1;
     }
 }

@@ -1,0 +1,16 @@
+server:
+  port: ${PORT:28095}
+  tomcat:
+    threads:
+      max: 32
+  error:
+    include-message: never
+spring:
+  datasource:
+    url: ${INTEGRATION_JDBC_URL}
+    username: ${INTEGRATION_DB_USER}
+    password: ${INTEGRATION_DB_PASSWORD}
+    hikari:
+      read-only: true
+      maximum-pool-size: 6
+      connection-timeout: 2000

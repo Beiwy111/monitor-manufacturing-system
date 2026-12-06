@@ -59,6 +59,11 @@ export function buildCalcEngineModel(analysis) {
   const materialLimit = rawMaterialLimit(inv, needProduce)
   const equipmentLimit = num(cap.equipmentLimit)
   const operatorLimit = num(cap.operatorLimit)
+  const availableOperators = num(cap.availableOperators ?? analysis.availableOperators)
+  /** 汇聚中心「人员上限」：人员约束下的可行编制（与排产建议量取 min） */
+  const operatorHeadcount = operatorLimit > 0
+    ? Math.min(operatorLimit, availableOperators > 0 ? availableOperators : operatorLimit)
+    : availableOperators
   const workDays = Math.max(1, num(analysis.workDays, 1))
   const recommended = num(analysis.recommendedPlanQty)
   const totalDelivery = shipStock + recommended
@@ -122,9 +127,9 @@ export function buildCalcEngineModel(analysis) {
   calcSteps.push({
     id: 'calcOperator',
     stepKey: 'operator',
-    label: '人员上限',
-    formula: '人员上限 = 设备+人员约束下可行产量（向下搜索）',
-    substitution: `在岗 ${num(cap.availableOperators ?? analysis.availableOperators)} 人 → 可行 ${operatorLimit}`,
+    label: '人员可行产量',
+    formula: '人员可行产量 = 设备+人员约束下可行产量（向下搜索）',
+    substitution: `在岗 ${availableOperators} 人 → 可行产量 ${operatorLimit} 台`,
     result: operatorLimit,
     unit: '台'
   })
@@ -142,10 +147,10 @@ export function buildCalcEngineModel(analysis) {
   }
 
   const constraintParts = [
-    `生产缺口 ${needProduce}`,
-    `物料上限 ${materialLimit}`,
-    `设备上限 ${equipmentLimit}`,
-    `人员上限 ${operatorLimit}`
+    `生产缺口 ${needProduce} 台`,
+    `物料可产 ${materialLimit} 台`,
+    `设备可产 ${equipmentLimit} 台`,
+    `人员可行 ${operatorLimit} 台`
   ]
 
   calcSteps.push({
@@ -167,6 +172,8 @@ export function buildCalcEngineModel(analysis) {
       materialLimit,
       equipmentLimit,
       operatorLimit,
+      operatorHeadcount,
+      availableOperators,
       workDays,
       planStart: analysis.planStart,
       planEnd: analysis.planEnd

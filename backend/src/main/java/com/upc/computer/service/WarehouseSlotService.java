@@ -80,6 +80,15 @@ public class WarehouseSlotService {
     public Inventory inboundToSlot(String slotCode, Long materialId, BigDecimal qty, String batchNo,
                                    String transactionType, String remark, Long handlerId,
                                    Long purchaseOrderId, Long workOrderId) {
+        return inboundToSlot(slotCode, materialId, qty, batchNo, transactionType, remark, handlerId,
+                purchaseOrderId, workOrderId, null);
+    }
+
+    /** A source receipt number uses the existing unique ledger key as a durable once-only claim. */
+    @Transactional
+    public Inventory inboundToSlot(String slotCode, Long materialId, BigDecimal qty, String batchNo,
+                                   String transactionType, String remark, Long handlerId,
+                                   Long purchaseOrderId, Long workOrderId, String receiptNo) {
         Map<String, Object> slot = requireAvailableSlot(slotCode);
         Material mat = materialMapper.getMaterialById(materialId);
         if (mat == null) {
@@ -118,7 +127,7 @@ public class WarehouseSlotService {
         inventoryMapper.updateInventory(inv);
 
         occupySlot(slotCode, inv.getInventoryId(), materialId, mat.getMaterialName());
-        recordTransaction(inv, mat, transactionType, qty, remark, handlerId, purchaseOrderId, workOrderId, now);
+        recordTransaction(inv, mat, transactionType, qty, remark, handlerId, purchaseOrderId, workOrderId, now, receiptNo);
         return inv;
     }
 
@@ -258,10 +267,10 @@ public class WarehouseSlotService {
 
     private void recordTransaction(Inventory inv, Material mat, String transactionType, BigDecimal qty,
                                    String remark, Long handlerId, Long purchaseOrderId, Long workOrderId,
-                                   LocalDateTime now) {
+                                   LocalDateTime now, String receiptNo) {
         try {
             InventoryTransaction tx = new InventoryTransaction();
-            tx.setTransactionNo("TX" + System.currentTimeMillis() + "-" + Objects.hash(inv.getInventoryId(), now));
+            tx.setTransactionNo(receiptNo != null ? receiptNo : "TX" + System.currentTimeMillis() + "-" + Objects.hash(inv.getInventoryId(), now));
             tx.setInventoryId(inv.getInventoryId());
             tx.setMaterialId(mat.getMaterialId());
             tx.setTransactionType(transactionType);
@@ -276,8 +285,10 @@ public class WarehouseSlotService {
             tx.setRemark(remark);
             tx.setCreatedAt(now);
             inventoryTransactionMapper.insertTransaction(tx);
-        } catch (Exception ignored) {
-            // 流水表不可用时忽略，不影响主流程
+        } catch (RuntimeException failure) {
+            // Core product inbound cannot commit stock without its durable receipt.
+            if (receiptNo != null) throw failure;
+            // Retain the existing legacy behavior for unrelated purchase flows in this stage.
         }
     }
 

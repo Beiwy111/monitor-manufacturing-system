@@ -1,0 +1,29 @@
+[
+  {
+    "file": "01-Display-Quality-Inspection.pdf",
+    "url": "https://sensing.konicaminolta.us/wp-content/uploads/Radiant_SPEC_TT-AutomotiveDisplay_EN.pdf",
+    "bytes": 1664518,
+    "pages": 2,
+    "text_chars": 5023,
+    "sha256": "bc2e7374e81b74f168a9fc58dfab9598f21137e6ecf21b79647983d940a03117",
+    "preview": "Software module with tests for evaluating the \nquality of displays used in automotive applications\n•\t Validate the optical and \nenvironmental performance of \ndisplays used in automotive \nintegrations\n•\t Test touchscreens, center stack \ndisplays, instrument panel displays, \nnavigational & infotainment \ndisplays, and more\n•\t Use with a Radiant ProMetric® \nImaging Colorimeter or Photometer\n•\t Measure absolute luminance and \nchromaticity of displays\n•\t Analyze Black Mura Gradient and \nother mura types\nApplications\nBenefits\n•\t Pre-defined tests for efficient \nautomotive display measurement\n•\t Automatic identification of \nmeasurement areas for rectangular \nand freeform displays to evaluate \nany di"
+  },
+  {
+    "file": "02-PatchCore-Industrial-Anomaly-Detection.pdf",
+    "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.pdf",
+    "bytes": 5833086,
+    "pages": 11,
+    "text_chars": 51104,
+    "sha256": "f2850cb48018aaab6a5d1f6a73bd9af45b75f8de65f9686d53fb1652d945e2fd",
+    "preview": "Towards Total Recall in Industrial Anomaly Detection\nKarsten Roth1,∗, Latha Pemula2, Joaquin Zepeda2, Bernhard Sch¨olkopf2, Thomas Brox2, Peter Gehler2\n1University of T¨ubingen\n2Amazon AWS\nAbstract\nBeing able to spot defective parts is a critical component\nin large-scale industrial manufacturing. A particular chal-\nlenge that we address in this work is the cold-start problem:\nﬁt a model using nominal (non-defective) example images\nonly. While han"
+  },
+  {
+    "file": "03-MVTec-AD-Defect-Evaluation.pdf",
+    "url": "https://openaccess.thecvf.com/content_CVPR_2019/papers/Bergmann_MVTec_AD_--_A_Comprehensive_Real-World_Dataset_for_Unsupervised_Anomaly_CVPR_2019_paper.pdf",
+    "bytes": 4248056,
+    "pages": 9,
+    "text_chars": 40891,
+    "sha256": "5fd70366e9c0b1b3574b236ee7d83bfd5e7cd8f55394ad6e9e33dfb0959a85ea",
+    "preview": "MVTec AD — A Comprehensive Real-World Dataset for Unsupervised\nAnomaly Detection\nPaul Bergmann\nMichael Fauser\nDavid Sattlegger\nCarsten Steger\nMVTec Software GmbH\nwww.mvtec.com\n{paul.bergmann, fauser, sattleger, steger}@mvtec.com\nAbstract\nThe detection of anomalous structures in natural image\ndata is of utmost importance for numerous tasks in the ﬁeld\nof computer vision. The development of methods for unsu-\npervised anomaly detection requires data"
+  }
+]

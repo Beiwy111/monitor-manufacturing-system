@@ -149,9 +149,17 @@ public interface CustomerPortalMapper {
         """)
     int countOpenFeedbacks(String customerName);
 
-    @Select("SELECT MAX(CAST(SUBSTRING(order_no, 9) AS UNSIGNED)) FROM customer_order WHERE order_no LIKE CONCAT(#{prefix}, '%')")
-    Integer maxOrderSeqByPrefix(String prefix);
+    @Select("""
+        SELECT MAX(CAST(SUBSTRING(order_no, LENGTH(#{prefix}) + 1, 3) AS UNSIGNED))
+        FROM customer_order
+        WHERE order_no LIKE CONCAT(#{prefix}, '___')
+        """)
+    Long maxOrderSeqByPrefix(String prefix);
 
-    @Select("SELECT MAX(CAST(SUBSTRING(case_no, 9) AS UNSIGNED)) FROM after_sales_case WHERE case_no LIKE CONCAT(#{prefix}, '%')")
-    Integer maxCaseSeqByPrefix(String prefix);
+    @Select("""
+        SELECT MAX(CAST(SUBSTRING(case_no, LENGTH(#{prefix}) + 1, 3) AS UNSIGNED))
+        FROM after_sales_case
+        WHERE case_no LIKE CONCAT(#{prefix}, '___')
+        """)
+    Long maxCaseSeqByPrefix(String prefix);
 }

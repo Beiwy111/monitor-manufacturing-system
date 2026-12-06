@@ -6,7 +6,8 @@ import { BOARD_PATH, getHomePath, MANAGER_ONLY_PATHS } from '@/utils/menuRoutes'
 import MainLayout from '@/layouts/MainLayout.vue'
 
 const dashboardRoutes = [
-  { path: 'chat', name: 'ChatHome', component: () => import('@/views/chat/ChatHomeView.vue'), meta: { title: '智能对话' } },
+  { path: 'assistant', name: 'AgentWorkbench', component: () => import('@/views/chat/AgentWorkbenchView.vue'), meta: { title: '生产协作助手', layout: 'screen' } },
+  { path: 'chat', name: 'ChatHome', redirect: '/assistant' },
   { path: 'dashboard/admin', name: 'DashboardAdmin', component: () => import('@/views/dashboard/admin/AdminDashboard.vue'), meta: { title: '系统管理工作台', roleKey: 'admin' } },
   { path: 'dashboard/order', name: 'DashboardOrder', component: () => import('@/views/dashboard/order/OrderDashboard.vue'), meta: { title: '订单管理工作台', roleKey: 'order' } },
   { path: 'dashboard/planner', name: 'DashboardPlanner', component: () => import('@/views/dashboard/planner/PlannerDashboard.vue'), meta: { title: '计划员工作台', roleKey: 'planner' } },
@@ -35,6 +36,7 @@ const businessRoutes = [
   { path: 'order/audit', component: () => import('@/views/order/OrderAuditView.vue'), meta: { title: '订单审核' } },
   { path: 'order/track', component: () => import('@/views/order/OrderTrackView.vue'), meta: { title: '订单跟踪' } },
   { path: 'production/plan', component: () => import('@/views/production/PlanView.vue'), meta: { title: '生产计划工作台' } },
+  { path: 'production/command-center', component: () => import('@/views/production/CommandCenterView.vue'), meta: { title: '智能制造运营大屏', layout: 'screen', roleKey: 'manager' } },
   { path: 'production/smart-scheduling', component: () => import('@/views/production/PlannerSmartSchedulingView.vue'), meta: { title: '智能排产', layout: 'screen' } },
   { path: 'production/work-order', component: () => import('@/views/production/WorkOrderView.vue'), meta: { title: '生产工单', roleKey: 'manager' } },
   { path: 'production/dispatch', component: () => import('@/views/production/DispatchView.vue'), meta: { title: '工单派工', roleKey: 'manager' } },
@@ -157,7 +159,7 @@ router.beforeEach(async (to, from, next) => {
   if (!userStore.menus.length) {
     await userStore.loadMenus()
   }
-  if (MES_LIVE_MODE && to.path !== '/chat' && to.meta.layout !== 'screen') {
+  if (MES_LIVE_MODE && to.path !== '/chat' && to.path !== '/assistant' && to.meta.layout !== 'screen') {
     useMesStore().hydrateForPage().catch(() => {})
   }
   if (MANAGER_ONLY_PATHS.has(to.path) && userStore.roleKey !== 'manager' && userStore.roleKey !== 'admin') {

@@ -1,0 +1,218 @@
+阶段2功能逐项核查报告
+后续实现更新（2026-11-28）：本报告主体为初次核查快照。其中“上传文档 RAG/GraphRAG 尚未接入主聊天”的缺口现已修复并完成真实聊天、浏览器、删除及权限验证；详见同目录《主聊天RAG与GraphRAG接入验证-2026-11-28.txt》。其他审计结论不因本次修改自动视为已解决。
+核查完成日期：2026-11-28（Asia/Shanghai）
+项目：D:/soft/idea/computer
+要求来源：C:/Users/lenovo/Downloads/阶段2任务.pdf（共1页，包含4张课件）
+
+一、总判断
+
+目前不能认定“阶段2所有功能已经完成”。
+
+人脸识别的主体链路已实现；公共资料的RAG、GraphRAG、模型问答和知识图谱有真实实现与部分本机实测；管理员私有文件的上传、解析、向量化、建图、下载、删除也能运行。
+主要缺口集中在：用户级私库隔离、文件内容更新/版本替换、上传私库接入主智能问答，以及本阶段完整课程报告。另发现两个人脸管理/会话边界缺陷。
+
+本报告区分四种证据：
+（1）实际运行：本次访问真实本机服务或数据库；
+（2）代码实现：追踪前端、控制器、业务逻辑及存储链路；
+（3）自动化测试：明确哪些依赖被模拟；
+（4）未验证：需要真人、更多样本、故障环境或课堂事实，不能据此断言通过或失败。
+
+核查的是当前工作区（包括大量已有未提交改动），不是仅核对Git提交版本或README。没有修改业务源码、修复缺陷、重启原服务或改动已有业务记录。两份临时入库测试文件已删除，且确认相关SQLite任务、清理任务、Qdrant向量、Neo4j节点均无残留。
+
+二、任务1：人脸识别登录模块
+
+F01 不同用户初始注册——已实现已有账号的人脸首次录入。
+本人先用MES账号登录，再核验密码和授权同意，服务端根据当前会话确定用户ID。不同用户使用各自绑定和Subject。
+证据：backend/src/main/java/com/upc/computer/face/FaceAuthController.java:64；FaceAuthService.java:140。
+边界：不是匿名刷脸创建MES业务账号；PDF没有明确要求这一扩展能力，不据此判失败。
+
+F02 人脸特征提取——已实现真实CompreFace接入，真人效果待验。
+通过Recognition API提交图片、取得样本ID，并以Detection API进行单人脸/质量前置检查。
+证据：backend/src/main/java/com/upc/computer/face/CompreFaceClient.java:31。
+本次未使用真人摄像头，不认定不同光照、姿态、陌生人拒识率已经通过。
+
+F03 特征存储（向量化数据库）——已证实真实向量持久化；专用向量数据库口径需区分。
+运行中的CompreFace PostgreSQL public.embedding.embedding为double precision[]。只读聚合得到21条非空向量，均为512维；其中1条属于mes-%命名的Subject，20条为其他命名。没有读取具体向量值、图片或密钥。
+数据库持久化卷为mes-compreface-face-isolated_postgres-data。MES MySQL保存用户、样本ID、版本、授权与补偿记录。
+PostgreSQL没有pgvector扩展，embedding表只有主键B-tree，没有向量相似度索引。因此能证明“持久化人脸向量”，不能描述为“已采用pgvector/Qdrant等专用向量检索库”。若教师严格要求后一种方案，需要补齐或说明。
+证据：backend/src/main/resources/db/face-auth-v1.sql:2；compreface部署与运行数据库只读核对。
+
+F04 整合原系统人脸登录——主体已实现，真实接口启用，真人登录未验收。
+采用“输入账号+该账号绑定样本1:1验证”，通过后生成原系统JWT并缓存Redis登录会话，复用菜单和角色。
+本机/auth/face/capabilities实际返回enabled=true、configured=true、loginAllowed=true。
+证据：FaceAuthService.java:63；FaceAuthController.java:45；frontend/src/views/login/LoginView.vue:62。
+
+F05 登出——普通会话退出实测有效，但存在同秒令牌碰撞。
+本次真实密码登录后可以访问私库，退出后用同一token访问被拒绝（业务码401）。人脸登录复用同一套JWT/Redis注销流程。
+缺陷：JwtUtil.generateToken将jti固定为用户ID，其余字段没有每次登录独立随机值。同一账号在同一秒生成的两个token可完全相同。当前源码独立编译最小复现输出SAME_ACCOUNT_DISTINCT_LOGIN_TOKENS_IDENTICAL=true。
+影响：两个登录可能共享一个Redis会话键，一处退出影响另一处；同秒退出再登录也可能重新激活原token。建议P2修复。
+证据：backend/src/main/java/com/upc/computer/common/JwtUtil.java:44；service/impl/AuthServiceImpl.java:164、174；controller/AuthController.java:52。
+
+F06 用户更新和管理人脸——已实现本人更新、删除和匹配测试。
+录入/更新要求重新验证本人密码、同意当前授权版本、预览实际照片与目标账号并再次确认。更新失败保留旧绑定；新旧样本通过版本和持久补偿队列管理。
+证据：FaceManagementDialog.vue:39；FaceAuthService.java:140；JdbcFaceStore.java:30、37、49、60。
+
+F07 管理员管理人脸——已实现查看状态及撤销他人绑定；没有代录/代更新。
+管理员在用户管理中选择目标，重新验证管理员密码后撤销。界面明确不能替他人录入。
+PDF用语是“用户或管理员”，本人能更新已覆盖基本分支；不能额外把管理员代录当成必需项。若现场要求管理员代更新，该功能尚不存在。
+证据：FaceAuthController.java:84；frontend/src/components/face/FaceManagementDialog.vue:33。
+
+F08 隐私管控与隔离——有具体实现，存在停用后的撤销入口缺陷。
+已实现：本人接口不接受他人目标ID；管理员接口检查角色；当前用户/角色状态复核；密码再验证；输入图片字节/像素限制、解码重编码去元数据；DTO日志脱敏；异常不暴露上游细节；响应no-store；关闭时释放摄像头。
+运行环境：CompreFace仅绑定127.0.0.1:8001，SAVE_IMAGES_TO_DB=false；img表0行，现存21条向量均无关联原图内容。该观察不等于证明备份、WAL或历史副本已擦除。
+缺陷：已绑定后关闭enabled或清空Key，FaceManagementDialog先清空status再直接返回，删除按钮依赖status而消失；后端status()也要求服务配置。revoke()本可先撤销本地并排队清理，但用户无法通过界面操作。建议P2修复。
+注意：仅CompreFace网络暂时掉线但Key仍配置时，已有本地撤销/延后清理机制；不要混淆两种情况。
+证据：FaceSessionGuard.java:22；FaceImageQuality.java:20；FaceManagementDialog.vue:59、87、93；FaceAuthService.java:125、165。
+
+F09 个性化功能——已实现多项。
+包括自动两帧稳定检测、框选提示、清晰度/亮度检查、保存前确认、本人匹配分数/阈值/版本展示、待清理提示、限流和挑战一次性校验。
+证据：frontend/src/components/face/FaceCamera.vue:74；FaceManagementDialog.vue:39；FaceAuthService.java:93。
+
+F10 活体与真人可靠性——可靠活体检测未实现；属于安全边界，不冒充PDF新增硬性要求。
+能力接口明确demoOnly=true、livenessAvailable=false，界面也说明可能被照片/视频欺骗。两帧稳定检测不等于活体。
+本次未验收本人/他人、跨拍摄条件、照片视频攻击、真实MySQL并发及长期故障恢复。
+
+三、任务2：RAG和大模型智能对话
+
+R01 本地小模型或API大模型——API大模型路径已实现并实测回答。
+生成端有Dify/DeepSeek、Qwen接入；本次公开图谱知识问答成功完成并生成带来源回答。无需同时本地部署生成小模型，因为PDF为二选一。
+multilingual-e5-small是本地ONNX嵌入模型，不应把它当作已部署的生成式小模型。
+证据：backend/assistant/rag/src/mes_knowledge/embedding.py:14；backend/assistant/agents/workflows/stage3-public-rag.yml:245；本次chat-graph-live.json。
+
+R02 本地隐私库与资料隔离——公共/私库和角色隔离已实现，按用户隔离未实现。
+公共资料和上传资料有独立集合、服务凭据、图实例。上传库是明确的“private shared dataset”，只有ADMIN可用；本次QC账号访问私库列表及私库语义空间均返回业务码403，匿名返回401。
+但SQLite jobs没有owner/tenant字段，Qdrant和Neo4j按jobId分区，Java下游只传统一服务密钥，不传可信用户归属。所有ADMIN共享列表、下载、搜索和删除；普通用户没有自己的个人私库。
+因此若按“不同用户相互隔离的私库”验收，当前不满足。如果教师接受“企业管理员共享私库与公开资料隔离”的较宽口径，需要明确说明实际权限模型，不应宣称已完成用户级隔离。
+证据：WorkbenchIngestionController.java:25、41、115；ingestion/jobs.py:47、92、168；ingestion/indexes.py:10、14、41。
+
+R03 多类型上传——代码支持齐全，本次部分格式实测/自动测试通过。
+支持PDF、DOC/DOCX、PPT/PPTX、XLS/XLSX、CSV、TXT、Markdown、HTML、PNG/JPG/JPEG；单文件10MiB。支持图片/扫描PDF的本地OCR，并保留页码、表格、标题或位置。
+本次真实上传TXT文件，两次均完成全部9阶段；已有真实PDF可读取。Python测试覆盖DOCX/XLSX/PPTX/CSV/Markdown/HTML以及图片和扫描PDF OCR。
+没有逐一实测真实旧DOC/XLS/PPT、复杂公式、多栏、中文OCR、加密文档等所有组合，不能称“所有格式所有版式无误”。旧解析模块documents.py的4MiB限制不是当前上传链路限制。
+证据：ingestion/parsing.py:12、38、63、177、224；tests/test_ingestion.py:22、60。
+
+R04 原文件下载——已实现并实测。
+服务端保存原始BLOB，下载走鉴权接口。临时TXT下载字节与上传内容完全相同；已有PDF下载成功（5,185,476字节）。响应包含no-store。
+证据：ingestion/jobs.py:104；ingestion/routes.py:63；WorkbenchIngestionController.java:143；前端ingestionApi.js:22。
+
+R05 更新文件内容/版本替换——未实现，是明确缺口。
+没有替换文件内容的PUT/PATCH或接收新文件的更新接口。重新解析只重置任务，继续读取原source。
+真实复现：同一文件名上传两个不同内容，得到两个不同job，列表中并存两份；重新解析第一份后下载内容仍等于第一份原内容。
+目前只能手动删除旧文件再上传，不能等同于更新版本、原子切换和旧证据撤回；同名重复文件可能使新旧内容同时被检索。
+证据：ingestion/jobs.py:80、117、208；ingestion/routes.py:47；KnowledgeIngestionWorkspace.vue:185、193。
+
+R06 删除与索引清理——实现且本次正常路径实测通过。
+删除先撤销任务和原文件，持久cleanup队列清理Qdrant和Neo4j；失败30秒后重试。检索前后复核completed任务，防止已删除/重新解析中的文档继续作为结果返回。
+本次两份临时资料删除后，原件接口404，列表恢复原有1份。只读查SQLite、Qdrant、Neo4j确认两份测试资料对应任务、cleanup、向量、图节点均为0。
+尚未人为断开数据库验证长时间故障、中途删除、崩溃恢复等真实故障组合；对应逻辑与部分模拟测试不能代替故障联调。
+证据：ingestion/jobs.py:127、141、162；ingestion/indexes.py:49、92；cleanup-verified.json。
+
+R07 文件转向量数据库——已实现并实测。
+真实E5嵌入→Qdrant独立上传集合，写入检查切片数量；并非只有向量化动画。临时文件完成embedding/vector阶段，私有查询命中1个片段。
+证据：ingestion/jobs.py:233；ingestion/indexes.py:33；ingestion-live.json。
+
+R08 实时嵌入及更新——新增自动异步处理已实现；内容更新闭环不完整。
+上传唤醒后台工作线程，依次解析、切片、嵌入、向量、实体、关系、图谱、发布；前端轮询显示状态。重新解析也会重建索引。
+不能把“新增实时处理”描述为“修改现有文件后实时更新”，因为R05的替换入口尚不存在。
+此外任务只有图谱阶段成功才completed；Neo4j未配置或不可用时，即使向量写入成功，新文档也不能用于检索。当前没有独立的仅向量入库模式。
+证据：ingestion/jobs.py:16、89、174、227；ingestion/indexes.py:55。
+
+R09 私有智能问答界面和功能——部分实现，核心闭环未完成。
+主聊天界面可用，公共文献和系统历史experience可参与模型回答；批准SOP也另有按角色/业务域限制的登记检索路径。
+但“管理员上传文档”走的是独立ingestion库。其search响应为hits/entities/relations，前端只将其转换成图谱；主问答KnowledgeEvidenceClient消费公开知识和experience，未找到私有上传检索、私有来源编号及引用注入桥接。
+因此“能上传、搜索、显示图谱”不能算作“能对自己上传的文件进行RAG问答”。这是与R02、R05并列的主要验收缺口。
+证据：useKnowledgeDatasets.js:121；WorkbenchIngestionController.java:153；KnowledgeEvidenceClient.java:17、62、88、142；WorkbenchKnowledgeController.java:126。
+
+R10 Dify工作流与编排加分——有真实实现，单条公开图谱问答已联调。
+仓库有工作流DSL、模型提示词、工具调用、引用校验、总协调和业务专家协作。实际请求取得task_completed、message_completed及397个message_delta；回答包含来源[S1]等，证据包mode_used=graph_assisted、graph_paths=3。
+本次只证明该路径可运行，不证明所有业务专家/工作流均已逐项实测，也不代替教师对加分效果的评价。
+证据：backend/assistant/agents/workflows；agents/scripts/stage5_nodes.py:598；agents/scripts/build_stage5.py:186；chat-graph-live.json。
+
+四、任务3：GraphRAG和图谱可视化
+
+G01 私库文件转图数据库——已实现且正常路径实测。
+临时TXT文件各生成1个切片、16个实体、8条关系；实际查询返回对应实体关系。Neo4j保存UploadDocument、UploadChunk、UploadEntity及EVIDENCED_RELATION，并保留来源。
+证据：ingestion/jobs.py:241；ingestion/indexes.py:55；ingestion-live.json。
+
+G02 实体和关系抽取质量——基础实现，存在明确能力边界。
+使用词表、正则、jieba词性和谓词规则，或同句共现；关系标记UNREVIEWED。不是通用LLM知识图谱抽取，不能把共现边说成已审核因果关系。
+PDF没有明确要求使用哪种抽取算法，所以算法朴素本身不直接判“不合格”；但复杂领域文本和关系准确率需另验。
+证据：ingestion/evidence.py:75、142。
+
+G03 图实时嵌入和更新——部分实现。
+上传、重新解析会自动更新私库向量和Neo4j；同job图替换在事务内进行，删除有持久清理。
+不足：没有文档内容更新接口；公开图来自经整理的研究声明，需要维护脚本graph-build重建，不是任意文件变化后自动更新。图版本与向量release不匹配时会明确降级，防止混用旧图。
+实现的是文本片段embedding加图结构存储，没有单独的图节点/关系embedding；应如实说明技术方案，不擅自把某种图embedding算法当作PDF额外硬性要求。
+证据：ingestion/indexes.py:69；deploy/Update-GraphLocal.ps1:19、33；graph/search.py:39。
+
+G04 构建RAG/GraphRAG选项，或提示词有效融合——公共库有融合；私库缺完整问答。
+PDF明确给出“可选界面，或通过提示词有效融合”，不能因为没有模式选择就直接判整条未实现。
+公开链路有真实图检索→原文回查→融合证据→Dify关系上下文，满足融合方向的实现；本次真实问答使用了graph_assisted。
+界面“RAG/GraphRAG/混合”按钮仅改变图谱显示的节点和关系，搜索不传mode；上传流水线也固定同时向量化和建图。因此不能把这组按钮宣传为构建模式或问答检索策略切换。
+上传私库没有进入生成式问答，因而私库侧也没有完成等价的提示词融合闭环。
+证据：KnowledgeDatasetSidebar.vue:20、81；KnowledgeStudio.vue:140；useKnowledgeDatasets.js:125；WorkbenchKnowledgeController.java:126；agents/scripts/stage5_nodes.py:598。
+
+G05 Neo4j嵌入前端、查看节点关系——动态前端实现存在，真实数据链已证实。
+聊天页联合知识图嵌入KnowledgeStudio，具有2D/3D、节点详情、邻域、最短路径、文档和关系筛选。不是静态截图。本次用真实管理员会话打开联合知识图，图表显示成功，定位下拉有663个选项（包含占位项，不能直接等同于663个节点），选中节点后详情显示成功，无pageerror；没有拦截API。3D及所有筛选组合没有在本次真实浏览器中逐一执行。
+公开目录接口本次返回真实片段和11条图路径；公开图检索取得3条路径。私库关键词检索实际访问Qdrant和Neo4j。
+边界：私库“全集图”由SQLite中保存的任务抽取详情组图，不是每次重新从Neo4j读取。所以看到全集图仍不能证明Neo4j当前健康或数据库没有漂移。
+证据：WorkbenchGraphWindow.vue:44；KnowledgeStudio.vue:149；knowledgeLibrary.js:4、31；ingestion/indexes.py:98。
+
+G06 GraphRAG智能问答——公开知识已运行，上传私库未闭环。
+公开GraphSearch使用参数化Cypher进行有界两跳扩展，并回查Qdrant原文、版本、页码和引用；图可以补充原向量召回未取得的证据。Java运行时把图证据送入模型上下文。
+本次对Mura、分段伽马校正与自动光学检测的公开知识问题，取得真实完成事件、来源引用及3条图路径。证据包标记CONTEXT_BUDGET_TRUNCATED，说明仍有上下文预算截断；不能把该例解释为穷尽所有文献关系。
+私库检索目前是向量召回后附带这些切片关联的实体关系，没有发现图扩展召回新切片及送入主模型回答的完整路径。
+证据：graph/search.py:48、86；graph/store.py:120；NaturalLanguageRuntime.java:744；KnowledgeEvidenceClient.java:142；chat-graph-live.json。
+
+五、考核和文档交付
+
+D01 设计思路、实现过程——已有规划和分阶段技术记录，可作为素材；未找到本阶段完整成稿。
+D02 核心代码展示——源代码充分，但尚未找到按本PDF组织的人脸/RAG/GraphRAG核心代码讲解章节。
+D03 系统功能展示与分析——已有历史截图/验证材料和本次实测，但不等同于课堂演示已经完成。
+D04 遇到的问题及解决方案——阶段技术记录有内容，可复用；尚未整合为本阶段课程报告。
+D05 全体组员分工及各自贡献——未找到完整真实名单和贡献说明。course-report小组初稿仍有“待确认”“待填%”“其余组员待补齐”。不能由代码推断或代填。
+D06 完整大作业报告——在本次检查范围内未发现。course-report顶层两份Word是《软件测试与质量保证》课程的测试报告，主体为静态分析、单元测试、接口测试和性能测试，并无人脸、RAG、GraphRAG章节，不应直接当成本次报告。
+D07 每组不超过4人、调整组队提前告知——需要真实组员信息/教师确认，仓库不能证明。
+D08 第12周两次课展示及按效果评分（15分）——课堂事实未验证；不能因本机能打开页面就判已完成。
+D09 打卡/不定期点名（5分）——课堂事实未验证。
+
+证据：course-report/artifact.md:2、9；course-report/晶程智造MES系统测试报告_小组初稿.docx的封面/小组成员与贡献度；docs/ai-planning-2026-11-07/verification/stage4-summary.md:5、28、44。
+文档检查范围：上述规划包、直接planning/verification记录、course-report顶层报告及主要JSON；没有把机器其他目录中的潜在报告一概断言为不存在。
+另：若干README仍描述早期未实现状态，与当前代码不一致。最终报告应以当前代码和本次证据为准，不能直接复制旧说明。
+
+六、本次测试和实际验证
+
+1. 后端隔离编译及选定测试：85项，0失败、0错误、0跳过。
+   包含FaceAuthIntegrationTest 18项、FaceSchemaToolTest 4项，以及知识控制器、知识客户端、GraphExport、Dify客户端等。
+   编译输出位于tmp/phase2-audit/maven-target，没有覆盖正在运行服务的backend/target/classes。
+   人脸集成测试使用H2、Redis替身、合成图像、本地CompreFace HTTP替身；不代表真人识别验证。
+2. Python知识服务测试：119项中118通过、1失败，97.40秒。
+   失败项test_mysql_reader_allowlists_match_actual_fixed_source_tables。
+   定位：tests/test_mysql_readers.py:17直接用正则扫描整个Java文本；NaturalBusinessReadMapper.java:67注释中的“from a freshly...”被当作FROM a，产生不存在的表名a。
+   不修改文件，仅在内存中去掉行注释重算，额外/缺失集合均为空，验证了该失败的原因。当前测试仍是失败状态，不报告全绿，也不因此判数据库实际缺授权。
+3. 前端选定单元测试：20项全部通过（图谱、知识来源、路由、工作台API）。
+4. 人脸浏览器测试：17项全部通过，无跳过、无flaky；使用模拟接口和canvas摄像头。
+5. 前端生产构建：成功；有大chunk、无效动态导入及第三方pure注解警告，未作为功能缺失计数。
+6. 真实MES登录和工作台：种子管理员登录成功；实际聊天页加载、已连接，无pageerror。
+7. 真实权限：匿名私库401；QC私库列表/私库语义空间403；管理员退出后原token私库401。这些是响应JSON业务码，外层HTTP部分仍为200。
+8. 真实知识检索：vector查询5条命中、无图路径；graph_assisted查询5条命中、3条图路径、graph_status=MATCHES。
+9. 真实模型问答：成功取得task_completed、message_completed；回答有来源引用，证据包graph_assisted及3条图路径。本例约11.06秒，不能作为普遍延迟保证。
+10. 真实私库CRUD：两次同名TXT上传均完成9阶段；下载一致；私有搜索返回1切片/16实体/8关系；retry保留原内容；删除原件404；物理索引清理确认0残留。
+11. 真实人脸数据库：确认512维向量持久化、无当前原图存储、loopback端口、能力接口已启用；未对真人识别做结论。
+12. 真实图谱前端：联合知识图及节点详情成功显示；见graph-ui-live.json、knowledge-graph-live.png。初次自动化脚本误用了可见文本而非按钮aria-label导致定位超时；更正测试定位后通过，没有改产品代码。
+
+原始测试与实测结果见本报告同目录的evidence子目录。浏览器回放/模拟测试、内存Qdrant测试、真实数据库观察的证据等级不得混用。
+
+七、补齐优先顺序
+
+优先1：把私有上传检索接入主智能问答，传递可信范围、私有片段与图证据，生成可回查的来源引用；同时实现用户/租户隔离，不能只在前端隐藏按钮。
+优先2：实现文件新版本替换与版本链，原子切换有效版本；向量和图同步更新，旧内容撤回；失败时保留一致可用状态。
+优先3：明确RAG/GraphRAG验收方案。可以选择真正的构建/检索模式，或完成私库侧提示词融合；避免显示模式被误认为检索模式。
+优先4：修复同秒JWT碰撞；让关闭人脸配置后仍可查询本地状态、撤销绑定并记录待清理任务。
+优先5：按本PDF整理本阶段报告和演示脚本，补齐真实组员分工贡献；更新过时文档；处理测试正则误报。
+
+建议最终验收用例：
+甲用户上传仅含唯一测试事实的文件→自动入库→在聊天中正确回答且引用该文件→乙用户无法列举/下载/检索→上传同文档新版本→新事实生效旧事实撤回→删除→聊天、向量和图均不再使用它。
+再用两名自愿授权参与者验收人脸：首次录入、不同新照片的本人登录、他人拒绝、更新后旧模板失效、注销、撤销后拒绝登录；记录活体缺失的演示边界。
+
+本次核查并未证明所有细节都已通过。上文已逐项标明已实现、缺口和未验事项；课程组队、考勤、评分及真人效果必须另外完成验收。

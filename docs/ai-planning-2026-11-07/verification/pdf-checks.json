@@ -1,0 +1,35 @@
+[
+  {
+    "id": "P01",
+    "pages": 21,
+    "valid_pdf": true,
+    "doi_on_first_page": true,
+    "license_pages": [
+      1
+    ],
+    "all_pages_have_text": true,
+    "sha256": "eb7e4098eb47ca2c59429a510953655f79c8569b298c5b8ed6c2ce65c2e5b023"
+  },
+  {
+    "id": "P02",
+    "pages": 18,
+    "valid_pdf": true,
+    "doi_on_first_page": true,
+    "license_pages": [
+      1
+    ],
+    "all_pages_have_text": true,
+    "sha256": "1014dab6439cbdf7dbf6d295273d13f30268b8c45d106378c240874fc7b75216"
+  },
+  {
+    "id": "P03",
+    "pages": 14,
+    "valid_pdf": true,
+    "doi_on_first_page": true,
+    "license_pages": [
+      1
+    ],
+    "all_pages_have_text": true,
+    "sha256": "d7c2e15e72fb99af3278379b5c46d103e8aa5fbbe526ff5e820c2ac45ed2283c"
+  }
+]

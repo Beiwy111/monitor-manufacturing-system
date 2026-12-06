@@ -6,7 +6,7 @@
       :closable="false"
       show-icon
       title="系统管理员演示模式"
-      description="操作员模块以第 8 道工序（支架底座装配 · han_operator）身份操作真实派工数据；完成报工后可提交质检，打通生产→质检流程。前 7 道工序须已在系统中完成。"
+      description="操作员模块以第 8 道工序（支架底座装配 · han_operator）身份操作真实派工数据；完成第 8 道工序报工后将自动提交成品质检，质检员可在待检任务中接收（演示模式：不要求前 7 道齐套）。"
       style="margin-bottom: 16px"
     />
     <!-- 工序选择 -->

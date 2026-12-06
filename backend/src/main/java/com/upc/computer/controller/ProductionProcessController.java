@@ -24,8 +24,8 @@ public class ProductionProcessController {
 
     @PostMapping("/routes")
     public Result<Object> saveRoute(@RequestBody ProcessRoute route,
-                                    @RequestParam(required = false, defaultValue = "system") String operator) {
-        return Result.success(productionProcessService.saveRoute(route, operator));
+                                    @RequestAttribute(com.upc.computer.config.CoreBusinessAccessInterceptor.SESSION_ATTRIBUTE) com.upc.computer.dto.LoginResponse session) {
+        return Result.success(productionProcessService.saveRoute(route, session.getUsername()));
     }
 
     @DeleteMapping("/routes/{routeId}")

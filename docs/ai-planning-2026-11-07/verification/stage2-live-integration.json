@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-08T11:33:28.685068+08:00",
+  "scope": "real Java controller/facade/client/JWT to real Dify and DeepSeek; login-session store stubbed",
+  "tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "credential_absent_from_checked_outputs": true,
+  "java_assistant_enabled": false,
+  "mes_started_or_restarted": false,
+  "browser_end_to_end_verified": false,
+  "cases": [
+    "publishedWorkflowReturnsAnswerAndSuccessfulReplayDoesNotCallModelAgain",
+    "realSseBecomesFrontendNdjsonWithOnlyFinalAnswer",
+    "unauthenticatedRequestCannotReachDify",
+    "cancellationAfterRealWorkflowStartedHasLocalCancelledStateAndNoSuccessAnswer",
+    "invalidApplicationKeyFailsWithoutLeakingUpstreamDetails"
+  ]
+}

@@ -1,12 +1,5 @@
 import * as THREE from 'three'
 
-export const STATUS_COLOR = {
-  IDLE:        '#52c1a2',
-  RUNNING:     '#3b82f6',
-  FAULT:       '#ef4444',
-  MAINTAINING: '#f59e0b',
-  SCRAPPED:    '#9ca3af',
-}
 export const HEALTH_COLOR = {
   GOOD:   '#52b788',
   WARN:   '#f59e0b',
@@ -23,7 +16,7 @@ function stdMat(hex) {
   })
 }
 
-// 发光材质，打 isGlow 标记供 updateStatus 识别
+// 发光材质，打 isGlow 标记供健康等级更新识别
 function glowMat(hex) {
   const m = new THREE.MeshStandardMaterial({
     color: new THREE.Color(hex),
@@ -87,7 +80,7 @@ function buildMachine(sc) {
   a1.rotation.z = Math.PI / 5; a1.position.set(0.36, 0.92, 0.15); g.add(a1)
   const a2 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 0.36, 8), stdMat('#cfd8dc'))
   a2.rotation.z = -Math.PI / 4.5; a2.position.set(0.6, 1.08, 0.15); g.add(a2)
-  // 臂末端用 stdMat 但颜色跟状态一致（不发光，不被 updateStatus 染色）
+// 臂末端用 stdMat 但颜色跟健康等级一致（不发光，不参与动态染色）
   const head = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.055, 10), stdMat(sc))
   head.position.set(0.78, 1.17, 0.15); g.add(head)
   const foot = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.1, 0.9), stdMat('#b0bec5'))
@@ -317,7 +310,9 @@ export function createWorkstationPad(w, d) {
 }
 
 export function createEquipmentMesh(equipData) {
-  const sc      = STATUS_COLOR[equipData.status] ?? STATUS_COLOR.IDLE
+  const sc      = equipData.activeAlarmCount > 0
+    ? '#ef4444'
+    : (HEALTH_COLOR[equipData.healthLevel] ?? HEALTH_COLOR.GOOD)
   const model   = pickBuilder(equipData.equipmentType)(sc)
   model.scale.setScalar(0.72)
 
@@ -337,8 +332,8 @@ export function createEquipmentMesh(equipData) {
     if (o.isMesh && o.material?.userData?.isGlow) glowMeshes.push(o)
   })
 
-  function updateStatus(newStatus) {
-    const c   = STATUS_COLOR[newStatus] ?? STATUS_COLOR.IDLE
+  function updateVisual(newLevel, hasActiveAlarm = false) {
+    const c   = hasActiveAlarm ? '#ef4444' : (HEALTH_COLOR[newLevel] ?? HEALTH_COLOR.GOOD)
     const col = new THREE.Color(c)
     glowMeshes.forEach(m => {
       m.material.color.set(col)
@@ -347,5 +342,5 @@ export function createEquipmentMesh(equipData) {
     discMat.color.set(col)
   }
 
-  return { group, updateStatus }
+  return { group, updateVisual }
 }

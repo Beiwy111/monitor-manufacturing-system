@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 @Mapper
 public interface EquipmentMapper {
 
+    @Select("SELECT * FROM equipment WHERE equipment_id=#{equipmentId} FOR UPDATE")
+    Equipment lockById(Long equipmentId);
+
     // 查询所有设备
     @Select("SELECT equipment_id, equipment_code, equipment_name, equipment_type, workshop, workstation, manufacturer, model, purchase_date, status, last_maintenance_at, created_at, updated_at FROM equipment")
     public ArrayList<Equipment> equipmentList();

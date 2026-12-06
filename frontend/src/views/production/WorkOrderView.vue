@@ -17,6 +17,7 @@
       <span class="ruoyi-toolbar__title">生产工单</span>
       <el-input v-model="keyword" clearable placeholder="计划号 / 工单号 / 订单号" style="width: 220px" />
       <el-button @click="refresh">刷新</el-button>
+      <el-button v-if="graphEnabled" @click="graphVisible = true">关系追溯</el-button>
     </div>
 
     <el-tabs v-model="activeTab" class="wo-tabs">
@@ -149,6 +150,23 @@
           </el-table-column>
         </el-table>
         <el-empty v-else description="暂无工序安排" :image-size="72" />
+        <template v-if="integrationEnabled">
+          <el-divider content-position="left">生产追溯</el-divider>
+          <el-button :loading="traceLoading" @click="loadTrace">核对报工、质检与入库记录</el-button>
+          <el-alert v-if="traceError" :title="traceError" type="warning" :closable="false" />
+          <template v-if="traceData">
+            <el-descriptions :column="3" border style="margin-top: 12px">
+              <el-descriptions-item label="报工">{{ traceData.reports?.length || 0 }} 笔</el-descriptions-item>
+              <el-descriptions-item label="质检">{{ traceData.inspections?.length || 0 }} 笔</el-descriptions-item>
+              <el-descriptions-item label="入库">{{ traceData.receipts?.length || 0 }} 笔</el-descriptions-item>
+            </el-descriptions>
+            <el-table :data="traceData.receipts || []" border size="small">
+              <el-table-column prop="transactionNo" label="入库流水" />
+              <el-table-column prop="batchNo" label="批次" />
+              <el-table-column prop="quantity" label="数量" />
+            </el-table>
+          </template>
+        </template>
         <div v-if="woContext.status === '已下达'" class="drawer-actions">
           <el-button type="warning" @click="openAutoDispatch(woContext)">一键派工</el-button>
         </div>
@@ -163,19 +181,24 @@
       :intent="smartIntent"
       @success="onSmartSuccess"
     />
+    <TrainingBusinessGraph v-if="graphEnabled && graphVisible" v-model="graphVisible" />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useMesStore } from '@/stores/mes'
 import { fetchManagerPlanContext } from '@/api/mes'
 import StatusBadge from '@/components/mes/StatusBadge.vue'
 import SmartDispatchDialog from '@/components/mes/SmartDispatchDialog.vue'
+import request from '@/utils/request'
 
 const route = useRoute()
+const graphEnabled = import.meta.env.VITE_TRAINING_GRAPH === 'true'
+const graphVisible = ref(false)
+const TrainingBusinessGraph = defineAsyncComponent(() => import('@/components/mes/TrainingBusinessGraph.vue'))
 const mes = useMesStore()
 
 const activeTab = ref('pendingPlan')
@@ -186,6 +209,23 @@ const woDrawer = ref(false)
 const woContext = ref(null)
 const woDetailLoading = ref(false)
 const woTaskRows = ref([])
+const integrationEnabled = import.meta.env.VITE_TRAINING_INTEGRATION === 'true'
+const traceLoading = ref(false)
+const traceError = ref('')
+const traceData = ref(null)
+async function loadTrace() {
+  const workOrderNo = woContext.value?.id
+  if (!workOrderNo) return
+  traceLoading.value = true
+  traceError.value = ''
+  traceData.value = null
+  try {
+    const data = await request.get('/training/work-order-trace', { params: { workOrderNo }, silent: true })
+    if (woContext.value?.id === workOrderNo) traceData.value = data
+  } catch (error) {
+    if (woContext.value?.id === workOrderNo) traceError.value = error.message || '追溯暂不可用，请稍后重试'
+  } finally { traceLoading.value = false }
+}
 const smartVisible = ref(false)
 const smartPlanId = ref('')
 const smartManual = ref(false)
@@ -284,6 +324,8 @@ function openManualCreate(planId) {
 }
 
 async function openWoDetail(row) {
+  traceData.value = null
+  traceError.value = ''
   if (!row?.id) return
   woContext.value = row
   woTaskRows.value = []

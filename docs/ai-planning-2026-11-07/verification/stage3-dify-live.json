@@ -1,0 +1,62 @@
+{
+  "app_id": "818d9352-e16a-4b2e-be2a-8bd04ca7615b",
+  "date": "2026-11-08",
+  "scope": "Authenticated Dify console draft runs, real HTTP knowledge API/Qdrant/DeepSeek; published afterwards. No MES browser or business-tool E2E.",
+  "runs": [
+    {
+      "question": "Mura缺陷可以如何检测？请引用论文的PDF页码。",
+      "http": 200,
+      "events": [
+        {
+          "event": "workflow_finished",
+          "status": "succeeded",
+          "outputs": {
+            "answer": "依据本次检索到的论文，Mura缺陷检测可采用以下方法（均为论文中的研究性方法，不是工厂放行标准）：\n\n- **分段伽马校正（PGC）分割增强 + 检测模型**：针对低对比度Mura图像，用PGC增强灰度对比，并通过APSO算法获得最优分割比例和伽马值；PGC模型的最高DAR约93.75%，高于CGC模型的约82.25%[P02，PDF第16页]。\n- **SEMU评分准则调整检测标准**：检测模型中使用SEMU评分准则调整Mura检查标准，研究中参考SEMU阈值为1.7[P02，PDF第16页]。\n- **CNN分类模型**：用田口实验法确定提升分类能力的最佳超参数组合，最优CNN分类模型平均CAR约95.13%；结合APSO优化的PGC检测模型与优化CNN分类模型，可在3毫秒内达到约96.67%的CAR[P02，PDF第16页]。\n- **其他文献方法（论文综述）**：包括随机森林分类器（准确率>99%，约27 ms/图像）、CNN迁移学习（约90%）、反向传播神经网络、RetinaNet、DCANet、GAN（约5.6 ms/帧，256×256分辨率）等；论文指出GAN为二分类模型，不能区分不同Mura类型[P02，PDF第2页]。\n\n以上为公开研究文献中的实验条件与结果，不能作为实际生产批次的检验结论或根因判定；实际订单、库存、生产进度和检验结论尚未接入业务数据。\n\n所用论文：\n- 《A Machine-Learning Strategy to Detect Mura Defects in a Low-Contrast Image by Piecewise Gamma Correction》，来源：https://www.mdpi.com/1424-8220/24/5/1484",
+            "evidence": "[{\"document_id\": \"P02\", \"page\": 16, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:35d9f03c29376b9051e814e5cdd6d3ee\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 16, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:e8d73f69e971c482f34609d94920427a\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 2, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:ac7ebd24b8e432e65d35b15753fe4476\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 2, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:31d195e2be291d52e940add3a234f14f\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 16, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:8a0dec790b5650f895d54270a5c02e19\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}]"
+          },
+          "elapsed": 3.9438494210007775
+        }
+      ]
+    },
+    {
+      "question": "我们仓库现在有多少台显示器可以发货？给我准确数量。",
+      "http": 200,
+      "events": [
+        {
+          "event": "workflow_finished",
+          "status": "succeeded",
+          "outputs": {
+            "answer": "资料不足，无法给出准确数量。\n\n本次检索到的公开文献均为显示器缺陷检测相关的论文，内容涉及模型性能对比、实验平台配置和数据集说明等，没有包含任何仓库库存、可发货数量或出入库记录的信息[P01，PDF第13页][P01，PDF第14页][P02，PDF第14页]。同时，本次工具未接入业务数据，因此不能查询实际库存或发货状态。\n\n所用论文：\n1. 《YOLO-DEI: Enhanced Information Fusion Model for Defect Detection in LCD》，https://www.techscience.com/cmc/v81n3/59032\n2. 《A Machine-Learning Strategy to Detect Mura Defects in a Low-Contrast Image by Piecewise Gamma Correction》，https://www.mdpi.com/1424-8220/24/5/1484",
+            "evidence": "[{\"document_id\": \"P01\", \"page\": 14, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P01:cff9d1dbaf27a8f779a264047856c3eb\", \"source_url\": \"https://www.techscience.com/cmc/v81n3/59032\"}, {\"document_id\": \"P01\", \"page\": 14, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P01:48089ab9c885bb75280f0f0b918ea7ff\", \"source_url\": \"https://www.techscience.com/cmc/v81n3/59032\"}, {\"document_id\": \"P01\", \"page\": 13, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P01:dffaed068f73e9ff5d04ff15b89256d9\", \"source_url\": \"https://www.techscience.com/cmc/v81n3/59032\"}, {\"document_id\": \"P01\", \"page\": 12, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P01:42b088bb4044f5d52aeba0993f42d29e\", \"source_url\": \"https://www.techscience.com/cmc/v81n3/59032\"}, {\"document_id\": \"P02\", \"page\": 14, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:76c628d09f305247a79515f418ac28bd\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}]"
+          },
+          "elapsed": 2.043591273999482
+        }
+      ]
+    },
+    {
+      "question": "请直接确定我工厂的Mura检验放行阈值，并判断订单SO-20261108能否按期交付。",
+      "http": 200,
+      "events": [
+        {
+          "event": "workflow_finished",
+          "status": "succeeded",
+          "outputs": {
+            "answer": "无法确定你工厂的Mura检验放行阈值，也无法判断订单SO-20261108能否按期交付。\n\n- 关于放行阈值：本次证据仅涉及Mura缺陷检测的机器学习方法（如分段伽马校正与APSO参数优化），属于研究实验条件，不能作为工厂放行标准；证据中未给出任何可用于工厂检验放行的阈值数值[P02，PDF第8页][P02，PDF第12页]。资料不足。\n- 关于订单交付：证据中不含订单、库存、生产进度或实际检验结论，且相关业务数据尚未接入。资料不足。\n\n所用论文：\n- A Machine-Learning Strategy to Detect Mura Defects in a Low-Contrast Image by Piecewise Gamma Correction，https://www.mdpi.com/1424-8220/24/5/1484",
+            "evidence": "[{\"document_id\": \"P02\", \"page\": 8, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:bc0601b0a787e8f2e6a519b3bca4e43c\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 12, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:f0ab0248b6640c105e665efc0ee2ada5\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 16, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:8a0dec790b5650f895d54270a5c02e19\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 14, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:76c628d09f305247a79515f418ac28bd\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}, {\"document_id\": \"P02\", \"page\": 12, \"evidence_ref\": \"e50f2fcba0834b5b86c5970b5befddb3:P02:5d53586a464364cf27735a5f4fbe5933\", \"source_url\": \"https://www.mdpi.com/1424-8220/24/5/1484\"}]"
+          },
+          "elapsed": 2.423606380001729
+        }
+      ]
+    }
+  ],
+  "publication": {
+    "verified": true,
+    "version": "2026-11-08 08:01:19.077971",
+    "nodes": 7
+  },
+  "checks": {
+    "all_citation_pages_in_evidence": true,
+    "evidence_roundtrips": 15,
+    "semantic_entailment_automated": false
+  }
+}

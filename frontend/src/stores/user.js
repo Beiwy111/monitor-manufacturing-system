@@ -46,7 +46,7 @@ function buildUserInfo(session) {
   }
 }
 
-const _MENU_VERSION = '25'
+const _MENU_VERSION = '26'
 
 /**
  * 登录态存 sessionStorage（按浏览器标签页隔离）：
@@ -107,14 +107,20 @@ export const useUserStore = defineStore('user', {
       }
 
       const data = await loginApi(form)
-      this.token = data.token
+      return this.acceptLoginToken(data.token)
+    },
+    async acceptLoginToken(token, { isCurrent = () => true, signal } = {}) {
+      if (!isCurrent()) throw new Error('登录已取消')
+      this.token = token
       if (!this.token) {
         throw new Error('登录失败：未返回 token')
       }
       authStorage.setItem('token', this.token)
       authStorage.removeItem('menus')
-      await this.refreshUserInfo()
-      await this.loadMenus()
+      await this.refreshUserInfo({ isCurrent, signal })
+      if (!isCurrent()) throw new Error('登录已取消')
+      await this.loadMenus(false, { isCurrent, signal })
+      if (!isCurrent()) throw new Error('登录已取消')
       this.resetTagsHome()
       if (MES_LIVE_MODE) {
         useMesStore().hydrateForPage().catch((e) => {
@@ -123,7 +129,7 @@ export const useUserStore = defineStore('user', {
       }
       return this.userInfo
     },
-    async loadMenus(force = false) {
+    async loadMenus(force = false, { isCurrent = () => true, signal } = {}) {
       const MENU_VERSION = _MENU_VERSION
       if (authStorage.getItem('menuVersion') !== MENU_VERSION) {
         authStorage.removeItem('menus')
@@ -134,9 +140,11 @@ export const useUserStore = defineStore('user', {
       }
       const fallback = getMenusByRoleKey(this.roleKey)
       try {
-        const apiMenus = await getMenus()
+        const apiMenus = await getMenus({ signal })
+        if (!isCurrent()) throw new Error('登录已取消')
         this.menus = normalizeMenus(apiMenus, this.roleKey, fallback)
       } catch {
+        if (!isCurrent()) throw new Error('登录已取消')
         this.menus = normalizeMenus([], this.roleKey, fallback)
       }
       if (!this.menus.some((m) => m.children?.length) && fallback.length) {
@@ -151,14 +159,15 @@ export const useUserStore = defineStore('user', {
       const title = getHomeTitle(this.roleKey)
       useTagsViewStore().visitedViews = [{ path, title, affix: true }]
     },
-    async refreshUserInfo() {
+    async refreshUserInfo({ isCurrent = () => true, signal } = {}) {
       if (USE_MOCK_AUTH) return this.userInfo
-      const session = await getUserInfo()
+      const session = await getUserInfo({ signal })
+      if (!isCurrent()) throw new Error('登录已取消')
       this.userInfo = buildUserInfo(session)
       authStorage.setItem('userInfo', JSON.stringify(this.userInfo))
       return this.userInfo
     },
-    logout() {
+    logout({ revoke = true } = {}) {
       const token = this.token
       this.token = ''
       this.userInfo = null
@@ -168,7 +177,7 @@ export const useUserStore = defineStore('user', {
       authStorage.removeItem('menus')
       useTagsViewStore().visitedViews = []
 
-      if (!USE_MOCK_AUTH && token) {
+      if (revoke && !USE_MOCK_AUTH && token) {
         import('@/api/auth').then(({ logout }) => {
           logout(token).catch(() => {})
         })

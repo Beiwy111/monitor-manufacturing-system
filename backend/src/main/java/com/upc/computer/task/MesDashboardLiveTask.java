@@ -24,6 +24,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @Component
 public class MesDashboardLiveTask {
 
+    @org.springframework.beans.factory.annotation.Value("${mes.demo.enabled:false}")
+    private boolean demoEnabled;
+
     private static final int STEP_SECONDS = 30;
     private static final String[] ALARM_TYPES = {"EQUIPMENT", "QUALITY", "MATERIAL"};
     private static final String[] ALARM_LEVELS = {"GENERAL", "URGENT"};
@@ -57,6 +60,7 @@ public class MesDashboardLiveTask {
     @Scheduled(fixedRate = STEP_SECONDS * 1000L, initialDelay = 5000)
     @Transactional
     public void refreshLiveData() {
+        if (!demoEnabled) return;
         seedService.seedIfEmpty();
         LocalDate today = LocalDate.now();
         int hour = LocalDateTime.now().getHour();
